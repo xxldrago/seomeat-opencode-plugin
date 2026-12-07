@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://super-uk.local/schemas/project-learning-intake.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "intake_id",
+    "status",
+    "training_scope",
+    "producer_id",
+    "feedback",
+    "target_file",
+    "field",
+    "target_profile_sha256",
+    "candidate_sha256",
+    "source_bindings",
+    "review_bindings",
+    "proposal",
+    "activation_policy",
+    "expected_manifest_sha256",
+    "created_at",
+    "intake_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "artifact_type": {
+      "const": "project_learning_intake"
+    },
+    "intake_id": {
+      "type": "string",
+      "pattern": "^learning-intake-[a-f0-9]{20}$"
+    },
+    "status": {
+      "enum": [
+        "awaiting_independent_review",
+        "review_passed",
+        "review_failed"
+      ]
+    },
+    "training_scope": {
+      "$ref": "#/$defs/trainingScope"
+    },
+    "producer_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "feedback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "text",
+        "content_sha256"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "user_correction",
+            "user_feedback"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "content_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "target_file": {
+      "type": "string",
+      "pattern": "^profiles/[A-Za-z0-9_./-]+\\.yaml$"
+    },
+    "field": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_profile_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "candidate_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "source_bindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/sourceBinding"
+      }
+    },
+    "review_bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "training_scope",
+        "producer_id",
+        "candidate_sha256",
+        "source_sha256s",
+        "profile_sha256",
+        "proposal_sha256"
+      ],
+      "properties": {
+        "training_scope": {
+          "$ref": "#/$defs/trainingScope"
+        },
+        "producer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidate_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "source_sha256s": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/sha256"
+          }
+        },
+        "profile_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "proposal_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "proposal": {
+      "$ref": "change-proposal.schema.json"
+    },
+    "activation_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "automatic_activation",
+        "independent_pass_required",
+        "explicit_consent_required",
+        "apply_surface"
+      ],
+      "properties": {
+        "automatic_activation": {
+          "const": false
+        },
+        "independent_pass_required": {
+          "const": true
+        },
+        "explicit_consent_required": {
+          "const": true
+        },
+        "apply_surface": {
+          "const": "apply_project_correction"
+        }
+      }
+    },
+    "expected_manifest_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "intake_sha256": {
+      "$ref": "#/$defs/sha256"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "trainingScope": {
+      "enum": [
+        "style",
+        "humanization",
+        "research_citations",
+        "visuals"
+      ]
+    },
+    "sourceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_type",
+        "source_ref",
+        "content_sha256",
+        "size_bytes"
+      ],
+      "properties": {
+        "source_type": {
+          "enum": [
+            "user_correction",
+            "user_feedback",
+            "managed_reference"
+          ]
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

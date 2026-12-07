@@ -1,0 +1,48 @@
+{
+  "id": "editor",
+  "version": 1,
+  "kind": "ai",
+  "description": "Edit or locally optimize prose for publication quality while preserving accepted facts, semantic terms, structure, and project voice.",
+  "prompt": "references/modules/editor.md",
+  "requires": [
+    "user_request"
+  ],
+  "requires_any": [
+    [
+      "edited_content",
+      "draft_content",
+      "baseline_content",
+      "html_content"
+    ]
+  ],
+  "accepts": [
+    "user_request",
+    "edited_content",
+    "draft_content",
+    "baseline_content",
+    "semantic_source_bundle",
+    "source_bundle",
+    "semantic_brief",
+    "content_blueprint",
+    "architecture_review",
+    "evidence_pack",
+    "project_context",
+    "quality_review",
+    "semantic_audit",
+    "term_locks",
+    "lexical_scan",
+    "language_scan",
+    "quality_checklist",
+    "context_source_bundle",
+    "html_content"
+  ],
+  "produces": {
+    "artifact_type": "edited_content",
+    "format": "markdown",
+    "filename": "edited.md"
+  },
+  "limits": {
+    "max_calls": 3,
+    "max_repairs": 2
+  }
+}

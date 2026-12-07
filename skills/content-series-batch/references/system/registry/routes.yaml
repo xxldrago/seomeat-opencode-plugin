@@ -1,0 +1,379 @@
+schema_version: 1
+architecture: three_family_graphs_with_context_mode_and_operation_overlays
+context_scope_overlay: [auto, project, standalone]
+mode_overlay: [standard, simple]
+page_function_overlay: [informational_article, commercial_landing, comparison_rating]
+delivery_shape_overlay: [markdown, html, html_and_markdown]
+output_axis_policy:
+  family_is_content_model: true
+  page_function_is_independent: true
+  delivery_shape_is_independent: true
+  overlays_must_not_remove_family_stages: true
+  rating_commercial_html_preserves: [calculate-and-verify-rating, verify-commercial-page, render-delivery-html]
+state_machine_policy:
+  front_loaded_in_route_plan: true
+  downstream_unlock: persisted_passed_attempt_only
+  review_ready_unlock: passed_run_pack_finalize_receipt_only
+  ad_hoc_report_acceptance_scope: diagnostic_only
+standalone_source_isolation:
+  enforcement: deny_unlisted_workspace_reads
+  allowlist_source: exact_current_request_and_explicit_host_designations
+  bundled_defaults_allowed: true
+  project_pack_reads_allowed: false
+  generic_inventory_reads_allowed: false
+  recursive_or_heuristic_discovery_allowed: false
+  prior_run_reads_allowed: false
+context_scope_policy:
+  default_requested_scope: auto
+  resolved_scopes: [project, standalone]
+  orthogonal_to_mode: true
+  one_quality_pipeline: true
+  auto_resolution:
+    valid_ready_project_pack: project
+    valid_draft_project_pack: project
+    project_pack_absent: standalone
+    project_pack_corrupt_or_manifest_invalid: blocked
+    project_inventory_unavailable: blocked
+  explicit_resolution:
+    project_without_pack: onboarding_required_no_fallback
+    standalone_with_pack: ignore_project_pack
+  source_discovery:
+    explicit_context_and_style_refs_only: true
+    allowed_ref_origins: [current_request, host_enumerated_dedicated_project_sources]
+    dedicated_project_source_label_required: true
+    generic_inventory_files_are_not_context: true
+    random_workspace_scan: false
+semantic_fitness_policy:
+  policy_version: 4
+  primary_selector: semantic_owner
+  primary_selector_is_independent: false
+  primary_selection_evidence: full_validated_embedded_or_file_bound_artifact
+  primary_hash_without_artifact_bytes_is_sufficient: false
+  candidate_scope: all_recommendations_and_thematic_phrases
+  verdicts: [KEEP, REVIEW, REJECT]
+  item_verdicts_frozen_before_review_gate_calculation: true
+  primary_keep_and_reject_verdicts_are_frozen: true
+  review_threshold_is_not_a_selection_target: true
+  verdict_adjustment_to_avoid_independent_review_forbidden: true
+  review_trigger:
+    flagged_verdicts: [REVIEW]
+    denominator: not_applicable
+    exact_duplicates_inherit_canonical_primary_verdict: true
+    threshold: any_primary_review
+    comparison: primary_review_count_greater_than_zero
+    integer_rule: primary_review_count_gt_zero
+    zero_total_requires_independent_review: false
+  independent_reviewer_required_when_triggered: true
+  independent_review_blind_first: false
+  low_path_execution_identities: [producer]
+  high_path_execution_identities: [producer, checker]
+  checker_identity_fields_forbidden_when_not_triggered: true
+  independent_review_evidence_when_triggered: full_validated_embedded_or_file_bound_artifact
+  independent_review_value_when_not_triggered: null
+  gate_is_recomputed_from_candidate_deterministic_dispositions_and_validated_primary_selection: true
+  independent_review_scope: primary_review_items_only
+  independent_review_context: compact_whole_phrase_cluster_with_item_id_text_type_and_primary_verdict
+  independent_decision_scope: primary_review_items_only
+  independent_reviewer_may_restore_to_keep: true
+  empty_or_symbol_only_remains_hard_reject: true
+  duplicate_final_verdict_and_concept_match_canonical: true
+  primary_review_without_trigger_blocks: false
+  final_review_after_required_independent_review_blocks: true
+  writer_ready_unresolved_review_item_count: 0
+  low_path_primary_review_count_field: must_be_zero
+  high_path_excluded_review_item_count: 0
+  writer_ready_reviewed_count_equation: keep_plus_reject_plus_excluded_review
+  prefitness_query_set_is_provisional: true
+  architecture_query_source_scope: final_keep_or_model_owned_requirements
+  drop_queries_without_allowed_source_ids_or_nonempty_content: true
+  semantic_design_and_writer_ready_non_keep_query_or_aspect_refs_forbidden: true
+  writer_ready_scope: keep_phrases_then_residual_txt_h_lemmas_above_40_after_literal_intersection
+  writer_ready_residual_selection: ownership_implement_or_covered_existing_with_coverage_contract
+  design_excluded_residual_lemma_status: planning_only
+  blocked_or_deferred_residual_lemma_status: unresolved_blocker
+  decision_basis: contextual_semantic_idea_after_free_normalization
+  full_cluster_context_required: true
+  bound_material_context_required: true
+  surface_form_is_fitness_signal: false
+  morphology_based_rejection_allowed: false
+  word_order_based_rejection_allowed: false
+  grammar_based_rejection_allowed: false
+  syntactic_fragment_rejection_allowed: false
+  context_recovery_before_reject: true
+  source_phrase_exact_match_required: false
+  duplicate_source_items_may_share_realization: true
+phrase_realization_policy:
+  policy_version: 1
+  applies_to: [recommended_phrase, thematic_phrase]
+  source_text_role: semantic_seed_and_provenance
+  exact_match_required: false
+  inflection_allowed: true
+  word_order_change_allowed: true
+  function_words_allowed: true
+  syntactic_integration_allowed: true
+  paraphrase_allowed: true
+  semantic_idea_required: true
+  item_id_and_source_provenance_required: true
+  deterministic_phrase_match_role: sentence_lemma_hard_gate
+  independent_semantic_coverage_required: when_no_deterministic_evidence
+delivery_policy:
+  default_target: review_ready
+  targets: [review_ready, release_ready]
+  review_ready_requires: [passed_run_pack_finalize_receipt, final_quality_pass, structure_redundancy_pass, final_text_redundancy_pass]
+  conditional_review_ready_requires:
+    active_visual_branch: [exact_passed_visual_candidate_hash, unchanged_working_visual_bytes]
+    html_delivery_requested: [html_renderer_pass, accepted_content_and_page_function_binding]
+  release_ready_additionally_requires: [material_persistence, deterministic_recovery_package, recovery_package_persistence]
+semantic_redundancy_policy:
+  dedicated_subagent_required: true
+  fresh_context_per_candidate: true
+  major_text_unit: h2_with_all_descendants_until_next_h2
+  pair_generation: complete_unordered_combinations
+  expected_pair_formula: n_times_n_minus_1_div_2
+  embedding_can_filter_pairs: false
+  exact_gate_count: 2
+  keep_step_local_redundancy_checks: false
+  gates:
+    - blueprint
+    - final_after_editorial_semantic_pass
+  gate_steps:
+    blueprint: build-content-blueprint
+    final_after_editorial_semantic_pass: final-quality-check
+  semantic_completion_owns_final_gate: false
+  final_report_and_acceptance_same_execution: true
+series_redundancy_policy:
+  physical_report_count: 2
+  reports: [series_structure_report, series_final_portfolio_report]
+  member_local_report_count: 0
+  shared_structure_required: true
+  same_block_types_order_and_levels_required: true
+  shared_block_sameness_is_not_duplication: true
+  differentiation_dimensions: [text_meaning, heading_wording, query_cluster, reader_job, angle]
+  final_report_combines: [all_within_page_h2_pairs, all_cross_page_pairs]
+  final_report_and_full_series_acceptance_same_execution: true
+  final_quality_behavior: verify_and_bind_portfolio_checker_result_no_new_subagent
+  common_fact_core_checked_once: true
+  common_fact_core_excluded_from_cross_page_scoring: true
+  unknown_target_default_operation: blocked
+  atomic_state_artifacts: [series_pack, human_shared_structure, all_member_bindings]
+family_graphs:
+  article:
+    stages:
+      - collect-client-brief
+      - build-project-pack
+      - apply-business-context
+      - apply-standalone-context
+      - classify-and-route
+      - detect-seo-tz-format
+      - normalize-seo-tz-contract
+      - build-semantic-query-set
+      - select-semantic-competitors
+      - research-semantic-competitors
+      - validate-keyword-demand
+      - generate-seo-task
+      - review-semantic-fitness
+      - analyze-semantic-architecture
+      - design-semantic-strategy
+      - research-evidence
+      - fact-check-claims
+      - compile-writer-policy-bundle
+      - build-content-blueprint
+      - develop-author-layer
+      - write-content
+      - edit-content
+      - verify-semantic-output
+      - plan-content-visuals
+      - select-visual-format
+      - generate-raster-visuals
+      - create-svg-or-chart
+      - verify-content-visuals
+      - final-quality-check
+      - build-material-report
+      - reflect-on-run
+  commercial:
+    stages:
+      - collect-client-brief
+      - build-project-pack
+      - apply-business-context
+      - apply-standalone-context
+      - classify-and-route
+      - detect-seo-tz-format
+      - normalize-seo-tz-contract
+      - build-semantic-query-set
+      - select-semantic-competitors
+      - research-semantic-competitors
+      - validate-keyword-demand
+      - generate-seo-task
+      - review-semantic-fitness
+      - analyze-semantic-architecture
+      - design-semantic-strategy
+      - research-evidence
+      - fact-check-claims
+      - compile-writer-policy-bundle
+      - build-content-blueprint
+      - develop-author-layer
+      - write-content
+      - edit-content
+      - verify-commercial-page
+      - verify-semantic-output
+      - plan-content-visuals
+      - select-visual-format
+      - generate-raster-visuals
+      - create-svg-or-chart
+      - verify-content-visuals
+      - final-quality-check
+      - build-material-report
+      - reflect-on-run
+  rating:
+    stages:
+      - collect-client-brief
+      - build-project-pack
+      - apply-business-context
+      - apply-standalone-context
+      - classify-and-route
+      - detect-seo-tz-format
+      - normalize-seo-tz-contract
+      - build-semantic-query-set
+      - select-semantic-competitors
+      - research-semantic-competitors
+      - validate-keyword-demand
+      - generate-seo-task
+      - review-semantic-fitness
+      - analyze-semantic-architecture
+      - design-semantic-strategy
+      - research-evidence
+      - fact-check-claims
+      - calculate-and-verify-rating
+      - compile-writer-policy-bundle
+      - build-content-blueprint
+      - develop-author-layer
+      - write-content
+      - edit-content
+      - verify-semantic-output
+      - plan-content-visuals
+      - select-visual-format
+      - generate-raster-visuals
+      - create-svg-or-chart
+      - verify-content-visuals
+      - final-quality-check
+      - build-material-report
+      - reflect-on-run
+
+operation_overlays:
+  create:
+    additions: []
+  update:
+    additions: [capture-current-content, change-impact-analysis]
+  series:
+    additions: [plan-content-series, manage-series-reuse, verify-content-series]
+
+page_function_overlays:
+  informational_article:
+    additions: []
+  commercial_landing:
+    additions: [verify-commercial-page]
+  comparison_rating:
+    additions: []
+
+delivery_shape_overlays:
+  markdown:
+    additions: []
+  html:
+    additions: [render-delivery-html]
+  html_and_markdown:
+    additions: [render-delivery-html]
+
+conditional_stages:
+  collect-client-brief: resolved_project_with_blocking_context_gaps
+  build-project-pack: resolved_project_with_missing_or_changed_pack
+  apply-business-context: resolved_project
+  apply-standalone-context: resolved_standalone
+  detect-seo-tz-format: supplied_tz
+  normalize-seo-tz-contract: supplied_tz
+  generate-seo-task: no_supplied_tz
+  research-semantic-competitors: missing_or_stale_semantic_evidence
+  develop-author-layer: experience_required
+  plan-content-visuals: always_record_pre_or_post_blueprint_decision
+  verify-content-visuals: visual_branch_required_or_useful
+  select-visual-format: visual_branch_required_or_useful
+  generate-raster-visuals: raster_selected
+  create-svg-or-chart: svg_or_chart_selected
+  plan-content-series: series_request
+  verify-content-series: series_request
+
+visual_branch_policy:
+  states: [deferred, required, useful, not_applicable]
+  pre_blueprint_unspecified_state: deferred
+  decision_step: plan-content-visuals
+  resolve_after: accepted_blueprint
+  active_states: [required, useful]
+  explicit_user_request_always_activates: true
+  required_visual_always_activates: true
+  deferred_production_steps_excluded_from_active_count: true
+  production_steps:
+    - select-visual-format
+    - generate-raster-visuals
+    - create-svg-or-chart
+    - verify-content-visuals
+  decision_binding: [previous_plan_sha256, blueprint_sha256, decision, resolved_visual_formats]
+
+compact_route_policy:
+  activated_by:
+    modes: [simple]
+    content_shapes: [short, shortform, short_description, description, glossary, snippet]
+  purpose: context_and_targeted_research_then_policy_bound_writing_and_one_final_acceptance
+  active_stages:
+    - collect-client-brief
+    - build-project-pack
+    - apply-business-context
+    - apply-standalone-context
+    - classify-and-route
+    - capture-current-content
+    - change-impact-analysis
+    - plan-content-series
+    - manage-series-reuse
+    - detect-seo-tz-format
+    - normalize-seo-tz-contract
+    - build-semantic-query-set
+    - review-semantic-fitness
+    - analyze-semantic-architecture
+    - design-semantic-strategy
+    - research-evidence
+    - fact-check-claims
+    - calculate-and-verify-rating
+    - compile-writer-policy-bundle
+    - build-content-blueprint
+    - develop-author-layer
+    - write-content
+    - verify-semantic-output
+    - plan-content-visuals
+    - select-visual-format
+    - generate-raster-visuals
+    - create-svg-or-chart
+    - verify-content-visuals
+    - verify-content-series
+    - final-quality-check
+    - build-material-report
+  semantic_source_policy:
+    supplied_tz: compact_parse_fitness_and_design
+    no_supplied_tz: task_and_targeted_research_compact_semantic_brief
+  repetition_gates: [build-content-blueprint, final-quality-check]
+  independent_content_acceptance: final-quality-check
+  omitted_article_stages:
+    - broad_competitor_research
+    - separate_editorial_rewrite
+    - separate_commercial_article_style_review
+    - automatic_visual_expansion
+    - routine_reflection
+
+simple_policy:
+  build-project-pack: reuse_current_pack_or_collect_minimum_gap
+  apply-standalone-context: bundled_defaults_plus_explicit_run_sources
+  validate-keyword-demand: use_existing_reliable_demand_or_targeted_check
+  research-semantic-competitors: targeted_only
+  research-evidence: targeted_claims_only
+  build-content-blueprint: compact_blueprint_and_first_repetition_gate
+  write-content: policy_complete_draft_and_combined_self_edit_in_one_execution
+  verify-semantic-output: final_semantic_evidence_only_no_repetition_acceptance
+  final-quality-check: second_repetition_gate_and_full_acceptance_in_one_independent_execution
+  plan-content-visuals: decide_after_blueprint_required_useful_or_not_applicable

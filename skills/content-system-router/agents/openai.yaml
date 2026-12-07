@@ -1,0 +1,9 @@
+interface:
+  display_name: SEOMEAT — Content System Router
+  short_description: Routes complete content production
+  default_prompt: Use $content-system-router to create an evidence-backed article
+    in the standard mode.
+  icon_small: assets/icon.png
+  icon_large: assets/icon.png
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "semantic-redundancy-report.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "phase",
+    "status",
+    "candidate_sha256",
+    "unit_set_sha256",
+    "task_sha256",
+    "review_sha256",
+    "producer_run_id",
+    "reviewer_run_id",
+    "independent",
+    "execution_mode",
+    "reviewer_role",
+    "fresh_context",
+    "full_candidate_received",
+    "unit_policy",
+    "reviewer_requirements",
+    "shortlist_policy",
+    "global_review",
+    "unit_count",
+    "pair_inventory_count",
+    "required_pair_count",
+    "reviewed_pair_count",
+    "judgments",
+    "repair_lineage",
+    "blockers",
+    "report_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 2},
+    "artifact_type": {"const": "semantic_redundancy_report"},
+    "phase": {
+      "enum": ["blueprint", "final"]
+    },
+    "status": {"enum": ["pass", "fail"]},
+    "candidate_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "unit_set_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "task_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "review_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "producer_run_id": {"type": "string", "minLength": 1},
+    "reviewer_run_id": {"type": "string", "minLength": 1},
+    "independent": {"const": true},
+    "execution_mode": {"const": "dedicated_host_subagent"},
+    "reviewer_role": {"const": "semantic_redundancy_reviewer"},
+    "fresh_context": {"const": true},
+    "full_candidate_received": {"const": true},
+    "unit_policy": {
+      "type": "object",
+      "required": [
+        "unit_level",
+        "segmentation_strategy",
+        "primary_heading_level",
+        "descendants_included",
+        "preamble_included_when_substantive",
+        "pair_generation",
+        "expected_pair_count"
+      ],
+      "properties": {
+        "unit_level": {"const": "major_block"},
+        "segmentation_strategy": {
+          "enum": ["explicit_semantic_aspects", "explicit_blueprint_blocks", "markdown_h2_sections", "single_major_unit"]
+        },
+        "primary_heading_level": {"type": ["integer", "null"], "minimum": 2, "maximum": 2},
+        "descendants_included": {"type": "boolean"},
+        "preamble_included_when_substantive": {"type": "boolean"},
+        "pair_generation": {"const": "complete_unordered_combinations"},
+        "expected_pair_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "reviewer_requirements": {
+      "type": "object",
+      "required": [
+        "execution_mode",
+        "reviewer_role",
+        "fresh_context_per_candidate",
+        "full_candidate_required",
+        "all_required_pairs_required",
+        "producer_may_not_adjudicate"
+      ],
+      "properties": {
+        "execution_mode": {"const": "dedicated_host_subagent"},
+        "reviewer_role": {"const": "semantic_redundancy_reviewer"},
+        "fresh_context_per_candidate": {"const": true},
+        "full_candidate_required": {"const": true},
+        "all_required_pairs_required": {"const": true},
+        "producer_may_not_adjudicate": {"const": true}
+      }
+    },
+    "shortlist_policy": {
+      "type": "object",
+      "required": [
+        "mode",
+        "global_agent_review_required",
+        "fixed_similarity_threshold_is_verdict",
+        "embedding_can_filter_pairs"
+      ],
+      "properties": {
+        "mode": {"const": "exhaustive"},
+        "top_k": {"type": ["integer", "null"], "minimum": 3},
+        "adjacency_window": {"type": ["integer", "null"], "minimum": 1},
+        "global_agent_review_required": {"const": true},
+        "fixed_similarity_threshold_is_verdict": {"const": false},
+        "embedding_can_filter_pairs": {"const": false}
+      }
+    },
+    "embedding_evidence": {
+      "type": ["object", "null"],
+      "properties": {
+        "model_id": {
+          "enum": [
+            "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+            "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+          ]
+        },
+        "model_revision": {"type": "string", "minLength": 1},
+        "dimension": {"const": 384},
+        "score_count": {"type": "integer", "minimum": 0},
+        "score_matrix_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "global_review": {
+      "type": "object",
+      "required": ["all_units_reviewed", "shortlist_only", "missed_pair_scan_performed"],
+      "properties": {
+        "all_units_reviewed": {"const": true},
+        "shortlist_only": {"const": false},
+        "missed_pair_scan_performed": {"const": true}
+      }
+    },
+    "unit_count": {"type": "integer", "minimum": 1},
+    "pair_inventory_count": {"type": "integer", "minimum": 0},
+    "required_pair_count": {"type": "integer", "minimum": 0},
+    "reviewed_pair_count": {"type": "integer", "minimum": 0},
+    "judgments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pair_id", "left_id", "right_id", "classification", "rationale"],
+        "properties": {
+          "pair_id": {"type": "string", "pattern": "^pair-[a-f0-9]{20}$"},
+          "left_id": {"type": "string", "minLength": 1},
+          "right_id": {"type": "string", "minLength": 1},
+          "classification": {
+            "enum": [
+              "harmful_duplicate",
+              "partial_overlap",
+              "useful_progression",
+              "allowed_recap",
+              "distinct",
+              "contradiction"
+            ]
+          },
+          "rationale": {"type": "string", "minLength": 1},
+          "semantic_delta": {"type": "string"},
+          "recap_policy_ref": {"type": "string"},
+          "repair_action": {"type": "string"}
+        }
+      }
+    },
+    "repair_lineage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["previous_pair_id", "resolution", "explanation"],
+        "properties": {
+          "previous_pair_id": {"type": "string", "pattern": "^pair-[a-f0-9]{20}$"},
+          "resolution": {"enum": ["removed", "merged", "differentiated", "corrected"]},
+          "explanation": {"type": "string", "minLength": 1},
+          "current_unit_ids": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    "blockers": {"type": "array", "items": {"type": "string"}},
+    "report_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

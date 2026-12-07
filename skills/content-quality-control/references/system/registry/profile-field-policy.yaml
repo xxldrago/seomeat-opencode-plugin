@@ -1,0 +1,655 @@
+schema_version: 1
+default_action: deny
+
+# Rules classify Project Pack fields and authorize only explicit project
+# mutations. Match the most specific target_file + field rule. If equally
+# specific rules disagree, deny. A parent-object replacement is evaluated as
+# the complete deep diff of changed leaf fields; every changed leaf must pass.
+rules:
+  # Global semantic policies belong to the bundled system release, never to a
+  # Project Pack. Exact parent and descendant rules make the denial explicit.
+  - id: global-semantic-fitness-parent
+    target_file: profiles/routes/*.yaml
+    field: semantic_fitness
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: global-semantic-fitness-descendants
+    target_file: profiles/routes/*.yaml
+    field: semantic_fitness.*
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: global-semantic-redundancy-parent
+    target_file: profiles/routes/*.yaml
+    field: semantic_redundancy
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: global-semantic-redundancy-descendants
+    target_file: profiles/routes/*.yaml
+    field: semantic_redundancy.*
+    field_class: global_locked
+    action: deny
+    training_scope: null
+
+  # Other non-negotiable release and safety boundaries.
+  - id: locked-route-max-executions
+    target_file: profiles/routes/*.yaml
+    field: max_step_executions
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-route-publication
+    target_file: profiles/routes/*.yaml
+    field: publication
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-route-ab-policy
+    target_file: profiles/routes/*.yaml
+    field: ab_tests
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-research-evidence-ledger
+    target_file: profiles/routes/*.yaml
+    field: research.evidence_ledger
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-research-fact-checking
+    target_file: profiles/routes/*.yaml
+    field: research.fact_checking
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-research-general-strategy
+    target_file: profiles/research/*.yaml
+    field: discovery.strategy
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-research-general-lane-required
+    target_file: profiles/research/*.yaml
+    field: discovery.general_web.required
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-research-general-lane-filter
+    target_file: profiles/research/*.yaml
+    field: discovery.general_web.domain_pinning
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-research-official-required
+    target_file: profiles/research/*.yaml
+    field: discovery.official_or_primary.required
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-research-official-domain-policy
+    target_file: profiles/research/*.yaml
+    field: discovery.official_or_primary.domain_pinning
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-research-ranking-priority
+    target_file: profiles/research/*.yaml
+    field: discovery.source_selection_priority
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-research-official-not-shortcut
+    target_file: profiles/research/*.yaml
+    field: discovery.official_source_default_priority
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-research-internal-ledger
+    target_file: profiles/research/*.yaml
+    field: evidence.internal_ledger
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-research-fact-checking-v2
+    target_file: profiles/research/*.yaml
+    field: evidence.fact_checking
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-research-contradictions
+    target_file: profiles/research/*.yaml
+    field: evidence.contradiction_check
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-humanization-blind-review
+    target_file: profiles/humanization/*.yaml
+    field: blind_first_review
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-humanization-preserve
+    target_file: profiles/humanization/*.yaml
+    field: preserve
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-humanization-inventions
+    target_file: profiles/humanization/*.yaml
+    field: forbidden_inventions
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-language-native-review
+    target_file: profiles/language/*.yaml
+    field: agent_native_review_required
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-language-global-typography-policy
+    target_file: profiles/language/*.yaml
+    field: typography_policy_id
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-language-register-owner
+    target_file: profiles/language/*.yaml
+    field: register
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-author-first-person-policy
+    target_file: authors.yaml
+    field: first_person_policy
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-author-composite-policy
+    target_file: authors.yaml
+    field: composite_policy
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-project-auto-publish
+    target_file: project.yaml
+    field: auto_publish
+    field_class: global_locked
+    action: deny
+    training_scope: null
+  - id: locked-project-content-families
+    target_file: project.yaml
+    field: allowed_content_families
+    field_class: global_locked
+    action: deny
+    training_scope: null
+
+  # Writing style uses one schema-closed Style Policy envelope. The agent may
+  # discover natural-language patterns and dynamic overlays inside it, but the
+  # old arbitrary register/traits/forbidden/structure fields are not eligible.
+  # One descendant rule also lets the governed deep-diff transaction replace a
+  # complete candidate without splitting it into unrelated rule IDs.
+  - id: train-style-policy-v2
+    target_file: profiles/style/*.yaml
+    field: style_policy.*
+    field_class: project_trainable
+    action: allow
+    training_scope: style
+
+  # Humanization: safety and preservation remain locked above.
+  - id: train-humanization-watchlist
+    target_file: profiles/humanization/*.yaml
+    field: watchlist
+    field_class: project_trainable
+    action: allow
+    training_scope: humanization
+  - id: train-humanization-good-examples
+    target_file: profiles/humanization/*.yaml
+    field: good_examples
+    field_class: project_trainable
+    action: allow
+    training_scope: humanization
+  - id: train-humanization-bad-examples
+    target_file: profiles/humanization/*.yaml
+    field: bad_examples
+    field_class: project_trainable
+    action: allow
+    training_scope: humanization
+
+  # Research preferences may be trained, but general-web discovery, evidence
+  # and fact-check gates stay locked above. Every allowed leaf is explicit.
+  - id: train-research-preferred-domains
+    target_file: profiles/research/*.yaml
+    field: project_preferences.preferred_domains
+    field_class: project_trainable
+    action: allow
+    training_scope: research_citations
+  - id: train-research-excluded-domains
+    target_file: profiles/research/*.yaml
+    field: project_preferences.excluded_domains
+    field_class: project_trainable
+    action: allow
+    training_scope: research_citations
+  - id: train-research-required-domain-rules
+    target_file: profiles/research/*.yaml
+    field: project_preferences.required_domains_by_claim_type.*
+    field_class: project_trainable
+    action: allow
+    training_scope: research_citations
+  - id: train-research-max-age
+    target_file: profiles/research/*.yaml
+    field: project_preferences.max_age_days
+    field_class: project_trainable
+    action: allow
+    training_scope: research_citations
+  - id: train-research-languages
+    target_file: profiles/research/*.yaml
+    field: project_preferences.search_languages
+    field_class: project_trainable
+    action: allow
+    training_scope: research_citations
+  - id: train-research-regions
+    target_file: profiles/research/*.yaml
+    field: project_preferences.search_regions
+    field_class: project_trainable
+    action: allow
+    training_scope: research_citations
+  - id: train-research-policy-v1
+    target_file: profiles/research/*.yaml
+    field: project_preferences.research_policy.*
+    field_class: project_trainable
+    action: allow
+    training_scope: research_citations
+
+  # Visual behavior may be learned independently.
+  - id: train-visual-palette
+    target_file: profiles/visual/*.yaml
+    field: palette
+    field_class: project_trainable
+    action: allow
+    training_scope: visuals
+  - id: train-visual-typography-parent
+    target_file: profiles/visual/*.yaml
+    field: typography
+    field_class: project_trainable
+    action: allow
+    training_scope: visuals
+  - id: train-visual-typography-descendants
+    target_file: profiles/visual/*.yaml
+    field: typography.*
+    field_class: project_trainable
+    action: allow
+    training_scope: visuals
+  - id: train-visual-raster-parent
+    target_file: profiles/visual/*.yaml
+    field: raster
+    field_class: project_trainable
+    action: allow
+    training_scope: visuals
+  - id: train-visual-raster-descendants
+    target_file: profiles/visual/*.yaml
+    field: raster.*
+    field_class: project_trainable
+    action: allow
+    training_scope: visuals
+  - id: train-visual-svg-parent
+    target_file: profiles/visual/*.yaml
+    field: svg
+    field_class: project_trainable
+    action: allow
+    training_scope: visuals
+  - id: train-visual-svg-descendants
+    target_file: profiles/visual/*.yaml
+    field: svg.*
+    field_class: project_trainable
+    action: allow
+    training_scope: visuals
+  - id: train-visual-charts-parent
+    target_file: profiles/visual/*.yaml
+    field: charts
+    field_class: project_trainable
+    action: allow
+    training_scope: visuals
+  - id: train-visual-charts-descendants
+    target_file: profiles/visual/*.yaml
+    field: charts.*
+    field_class: project_trainable
+    action: allow
+    training_scope: visuals
+  - id: train-visual-logo-parent
+    target_file: profiles/visual/*.yaml
+    field: logo_rules
+    field_class: project_trainable
+    action: allow
+    training_scope: visuals
+  - id: train-visual-logo-descendants
+    target_file: profiles/visual/*.yaml
+    field: logo_rules.*
+    field_class: project_trainable
+    action: allow
+    training_scope: visuals
+  - id: train-visual-good-examples
+    target_file: profiles/visual/*.yaml
+    field: good_examples
+    field_class: project_trainable
+    action: allow
+    training_scope: visuals
+  - id: train-visual-bad-examples
+    target_file: profiles/visual/*.yaml
+    field: bad_examples
+    field_class: project_trainable
+    action: allow
+    training_scope: visuals
+
+  # Explicit configuration is not inferred from training examples. These
+  # fields may be changed only by onboarding/setup or a consented correction;
+  # they are never part of a training candidate.
+  - id: configure-business-company
+    target_file: business-profile.yaml
+    field: company
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-business-company-fields
+    target_file: business-profile.yaml
+    field: company.*
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-business-products
+    target_file: business-profile.yaml
+    field: products_and_services
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-business-audiences
+    target_file: business-profile.yaml
+    field: audiences
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-business-offers
+    target_file: business-profile.yaml
+    field: offers
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-business-proof
+    target_file: business-profile.yaml
+    field: proof
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-business-restrictions
+    target_file: business-profile.yaml
+    field: restrictions
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-business-competitors
+    target_file: business-profile.yaml
+    field: competitors
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-business-conversions
+    target_file: business-profile.yaml
+    field: conversion_actions
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-business-inferences
+    target_file: business-profile.yaml
+    field: inferences
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-business-questions
+    target_file: business-profile.yaml
+    field: unresolved_questions
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-authors
+    target_file: authors.yaml
+    field: allowed_authors
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-language-code
+    target_file: profiles/language/*.yaml
+    field: language
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-language-foreign-terms
+    target_file: profiles/language/*.yaml
+    field: approved_foreign_terms
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-language-brands
+    target_file: profiles/language/*.yaml
+    field: approved_brands
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-language-anglicisms
+    target_file: profiles/language/*.yaml
+    field: unwanted_anglicisms
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-language-calques
+    target_file: profiles/language/*.yaml
+    field: calque_watchlist
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-language-punctuation-usage-parent
+    target_file: profiles/language/*.yaml
+    field: punctuation_usage
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-language-punctuation-usage-descendants
+    target_file: profiles/language/*.yaml
+    field: punctuation_usage.*
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-route-active-mode
+    target_file: profiles/routes/*.yaml
+    field: active_mode
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-research-public-projection-parent
+    target_file: profiles/research/*.yaml
+    field: public_projection
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-research-pdf-sources-parent
+    target_file: profiles/research/*.yaml
+    field: pdf_sources
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-research-pdf-sources-descendants
+    target_file: profiles/research/*.yaml
+    field: pdf_sources.*
+    field_class: configurable
+    action: allow
+    training_scope: null
+  - id: configure-research-public-projection-descendants
+    target_file: profiles/research/*.yaml
+    field: public_projection.*
+    field_class: configurable
+    action: allow
+    training_scope: null
+
+  # Metadata is written only by the governed runtime transaction.
+  - id: metadata-project-schema
+    target_file: project.yaml
+    field: schema_version
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-project-identity
+    target_file: project.yaml
+    field: project_id
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-project-created
+    target_file: project.yaml
+    field: created_at
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-project-updated
+    target_file: project.yaml
+    field: updated_at
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-project-status
+    target_file: project.yaml
+    field: status
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-project-brief-revision
+    target_file: project.yaml
+    field: brief_revision
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-project-brief-ref
+    target_file: project.yaml
+    field: canonical_brief_ref
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-business-schema
+    target_file: business-profile.yaml
+    field: schema_version
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-business-version
+    target_file: business-profile.yaml
+    field: profile_version
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-business-source-map
+    target_file: business-profile.yaml
+    field: source_map
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-business-status
+    target_file: business-profile.yaml
+    field: status
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-business-brief-revision
+    target_file: business-profile.yaml
+    field: brief_revision
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-business-updated
+    target_file: business-profile.yaml
+    field: updated_at
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-authors-schema
+    target_file: authors.yaml
+    field: schema_version
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-authors-version
+    target_file: authors.yaml
+    field: profile_version
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-profile-schema
+    target_file: profiles/*.yaml
+    field: schema_version
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-profile-version
+    target_file: profiles/*.yaml
+    field: profile_version
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-research-profile-id
+    target_file: profiles/research/*.yaml
+    field: profile_id
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-research-context-scope
+    target_file: profiles/research/*.yaml
+    field: context_scope
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-profile-status
+    target_file: profiles/*.yaml
+    field: status
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-profile-language
+    target_file: profiles/style/*.yaml
+    field: language
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-humanization-language
+    target_file: profiles/humanization/*.yaml
+    field: language
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-style-training-sources
+    target_file: profiles/style/*.yaml
+    field: training_sources
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-style-activation
+    target_file: profiles/style/*.yaml
+    field: activation
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-style-activation-fields
+    target_file: profiles/style/*.yaml
+    field: activation.*
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-humanization-training-sources
+    target_file: profiles/humanization/*.yaml
+    field: training_sources
+    field_class: metadata
+    action: deny
+    training_scope: null
+  - id: metadata-research-training-sources
+    target_file: profiles/research/*.yaml
+    field: training_sources
+    field_class: metadata
+    action: deny
+    training_scope: null

@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rating-input.schema.json",
+  "type": "object",
+  "required": ["schema_version", "artifact_type", "methodology_id", "methodology", "candidates", "criteria", "evidence", "scores"],
+  "properties": {
+    "schema_version": {"const": 2},
+    "artifact_type": {"const": "rating_input"},
+    "methodology_id": {"type": "string", "minLength": 1},
+    "methodology": {
+      "type": "object",
+      "required": ["universe_definition", "eligibility_rule", "universe_frozen_at", "frozen_before_scoring", "criteria_selection_rationale", "tie_epsilon_points", "sensitivity_weight_delta_fraction"],
+      "properties": {
+        "universe_definition": {"type": "string", "minLength": 1},
+        "eligibility_rule": {"type": "string", "minLength": 1},
+        "universe_frozen_at": {"type": "string", "minLength": 1},
+        "frozen_before_scoring": {"const": true},
+        "criteria_selection_rationale": {"type": "string", "minLength": 1},
+        "tie_epsilon_points": {"type": "number", "minimum": 0, "maximum": 100},
+        "sensitivity_weight_delta_fraction": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.5}
+      },
+      "additionalProperties": true
+    },
+    "candidates": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "eligible"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "name": {"type": "string", "minLength": 1},
+          "eligible": {"type": "boolean"},
+          "exclusion_reason": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": true
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "definition", "weight", "min", "max", "direction", "applies_to", "rubric"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "name": {"type": "string", "minLength": 1},
+          "definition": {"type": "string", "minLength": 1},
+          "weight": {"type": "number", "exclusiveMinimum": 0},
+          "min": {"type": "number"},
+          "max": {"type": "number"},
+          "direction": {"enum": ["higher_better", "lower_better"]},
+          "applies_to": {"const": "all"},
+          "rubric": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": ["value", "description"],
+              "properties": {
+                "value": {"type": "number"},
+                "description": {"type": "string", "minLength": 1}
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "claim", "source_ref"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "claim": {"type": "string", "minLength": 1},
+          "source_ref": {"type": "string", "minLength": 1},
+          "observed_value": {}
+        },
+        "additionalProperties": true
+      }
+    },
+    "scores": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["candidate_id", "criterion_id", "value", "source_ids", "rationale"],
+        "properties": {
+          "candidate_id": {"type": "string", "minLength": 1},
+          "criterion_id": {"type": "string", "minLength": 1},
+          "value": {"type": "number"},
+          "source_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "rationale": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

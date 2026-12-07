@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "route_id": "rating",
+  "goal": "Create an evidence-based rating with transparent methodology and useful comparisons.",
+  "nodes": [
+    {"id": "semantic", "module": "semantic-interpreter", "depends_on": [], "input_types": ["user_request", "semantic_source_bundle"], "objective": "Interpret rating intent and accepted SEO concepts."},
+    {"id": "candidate-research", "module": "researcher", "depends_on": ["semantic"], "input_types": ["user_request", "semantic_brief", "research_source_bundle"], "objective": "Independently discover the eligible market set, verify candidate identities, and research a transparent rating methodology before architecture."},
+    {"id": "architecture", "module": "content-architect", "depends_on": ["semantic", "candidate-research"], "input_types": ["user_request", "semantic_brief", "evidence_pack"], "objective": "Design transparent methodology, comparison fields, candidate-card requirements, and an honest ranking rule from researched eligibility evidence."},
+    {"id": "architecture-review", "module": "blueprint-reviewer", "depends_on": ["architecture"], "input_types": ["user_request", "semantic_brief", "content_blueprint"], "objective": "Review all H2 pairs and prove accepted-concept coverage once."},
+    {"id": "draft", "module": "writer", "depends_on": ["semantic", "architecture-review", "candidate-research"], "input_types": ["user_request", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack"], "objective": "Write the complete evidence-based rating."},
+    {"id": "edit", "module": "editor", "depends_on": ["draft"], "input_types": ["user_request", "draft_content", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack"], "objective": "Edit for fairness, evidence discipline, rhythm, and usefulness."},
+    {"id": "publication-review", "module": "publication-reviewer", "depends_on": ["edit"], "input_types": ["user_request", "edited_content", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack", "term_locks", "lexical_scan", "language_scan"], "objective": "Make one final semantic, methodology, and publication-readiness decision from current deterministic evidence."}
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "series-pack.schema.json",
+  "type": "object",
+  "required": [
+    "series_id", "series_type", "fact_core", "reuse_policy",
+    "shared_structure", "approved_structure_sha256", "items"
+  ],
+  "properties": {
+    "series_id": {"type": "string", "minLength": 1},
+    "series_type": {"enum": ["thematic", "commercial", "portfolio"]},
+    "series_intent": {"type": "string", "minLength": 1},
+    "series_promise": {"type": "string", "minLength": 1},
+    "series_cta": {"type": "string", "minLength": 1},
+    "fact_core": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "reuse_policy": {
+      "type": "object",
+      "required": ["structure", "block_types", "wording", "headings"],
+      "properties": {
+        "structure": {"const": "shared_required"},
+        "block_types": {"const": "shared_required"},
+        "wording": {"const": "unique_per_item"},
+        "headings": {"enum": ["unique_per_item", "shared_by_request"]},
+        "heading_request_ref": {"type": "string", "minLength": 1},
+        "facts": {"type": "string", "minLength": 1},
+        "cta": {"type": "string", "minLength": 1}
+      },
+      "allOf": [{"if": {"properties": {"headings": {"const": "shared_by_request"}}, "required": ["headings"]}, "then": {"required": ["heading_request_ref"]}}],
+      "additionalProperties": true
+    },
+    "shared_structure": {
+      "type": "object",
+      "required": ["structure_id", "version", "blocks"],
+      "properties": {
+        "structure_id": {"type": "string", "minLength": 1},
+        "version": {"type": "integer", "minimum": 1},
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["block_id", "block_type", "purpose", "level"],
+            "properties": {
+              "block_id": {"type": "string", "minLength": 1},
+              "block_type": {"type": "string", "minLength": 1},
+              "purpose": {"type": "string", "minLength": 1},
+              "level": {"type": "integer", "minimum": 2, "maximum": 6},
+              "required": {"type": "boolean"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "approved_structure_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "approved_structure_approval_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "business_claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["claim_id", "claim_type", "value", "scope", "evidence_refs"],
+        "properties": {
+          "claim_id": {"type": "string", "minLength": 1},
+          "claim_type": {"enum": ["brand", "price", "term", "guarantee", "cta", "other"]},
+          "value": {"type": "string", "minLength": 1},
+          "scope": {"enum": ["series", "items"]},
+          "applies_to_item_ids": {
+            "type": "array", "minItems": 1, "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "series_wide_scope_evidence_ref": {"type": "string", "minLength": 1},
+          "evidence_refs": {
+            "type": "array", "minItems": 1, "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          }
+        },
+        "allOf": [
+          {"if": {"properties": {"scope": {"const": "items"}}}, "then": {"required": ["applies_to_item_ids"]}},
+          {"if": {"properties": {"scope": {"const": "series"}}}, "then": {"required": ["series_wide_scope_evidence_ref"]}}
+        ],
+        "additionalProperties": false
+      }
+    },
+    "canonical_owners": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "items": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "id", "page_type", "title", "intent", "reader_job",
+          "query_cluster", "semantic_owners", "angle", "heading_plan"
+        ],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "target_url": {"type": "string", "minLength": 1},
+          "proposed_target_url": {"type": "string", "minLength": 1},
+          "target_url_evidence": {
+            "type": "object",
+            "required": ["source", "ref"],
+            "properties": {
+              "source": {"enum": ["user", "project_pack", "source_file"]},
+              "ref": {"type": "string", "minLength": 1}
+            },
+            "additionalProperties": false
+          },
+          "target_state_evidence": {
+            "type": "object",
+            "required": ["source", "ref"],
+            "properties": {
+              "source": {"enum": ["user", "project_pack", "source_file"]},
+              "ref": {"type": "string", "minLength": 1}
+            },
+            "additionalProperties": false
+          },
+          "page_type": {"type": "string", "minLength": 1},
+          "title": {"type": "string", "minLength": 1},
+          "intent": {"type": "string", "minLength": 1},
+          "reader_job": {"type": "string", "minLength": 1},
+          "query_cluster": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "semantic_owners": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "excluded_sibling_scopes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "angle": {"type": "string", "minLength": 1},
+          "heading_plan": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["block_id", "heading"],
+              "properties": {
+                "block_id": {"type": "string", "minLength": 1},
+                "heading": {"type": "string", "minLength": 1}
+              },
+              "additionalProperties": false
+            }
+          },
+          "target_state": {"enum": ["new", "existing", "unknown"]},
+          "current_content_snapshot_ref": {"type": "string", "minLength": 1},
+          "current_content": {"type": "string", "minLength": 1},
+          "business_claims_required": {"type": "boolean"},
+          "promise": {"type": "string", "minLength": 1},
+          "audience": {"type": "string", "minLength": 1},
+          "offer": {"type": "string", "minLength": 1},
+          "cta": {"type": "string", "minLength": 1},
+          "competitor_mix": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "canonical_owner": {"type": "string", "minLength": 1},
+          "producer_run_id": {"type": "string", "minLength": 1}
+        },
+        "allOf": [
+          {
+            "if": {"required": ["target_url"]},
+            "then": {"required": ["target_url_evidence"]}
+          },
+          {
+            "if": {
+              "properties": {"target_state": {"const": "new"}},
+              "required": ["target_state"]
+            },
+            "then": {
+              "required": ["target_state_evidence"],
+              "not": {"required": ["target_url"]}
+            }
+          }
+        ],
+        "not": {
+          "anyOf": [
+            {"required": ["blocks"]},
+            {"required": ["block_types"]},
+            {"required": ["structure"]},
+            {"required": ["page_structure"]}
+          ]
+        },
+        "additionalProperties": true
+      }
+    },
+    "status": false,
+    "final_status": false,
+    "completed": false
+  },
+  "additionalProperties": true
+}

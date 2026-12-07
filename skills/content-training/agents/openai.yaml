@@ -1,0 +1,9 @@
+interface:
+  display_name: SEOMEAT — Content Training
+  short_description: Trains style, behavior, and visuals
+  default_prompt: Use $content-training to train the writing style and preview the
+    changed behavior.
+  icon_small: assets/icon.png
+  icon_large: assets/icon.png
+policy:
+  allow_implicit_invocation: false

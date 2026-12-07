@@ -1,0 +1,4 @@
+interface:
+  display_name: "Series and Batch"
+  short_description: "Runs batches and verifies content series"
+  default_prompt: "Use $content-series-batch to plan and process these 30 briefs in safe parallel waves."

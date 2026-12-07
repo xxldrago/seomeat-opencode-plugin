@@ -1,0 +1,39 @@
+{
+  "schema_version": "super-uk-content-system/1.0",
+  "name": "SUPER UK Content System",
+  "version": "1.5.34",
+  "release_channel": "stable",
+  "release_manifest": "registry/release-manifest.yaml",
+  "required_skill_validation": "manifest-driven-full-payload",
+  "default_mode": "standard",
+  "execution_modes": ["standard", "simple"],
+  "content_families": ["article", "commercial", "rating"],
+  "state_model": "context-resolved-project-or-standalone-and-run-pack",
+  "database_required": false,
+  "audit_mode_available": false,
+  "legacy_runtime_required": false,
+  "auto_publish": false,
+  "max_step_executions": 3,
+  "interfaces": [
+    "natural-language-chat",
+    "slash-commands",
+    "python-cli"
+  ],
+  "target_adapters": [
+    "chatgpt-work",
+    "claude-cowork",
+    "codex",
+    "claude-code",
+    "antigravity",
+    "cursor",
+    "generic-agent",
+    "geo-content-core",
+    "image-generation",
+    "semantic-seo-agent-v2.2",
+    "voice-integration",
+    "workbook-control"
+  ],
+  "execution_boundary": "host-agents-and-tools-execute-generative-work",
+  "batch_dispatch": "host-required",
+  "publication_boundary": "validated-handoff-only"
+}

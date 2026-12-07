@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "route_id": "partial-architecture",
+  "operation": "structure",
+  "goal": "Return only semantic interpretation and a content architecture, with no prose draft.",
+  "nodes": [
+    {"id": "semantic", "module": "semantic-interpreter", "depends_on": [], "input_types": ["user_request", "semantic_source_bundle"], "objective": "Interpret the supplied SEO assignment."},
+    {"id": "architecture", "module": "content-architect", "depends_on": ["semantic"], "input_types": ["user_request", "semantic_brief"], "objective": "Design the requested semantic content architecture and stop."},
+    {"id": "architecture-review", "module": "blueprint-reviewer", "depends_on": ["architecture"], "input_types": ["user_request", "semantic_brief", "content_blueprint"], "objective": "Review every H2 pair and semantic coverage, then stop."}
+  ]
+}

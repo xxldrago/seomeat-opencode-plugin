@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "route_id": "article",
+  "goal": "Create one publication-ready article from the user's supplied sources and constraints.",
+  "nodes": [
+    {"id": "semantic", "module": "semantic-interpreter", "depends_on": [], "input_types": ["user_request", "semantic_source_bundle"], "objective": "Interpret the supplied SEO assignment and define accepted concepts."},
+    {"id": "architecture", "module": "content-architect", "depends_on": ["semantic"], "input_types": ["user_request", "semantic_brief"], "objective": "Design a coherent article blueprint with distinct reader jobs."},
+    {"id": "architecture-review", "module": "blueprint-reviewer", "depends_on": ["architecture"], "input_types": ["user_request", "semantic_brief", "content_blueprint"], "objective": "Review all H2 pairs and prove accepted-concept coverage once."},
+    {"id": "research", "module": "researcher", "depends_on": ["architecture-review"], "input_types": ["user_request", "content_blueprint", "architecture_review", "semantic_brief", "research_source_bundle"], "objective": "Gather focused evidence for factual needs in the blueprint.", "optional": true},
+    {"id": "draft", "module": "writer", "depends_on": ["semantic", "architecture-review", "research"], "input_types": ["user_request", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack"], "objective": "Write the complete article in a fresh context."},
+    {"id": "edit", "module": "editor", "depends_on": ["draft"], "input_types": ["user_request", "draft_content", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack"], "objective": "Edit the full candidate to publication quality."},
+    {"id": "publication-review", "module": "publication-reviewer", "depends_on": ["edit"], "input_types": ["user_request", "edited_content", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack", "term_locks", "lexical_scan", "language_scan"], "objective": "Independently judge the delivered text against the user request, editorial brief and supporting source passages. Check usable requested examples and procedural roles; code scans supply measurements, not a quality verdict."}
+  ]
+}

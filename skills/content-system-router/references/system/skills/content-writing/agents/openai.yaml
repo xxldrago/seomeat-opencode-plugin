@@ -1,0 +1,4 @@
+interface:
+  display_name: "Content Writing"
+  short_description: "Plans, drafts, and edits content"
+  default_prompt: "Use $content-writing to build the blueprint and draft this commercial page."

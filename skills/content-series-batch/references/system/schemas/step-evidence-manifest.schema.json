@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "step-evidence-manifest.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "redundancy_reports"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "step_evidence_manifest"},
+    "step_id": {"type": "string", "minLength": 1},
+    "execution_number": {"type": "integer", "minimum": 1, "maximum": 3},
+    "redundancy_reports": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "structure",
+          "final"
+        ]
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {"type": "string", "minLength": 1},
+          {
+            "type": "object",
+            "required": ["ref"],
+            "properties": {
+              "ref": {"type": "string", "minLength": 1},
+              "file_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "byte_size": {"type": "integer", "minimum": 0},
+              "report_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "candidate_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "reviewer_run_id": {"type": "string", "minLength": 1},
+              "candidate_source_step": {"type": ["string", "null"]},
+              "candidate_source_execution_number": {
+                "type": ["integer", "null"],
+                "minimum": 1,
+                "maximum": 3
+              },
+              "phase": {
+                "enum": [
+                  "blueprint",
+                  "final"
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    "accepted_content_ref": {"type": "string", "minLength": 1},
+    "accepted_content_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "accepted_content_byte_size": {"type": "integer", "minimum": 0},
+    "semantic_completion": {
+      "type": "object",
+      "required": ["report_ref"],
+      "properties": {
+        "report_ref": {"type": "string", "minLength": 1},
+        "writer_pack_ref": {"type": "string", "minLength": 1},
+        "reconciliation_ref": {"type": "string", "minLength": 1},
+        "intake_ref": {"type": "string", "minLength": 1},
+        "design_ref": {"type": "string", "minLength": 1},
+        "coverage_report_ref": {"type": "string", "minLength": 1},
+        "volume_requirements_ref": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": true
+    },
+    "visual_acceptance": {
+      "type": "object",
+      "required": ["manifest_ref", "qa_report_ref", "base_dir_ref"],
+      "properties": {
+        "manifest_ref": {"type": "string", "minLength": 1},
+        "qa_report_ref": {"type": "string", "minLength": 1},
+        "base_dir_ref": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "delivery_html": {
+      "type": "object",
+      "required": ["html_ref", "manifest_ref"],
+      "properties": {
+        "html_ref": {"type": "string", "minLength": 1},
+        "manifest_ref": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "persistence": {
+      "type": "object",
+      "properties": {
+        "material_receipt_ref": {"type": "string", "minLength": 1},
+        "recovery_package_ref": {"type": "string", "minLength": 1},
+        "recovery_receipt_ref": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": true
+    },
+    "upstream_candidate_sha256": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "blockers": {"type": "array", "items": {"type": "string"}},
+    "manifest_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "additionalProperties": true
+}

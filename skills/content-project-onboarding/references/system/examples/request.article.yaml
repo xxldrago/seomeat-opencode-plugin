@@ -1,0 +1,11 @@
+id: article-demo
+family: article
+operation: create
+mode: standard
+topic: Как провести семантический анализ статьи
+language: ru
+source_tz: ./input/task-report.xlsx
+tz_format: task_report_extended
+experience_required: false
+visuals_useful: true
+visual_formats: [svg]

@@ -1,0 +1,232 @@
+schema_version: 1
+
+default_by_language:
+  ru: ru-minimal-dash-quotes-v1
+
+punctuation_usage:
+  schema_version: 1
+  default_by_language:
+    ru: strict
+  selection_statuses: [default_recommended, explicit_user_choice]
+  setup:
+    offered_during_train_style: true
+    exact_presets: [strict, soft, free]
+    default_and_recommended: strict
+    references_may_recommend_and_refine_examples: true
+    references_cannot_select_or_activate: true
+    user_choice_required_for_non_default_mode: true
+  guarantees:
+    enforcement: strict_obvious_overuse_hard_gate
+    no_per_sign_quota_or_zero_target: true
+    no_additional_checker_or_retry_loop: true
+    useful_lists_remain_allowed: true
+    functional_colon_before_real_list_remains_allowed: true
+    malformed_unpaired_quote_is_still_blocking: true
+    emphasis_doubt_and_irony_are_allowed: true
+    emphasis_doubt_and_irony_should_not_be_marked_with_quotes: true
+    removing_quotes_must_preserve_rhetorical_intent: true
+  modes:
+    strict:
+      languages: [ru]
+      label_ru: Строгий
+      enforcement: hard_overuse_gate
+      acceptance:
+        maximum_restricted_unit_ratio: 0.20
+        maximum_restricted_construction_ratio: 0.30
+        minimum_allowed_units: 2
+        minimum_allowed_constructions: 2
+      writer_instructions:
+        - >-
+          Строгий режим тире. Используйте тире только там, где его требует
+          русская пунктуация, в ясном определении или тождестве, при значимом
+          пропуске сказуемого и при оформлении диалога или прямой речи. Не
+          превращайте тире в повторяющийся декоративный переход между мыслями.
+          Если такой повтор уже возник, перестройте затронутые предложения,
+          сохранив факты и смысл, вместо механического удаления или замены знака.
+        - >-
+          Строгий режим двоеточия. Используйте двоеточие для настоящего
+          определения или расшифровки, после обобщающей части перед реальным
+          перечислением и перед прямой речью, когда этого требует конструкция.
+          Полезный маркированный или нумерованный список с функциональным
+          двоеточием разрешён; не сплющивайте его в абзац. Если повторяется
+          шаблон «утверждение: пояснение», перестройте синтаксис предложений,
+          а не удаляйте двоеточия механически.
+        - >-
+          Строгий режим кавычек. Используйте кавычки для точной цитаты или
+          прямой речи и для названий, которым кавычки нужны по норме. Акцент,
+          сомнение и ирония разрешены; передавайте их формулировкой, контекстом
+          и синтаксисом, а не кавычками, сохраняя сам риторический эффект. При
+          повторе декоративных кавычек перестройте формулировки и сохраните
+          цитаты, названия, факты и защищённые точные фрагменты.
+    soft:
+      languages: [ru]
+      label_ru: Мягкий
+      enforcement: advisory_only
+      writer_instructions:
+        - >-
+          Мягкий режим тире. Помимо обязательных случаев используйте тире для
+          уместного определения, уточнения, контраста, следствия или смысловой
+          паузы, если оно действительно улучшает фразу. Сокращайте только
+          заметно декоративные и повторяющиеся конструкции, без механической
+          замены знаков.
+        - >-
+          Мягкий режим двоеточия. Используйте двоеточие перед настоящим
+          перечислением, определением, расшифровкой, причиной или пояснением,
+          которое действительно подготовлено первой частью. Избегайте серии
+          конструкций по шаблону «утверждение: пояснение» и заголовков по
+          шаблону «Тема: пояснение», но сохраняйте полезные списки.
+        - >-
+          Мягкий режим кавычек. Используйте кавычки для точной цитаты или
+          прямой речи, нормативных названий и действительно условного или
+          необычного термина, когда это помогает пониманию. Акцент, сомнение и
+          ирония разрешены; передавайте их формулировкой, контекстом и
+          синтаксисом, а не кавычками, сохраняя сам риторический эффект.
+    free:
+      languages: [ru]
+      label_ru: Свободный
+      enforcement: advisory_only
+      writer_instructions:
+        - >-
+          Свободный режим тире. Нормативные и осмысленные авторские тире могут
+          передавать ритм, интонацию, уточнение, контраст или паузу. Ориентируйтесь
+          на голос, жанр и ясность текста; повторяющаяся привычка остаётся лишь
+          редакторским наблюдением, а не причиной машинной переделки.
+        - >-
+          Свободный режим двоеточия. Нормативные авторские двоеточия допустимы
+          для определений, списков, пояснений, причин и намеренно выбранного
+          ритма. Сохраняйте полезные перечисления и не превращайте один приём в
+          одинаковый шаблон каждого заголовка или абзаца.
+        - >-
+          Свободный режим кавычек. Допустимы нормативные и осмысленные
+          авторские случаи, включая метаязыковое или условное употребление, если
+          они не создают ложную цитату. Акцент, сомнение и ирония разрешены;
+          передавайте их формулировкой, контекстом и синтаксисом, а не
+          декоративными кавычками, сохраняя сам риторический эффект.
+
+policies:
+  ru-minimal-dash-quotes-v1:
+    policy_version: 4
+    enforcement: mode_aware
+    compatibility_id_preserved_for_existing_project_packs: true
+    target_ratio: null
+    max_ratio: 1.0
+    restricted:
+      - em_dash
+      - spaced_en_dash_used_as_dash
+      - spaced_hyphen_used_as_dash
+      - colon
+      - guillemets
+      - curly_double_quotes
+      - low_high_double_quotes
+      - straight_double_quotes
+      - unpaired_restricted_quote
+    allowed_exception_reasons:
+      - official_or_legal_name
+      - protected_exact_span
+      - verbatim_quote_required_by_brief
+      - dialogue_or_transcript_required_by_genre
+      - required_visible_source_title
+    language: ru
+    status: active
+    applies_to:
+      context_scopes: [project, standalone]
+      modes: [standard, simple]
+      content_families: [article, commercial, rating]
+      content_zone: authored_visible_prose
+
+    target:
+      restricted_constructions: null
+      maximum_combined_share: 1.0
+      denominator: eligible_prose_units
+      budget_scope: strict_mode_obvious_overuse_only
+      rounding: floor
+      short_text_policy: same_editorial_judgment_as_other_text
+
+    eligible_prose_unit:
+      includes: [sentence, heading, list_item, visible_table_cell]
+      minimum_lexical_tokens: 3
+      visible_link_labels_are_authored_prose: true
+
+    restricted_constructions:
+      dashes:
+        - em_dash
+        - spaced_en_dash_used_as_dash
+        - spaced_hyphen_used_as_dash
+      colons:
+        - colon_outside_functional_list_intro
+      quotation_pairs:
+        - guillemets
+        - curly_double_quotes
+        - low_high_double_quotes
+        - straight_double_quotes
+      alternative_quote_glyphs_are_not_a_bypass: true
+      unpaired_restricted_quote_is_always_blocking: true
+
+    non_restricted_uses:
+      - lexical_hyphen_inside_word
+      - numeric_minus
+      - numeric_or_date_range
+      - markdown_list_marker
+      - markdown_table_separator
+      - markdown_horizontal_rule
+
+    excluded_non_authorial_zones:
+      - yaml_frontmatter
+      - fenced_code
+      - inline_code
+      - raw_url
+      - markdown_link_destination
+      - html_tag_or_attribute
+      - json_or_yaml_technical_payload
+      - source_ledger_metadata
+      - bibliography_metadata
+    excluded_zones_must_preserve_original_bytes: true
+    visible_labels_headings_lists_and_table_text_remain_eligible: true
+
+    writer_behavior:
+      zero_occurrences_is_the_default_goal: false
+      preserve_natural_punctuation: true
+      punctuation_usage_mode_resolved_before_blueprint_and_first_draft: true
+      strict_mode_obvious_overuse_is_an_acceptance_gate: true
+      soft_and_free_modes_remain_editorial_only: true
+      rewrite_only_for_clear_overuse_or_monotony: true
+      heading_style:
+        applies_to: [h1, h2, h3, h4, h5, h6]
+        avoid_topic_colon_explanation_template: true
+        template_example: "Тема: пояснение"
+        rewrite_as_one_natural_heading: true
+        ordinary_prose_colons_allowed: true
+        exceptions: [explicit_user_required_exact_heading, protected_official_title]
+      rebuild_sentence_before_requesting_exception: true
+      independent_exception_request_required: false
+      mechanical_deletion_or_character_replacement_forbidden: true
+      quote_glyph_substitution_forbidden: true
+      protected_facts_and_exact_spans_must_not_be_rewritten: true
+      post_rewrite_rechecks:
+        - protected_facts
+        - semantic_idea_coverage
+        - protected_structure
+        - citations_and_links
+        - ratings_and_calculations
+
+    exception_review:
+      required_for_every_remaining_construction: false
+      independent_reviewer_required: false
+      blind_first: false
+      verdicts: [ESSENTIAL, REWRITE, USER_DECISION]
+      essential_reason_codes:
+        - official_or_legal_name
+        - protected_exact_span
+        - verbatim_quote_required_by_brief
+        - dialogue_or_transcript_required_by_genre
+        - required_visible_source_title
+      other_reason_requires_user_decision: false
+      protected_content_never_mutated_to_meet_budget: true
+
+    acceptance:
+      individual_paired_occurrences_are_nonblocking: true
+      strict_repeated_pattern_density_is_an_acceptance_gate: true
+      zero_target_is_not_an_acceptance_gate: true
+      independent_exception_review_not_required: true
+      unpaired_restricted_quote_still_blocks_as_malformed_punctuation: true
+      final_report_must_match_exact_candidate_sha256: true

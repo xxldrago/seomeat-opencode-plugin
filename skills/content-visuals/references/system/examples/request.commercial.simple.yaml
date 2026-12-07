@@ -1,0 +1,10 @@
+id: commercial-demo
+family: commercial
+operation: create
+mode: simple
+topic: Услуга SEO-аудита для интернет-магазинов
+language: ru
+requires_visuals: false
+offer:
+  conversion_action: оставить заявку
+

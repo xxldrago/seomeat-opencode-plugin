@@ -1,0 +1,9 @@
+interface:
+  display_name: SEOMEAT — Project Onboarding
+  short_description: Builds the human-readable Project Pack
+  default_prompt: Use $content-project-onboarding to collect the client brief and
+    build the Project Pack.
+  icon_small: assets/icon.png
+  icon_large: assets/icon.png
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "step-result.schema.json",
+  "$defs": {
+    "executionIdentityAttestation": {
+      "type": "object",
+      "required": [
+        "schema_version", "artifact_type", "execution_id", "role",
+        "ledger_sha256", "identity_record_sha256", "status", "blockers",
+        "attestation_sha256"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "artifact_type": {"const": "execution_identity_attestation"},
+        "execution_id": {"type": "string", "minLength": 1},
+        "role": {"enum": ["producer", "checker"]},
+        "ledger_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "identity_record_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "status": {"const": "pass"},
+        "blockers": {"type": "array", "items": {"type": "string"}, "maxItems": 0},
+        "attestation_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "producerIdentityAttestation": {
+      "allOf": [
+        {"$ref": "#/$defs/executionIdentityAttestation"},
+        {"properties": {"role": {"const": "producer"}}}
+      ]
+    },
+    "checkerIdentityAttestation": {
+      "allOf": [
+        {"$ref": "#/$defs/executionIdentityAttestation"},
+        {"properties": {"role": {"const": "checker"}}}
+      ]
+    },
+    "producerOnlyIdentityAttestations": {
+      "type": "object",
+      "required": ["ledger_sha256", "producer"],
+      "properties": {
+        "ledger_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "producer": {"$ref": "#/$defs/producerIdentityAttestation"}
+      },
+      "additionalProperties": false
+    },
+    "producerAndCheckerIdentityAttestations": {
+      "type": "object",
+      "required": ["ledger_sha256", "producer", "checker"],
+      "properties": {
+        "ledger_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "producer": {"$ref": "#/$defs/producerIdentityAttestation"},
+        "checker": {"$ref": "#/$defs/checkerIdentityAttestation"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "required": ["schema_version", "step_id", "execution_number", "producer_run_id", "candidate_ref", "candidate_sha256", "checker", "decision", "attempt_sha256"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "step_id": {"type": "string", "minLength": 1},
+    "execution_number": {"type": "integer", "minimum": 1, "maximum": 3},
+    "recorded_at": {"type": "string", "format": "date-time"},
+    "producer_run_id": {"type": "string", "minLength": 1},
+    "candidate_ref": {"type": "string", "minLength": 1},
+    "candidate_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "checker": {"$ref": "checker-result.schema.json"},
+    "execution_identity_attestations": {
+      "oneOf": [
+        {"$ref": "#/$defs/producerOnlyIdentityAttestations"},
+        {"$ref": "#/$defs/producerAndCheckerIdentityAttestations"}
+      ]
+    },
+    "producer_identity_token": false,
+    "checker_identity_token": false,
+    "attempt_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "decision": {
+      "type": "object",
+      "required": ["status", "execution_count", "may_retry", "blocker_codes"],
+      "properties": {
+        "status": {"enum": ["pending", "repair_required", "passed", "blocked"]},
+        "execution_count": {"type": "integer", "minimum": 0, "maximum": 3},
+        "may_retry": {"type": "boolean"},
+        "blocker_codes": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "title": "Semantic fitness low path has only the producer identity",
+      "required": ["execution_identity_attestations"],
+      "properties": {
+        "step_id": {"const": "review-semantic-fitness"},
+        "checker": {
+          "properties": {
+            "semantic_fitness_review": {
+              "properties": {
+                "independent_review_gate": {
+                  "properties": {"independent_review_required": {"const": false}},
+                  "required": ["independent_review_required"]
+                }
+              },
+              "required": ["independent_review_gate"]
+            }
+          },
+          "required": ["semantic_fitness_review"]
+        },
+        "execution_identity_attestations": {
+          "$ref": "#/$defs/producerOnlyIdentityAttestations"
+        },
+        "producer_identity_token": false,
+        "checker_identity_token": false
+      }
+    },
+    {
+      "title": "Semantic fitness high path has exactly producer and checker identities",
+      "required": ["execution_identity_attestations"],
+      "properties": {
+        "step_id": {"const": "review-semantic-fitness"},
+        "checker": {
+          "properties": {
+            "semantic_fitness_review": {
+              "properties": {
+                "independent_review_gate": {
+                  "properties": {"independent_review_required": {"const": true}},
+                  "required": ["independent_review_required"]
+                }
+              },
+              "required": ["independent_review_gate"]
+            }
+          },
+          "required": ["semantic_fitness_review"]
+        },
+        "execution_identity_attestations": {
+          "$ref": "#/$defs/producerAndCheckerIdentityAttestations"
+        },
+        "producer_identity_token": false,
+        "checker_identity_token": false
+      }
+    },
+    {
+      "title": "All non-semantic-fitness step results",
+      "not": {
+        "properties": {"step_id": {"const": "review-semantic-fitness"}},
+        "required": ["step_id"]
+      }
+    }
+  ],
+  "additionalProperties": true
+}

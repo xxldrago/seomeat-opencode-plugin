@@ -1,0 +1,33 @@
+{
+  "id": "researcher",
+  "version": 1,
+  "kind": "ai",
+  "description": "Gather focused web and project evidence for the requested blocks without expanding or replacing the supplied SEO assignment.",
+  "prompt": "references/modules/researcher.md",
+  "requires": [
+    "user_request"
+  ],
+  "requires_any": [],
+  "accepts": [
+    "user_request",
+    "baseline_content",
+    "content_blueprint",
+    "architecture_review",
+    "semantic_brief",
+    "project_context",
+    "research_source_bundle",
+    "source_bundle",
+    "quality_checklist",
+    "context_source_bundle",
+    "evidence_pack"
+  ],
+  "produces": {
+    "artifact_type": "evidence_pack",
+    "format": "json",
+    "filename": "evidence-pack.json"
+  },
+  "limits": {
+    "max_calls": 2,
+    "max_repairs": 1
+  }
+}

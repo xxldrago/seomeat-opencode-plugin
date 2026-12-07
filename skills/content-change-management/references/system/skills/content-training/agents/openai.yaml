@@ -1,0 +1,4 @@
+interface:
+  display_name: "Content Training"
+  short_description: "Trains style, behavior, and visuals"
+  default_prompt: "Use $content-training to train the writing style and preview the changed behavior."

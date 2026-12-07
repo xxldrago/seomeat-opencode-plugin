@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "route_id": "rating-project",
+  "goal": "Create one evidence-based project-aware rating with transparent methodology and supported company perspective.",
+  "nodes": [
+    {"id": "project", "module": "project-context", "depends_on": [], "input_types": ["user_request", "project_source_bundle"], "objective": "Select only relevant project facts, experience, author evidence, and active style rules."},
+    {"id": "semantic", "module": "semantic-interpreter", "depends_on": [], "input_types": ["user_request", "semantic_source_bundle"], "objective": "Interpret only the supplied rating SEO assignment."},
+    {"id": "candidate-research", "module": "researcher", "depends_on": ["project", "semantic"], "input_types": ["user_request", "semantic_brief", "project_context", "research_source_bundle"], "objective": "Independently discover eligible candidates, verify identities, and research a transparent methodology without expanding the SEO assignment."},
+    {"id": "architecture", "module": "content-architect", "depends_on": ["candidate-research"], "input_types": ["user_request", "semantic_brief", "evidence_pack", "project_context"], "objective": "Design transparent methodology, comparable candidate fields, and an honest project-aware ranking structure."},
+    {"id": "architecture-review", "module": "blueprint-reviewer", "depends_on": ["architecture"], "input_types": ["user_request", "semantic_brief", "content_blueprint", "project_context"], "objective": "Review every H2 pair and prove accepted-concept coverage once."},
+    {"id": "draft", "module": "writer", "depends_on": ["semantic", "architecture-review", "candidate-research"], "input_types": ["user_request", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack", "project_context"], "objective": "Write the complete evidence-based rating with supported project and author perspective."},
+    {"id": "edit", "module": "editor", "depends_on": ["draft"], "input_types": ["user_request", "draft_content", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack", "project_context"], "objective": "Edit for fairness, evidence discipline, rhythm, usefulness, and project voice."},
+    {"id": "publication-review", "module": "publication-reviewer", "depends_on": ["edit"], "input_types": ["user_request", "edited_content", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack", "project_context", "term_locks", "lexical_scan", "language_scan"], "objective": "Make one final semantic, methodology, project-fit, and publication-readiness decision."}
+  ]
+}

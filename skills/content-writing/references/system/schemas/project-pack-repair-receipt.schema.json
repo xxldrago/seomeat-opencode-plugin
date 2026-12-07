@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "project-pack-repair-receipt.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "artifact_type", "status", "applied"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "project_pack_repair_receipt"},
+    "status": {"enum": ["dry_run", "repaired"]},
+    "applied": {"type": "boolean"},
+    "expected_manifest_sha256": {"$ref": "#/$defs/sha256"},
+    "previous_manifest_sha256": {"$ref": "#/$defs/sha256"},
+    "manifest_sha256": {"$ref": "#/$defs/sha256"},
+    "previous_pack_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "pack_sha256": {"$ref": "#/$defs/sha256"},
+    "diagnosis_sha256": {"$ref": "#/$defs/sha256"},
+    "backup_id": {"type": ["string", "null"]},
+    "backup_ref": {"type": ["string", "null"]},
+    "warnings": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "inventory_diff": {"type": "object"},
+    "proposed_manifest": {"type": "object"},
+    "proposed_pack_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "dry_run"}}},
+      "then": {
+        "required": [
+          "expected_manifest_sha256", "diagnosis_sha256", "warnings",
+          "inventory_diff", "proposed_manifest", "proposed_pack_sha256"
+        ],
+        "properties": {"applied": {"const": false}}
+      }
+    },
+    {
+      "if": {"properties": {"status": {"const": "repaired"}}},
+      "then": {
+        "required": [
+          "previous_manifest_sha256", "manifest_sha256", "pack_sha256",
+          "diagnosis_sha256", "backup_id", "backup_ref"
+        ],
+        "properties": {"applied": {"const": true}}
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

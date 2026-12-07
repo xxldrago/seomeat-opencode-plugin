@@ -1,0 +1,1169 @@
+schema_version: super-uk-feedback-ledger/1.0
+test_channel: 1.1
+baseline_version: 1.0.0
+last_test_version: 1.5.33
+current_release_version: 1.5.33
+items:
+  - id: test-channel-deployment-001
+    type: deployment
+    status: accepted
+    expected_behavior: >-
+      13 self-contained skills доступны в новом чате, тестовая установка и
+      экспорт собираются из одной версии без изменения стабильной 1.0.0.
+    affected_components:
+      - personal-skill-packaging
+      - test-runtime
+      - release-export
+    regression_tests:
+      - tests.test_release_contract
+      - forward-router-standard-article
+      - forward-semantic-task-report
+    accepted_test_version: 1.1.0.dev1
+    export_manifest: super-uk-content-system-1.1.0.dev1.release.json
+  - id: test-001-brief-persistence
+    type: behavior_correction
+    status: implemented
+    observed_behavior: >-
+      Во время сбора брифа агент оставлял принятые сведения в истории чата,
+      записал их только после отдельной просьбы, а затем не смог однозначно
+      определить место сохранения. Другой чат проекта не нашёл канонический
+      файл и предположил, что тот мог остаться вложением исходного чата.
+    evidence:
+      - user_test_report_2026-08-08
+      - screenshot_where_is_zrok_brief
+      - available_project_conversation_context
+    evidence_limit: >-
+      Полный поиск по прошлым чатам был отключён; исправление опирается на
+      доступный проектный контекст, сообщение пользователя и скриншот.
+    expected_behavior: >-
+      Первый содержательный ответ создаёт draft Project Pack; каждый следующий
+      ответ обновляет тот же канонический PROJECT_BRIEF.md до нового вопроса.
+      При известном активном проекте агент не спрашивает произвольное место,
+      возвращает точный ref/revision/hash и заявляет межчатовую доступность
+      только после записи текущего SHA-256 в общие Sources проекта и typed
+      host receipt, связанного с project/source identity и проверенного
+      доверенным host-adapter verifier; пока pinned verifier не поставляется,
+      host-флаг остаётся fail-closed false.
+    change_preview:
+      old_rule: Build Project Pack without a mandatory write-through checkpoint or storage proof.
+      new_rule: Persist every substantive intake answer and attest the exact shared brief revision.
+      rerun_scope: none
+      rollback_version: 1.1.0.dev1
+    consent:
+      actor: user
+      consent_at: 2026-08-08T10:43:27+02:00
+      receipt: test-1-under-agreed-feedback-workflow
+    affected_components:
+      - content-project-onboarding
+      - content-system-router
+      - chatgpt-work-adapter
+      - project-pack-runtime
+      - personal-skill-shared-guidance
+      - release-export
+    regression_tests:
+      - test_brief_is_written_through_and_recoverable_without_chat_history
+      - test_chatgpt_project_storage_rejects_task_side_attestation
+      - test_brief_revision_is_serialized_and_policy_safe
+      - test_interrupted_brief_commit_recovers_before_next_read
+      - test_legacy_pack_migrates_and_locator_follows_moved_project
+      - test_business_correction_rebuilds_brief_and_stays_fail_closed
+      - forward-project-onboarding-cross-chat
+    accepted_test_version: 1.1.0.dev2
+    export_manifest: super-uk-content-system-1.1.0.dev2.release.json
+  - id: test-002-semantic-redundancy
+    type: behavior_correction
+    status: implemented
+    observed_behavior: >-
+      Семантическая архитектура, blueprint и готовый текст могли пройти
+      проверки, когда два блока пересказывали один смысл разными словами.
+      Существующие duplicate и overlap проверки сопоставляли ID, слова или
+      разные материалы серии, а не смысловые функции блоков одного текста.
+    evidence:
+      - user_test_report_2026-08-09
+      - reproduced_paraphrased_structure_duplicate_pass
+      - reproduced_paraphrased_text_duplicate_pass
+      - multilingual_minilm_and_cross_encoder_benchmark
+    expected_behavior: >-
+      Структура проходит полное попарное независимое сравнение, редактор ищет
+      смысловые повторы до и после ремонта, а финальный текст получает новый
+      hash-bound report после semantic optimization. MiniLM используется
+      только для top-3 shortlist длинного текста; LLM отличает вредный дубль,
+      частичное пересечение, полезное развитие, разрешённый recap, разные
+      смыслы и противоречие. Без embedding evidence включается exhaustive,
+      числовой threshold никогда не выдаёт verdict.
+    change_preview:
+      old_rule: General semantic and editorial review without a mandatory pair artifact.
+      new_rule: Two-stage hash-bound semantic-redundancy gate with independent adjudication and repair lineage.
+      rerun_scope: downstream
+      rollback_version: 1.1.0.dev2
+    consent:
+      actor: user
+      consent_at: 2026-08-09T13:18:57+02:00
+      receipt: user-approved-implementation-after-embedding-benchmark
+    affected_components:
+      - content-semantic-analysis
+      - content-writing
+      - content-quality-control
+      - content-system-router
+      - semantic-redundancy-runtime
+      - personal-skill-shared-guidance
+    regression_tests:
+      - test_structure_requires_exhaustive_pairwise_review
+      - test_paraphrased_duplicate_blocks_candidate
+      - test_useful_progression_passes_with_semantic_delta
+      - test_contradiction_is_not_mislabeled_as_duplicate
+      - test_embedding_shortlist_requires_full_score_matrix
+      - test_repair_requires_new_candidate_and_complete_lineage
+      - test_final_report_is_bound_to_exact_candidate_hash
+    accepted_test_version: 1.1.0.dev3
+    export_manifest: pending
+  - id: test-003-dedicated-h2-redundancy-subagent
+    type: behavior_correction
+    status: implemented
+    observed_behavior: >-
+      Проверка готового текста могла использовать MiniLM shortlist и не была
+      обязательным отдельным сабагентом сразу после генерации. Единица
+      сравнения не была жёстко зафиксирована как крупный H2-блок.
+    evidence:
+      - user_test_report_2026-08-12
+      - runtime_embedding_top_k_text_branch
+      - write_content_contract_without_draft_redundancy_report
+    expected_behavior: >-
+      Во всех генерационных маршрутах semantic architecture, blueprint, первый
+      полный draft, pre/post-edit и final проходят отдельный fresh-context
+      host-сабагент. Для текста runtime выделяет H2 и всё до следующего H2,
+      механически формирует n*(n-1)/2 пар и требует verdict по каждой. Вектора
+      могут только аннотировать пары. Проверки дублей внутри остальных шагов
+      сохраняются.
+    change_preview:
+      old_rule: Text review may use embedding top-k plus global missed-pair scan.
+      new_rule: Dedicated subagent adjudicates the exhaustive major H2-block pair matrix at every generation gate.
+      rerun_scope: downstream
+      rollback_version: 1.1.0.dev3
+    consent:
+      actor: user
+      consent_at: 2026-08-12T10:45:00+02:00
+      receipt: user-explicitly-requested-dedicated-subagent-in-generation-pipelines
+    affected_components:
+      - content-system-router
+      - content-semantic-analysis
+      - content-writing
+      - content-quality-control
+      - content-series-batch
+      - semantic-redundancy-runtime
+      - route-contracts-and-adapters
+      - personal-skill-shared-guidance
+    regression_tests:
+      - test_markdown_segments_h2_with_all_descendants
+      - test_h2_pair_count_is_n_choose_two
+      - test_embedding_scores_cannot_filter_h2_pairs
+      - test_review_requires_dedicated_fresh_context_subagent
+      - test_incomplete_pair_review_is_blocked
+      - test_all_generation_routes_require_draft_and_final_gates
+    accepted_test_version: 1.1.0.dev4
+    export_manifest: pending
+  - id: test-004-system-integrity-semantic-fitness-and-recovery
+    type: behavior_correction
+    status: implemented
+    observed_behavior: >-
+      Два пользовательских прогона показали, что lossless reconciliation и
+      технический PASS не гарантировали пригодность writer-ready семантики:
+      после ручного сигнала 201 из 393 тематических кандидатов были исключены.
+      Аудит активной установки также обнаружил смесь dev3/dev4, отдельный
+      неверсионированный redundancy reviewer, декларативную финальную проверку
+      пяти reports и отсутствие durable material/recovery receipt в
+      handoff_ready.
+    evidence:
+      - shared_chat_6a895702_28dc_83eb_a7cd_6c3461978196
+      - shared_chat_6a895808_75f8_83ed_8d5e_d494fcf37e03
+      - active_personal_skill_installation_audit_2026_08_22
+      - runtime_gate_gap_reproduction_2026_08_22
+    expected_behavior: >-
+      Все 14 обязательных навыков имеют одну release identity и проходят
+      installation-level validation. До semantic ownership независимый
+      hash-bound reviewer классифицирует каждую рекомендацию и тематическую
+      фразу как KEEP/REVIEW/REJECT с reason codes; unresolved REVIEW и
+      бессмысленные фрагменты блокируют writer-ready export. Финальный gate
+      открывает пять реальных redundancy reports, связывает их с точным
+      accepted content SHA и разрешает handoff только после проверки source
+      snapshots, deterministic recovery ZIP и typed persistence receipts.
+    change_preview:
+      old_rule: Embedded bundle validation, semantic completeness without a phrase-fitness artifact, and status-based final handoff.
+      new_rule: Manifest-driven installation validation, independent semantic-fitness review, file-backed final evidence, and persistence-gated recovery.
+      rerun_scope: full
+      rollback_version: 1.1.0.dev4
+    consent:
+      actor: user
+      consent_at: 2026-08-22T10:48:31+02:00
+      receipt: user-approved-current-version-fixes-after-two-chat-audit
+    affected_components:
+      - all-personal-skill-bundles
+      - content-system-router
+      - content-semantic-analysis
+      - content-quality-control
+      - content-reporting-learning
+      - content-semantic-redundancy-review
+      - run-pack-evidence-runtime
+      - recovery-and-persistence-runtime
+      - installation-validator
+    regression_tests:
+      - test_installation_rejects_mixed_versions_and_missing_reviewer
+      - test_semantic_fitness_rejects_known_meaningless_phrase
+      - test_semantic_fitness_requires_independent_complete_review
+      - test_writer_ready_export_contains_only_keep_items
+      - test_final_gate_requires_five_real_redundancy_reports
+      - test_final_gate_rejects_stale_content_sha_and_self_review
+      - test_source_inputs_are_snapshotted_and_hash_verified
+      - test_handoff_requires_material_and_recovery_persistence
+      - test_cold_recovery_package_restores_required_bytes
+    accepted_test_version: 1.1.0.dev5
+    export_manifest: pending
+  - id: release-005-auto-project-or-standalone-context
+    type: behavior_correction
+    status: implemented
+    observed_behavior: >-
+      Обычный запрос на статью в новом чате требовал Project Pack и
+      клиентский onboarding даже тогда, когда материал не был связан с
+      компанией. Система не имела типизированного выбора между
+      проектным и автономным контурами и могла трактовать отдельные
+      context/style files как полноценный проектный контекст.
+    evidence:
+      - user_release_request_2026-08-24
+      - standalone_context_architecture_audit_2026-08-24
+      - context_routing_regression_suite_2026-08-24
+    expected_behavior: >-
+      `context_scope: auto` выбирает `project` только при валидном Project Pack;
+      без Pack он выбирает `standalone`, а явные context/style files остаются
+      hash-bound overrides автономного запуска. Повреждённый Pack или
+      недоступный context inventory блокируют `auto` без тихого fallback.
+      Явные `project` и `standalone` соблюдаются, контекст фиксируется в
+      `context-resolution.json` и `context-binding.json`, а остальные hard gates
+      остаются одинаковыми в обоих контурах.
+    change_preview:
+      old_rule: Every content run requires Project Pack onboarding before production.
+      new_rule: Resolve and hash-bind project or standalone context before one unchanged quality pipeline.
+      rerun_scope: full
+      rollback_version: 1.1.0.dev5
+    consent:
+      actor: user
+      consent_at: 2026-08-24T11:10:32+02:00
+      receipt: user-requested-final-auto-context-release-behavior
+    affected_components:
+      - content-system-router
+      - content-project-onboarding
+      - content-change-management
+      - context-resolution-runtime
+      - run-pack-context-binding
+      - standalone-defaults
+      - context-resolution-and-binding-schemas
+      - host-adapters-and-operational-guidance
+      - router-openai-metadata
+      - all-personal-skill-bundles
+      - release-export
+    regression_tests:
+      - test_auto_ready_pack_resolves_project_and_binds_pack
+      - test_auto_without_pack_resolves_standalone_and_keeps_hard_gates
+      - test_explicit_context_and_style_files_are_snapshotted_and_bound
+      - test_auto_corrupt_pack_blocks_without_silent_standalone_fallback
+      - test_context_inventory_unavailable_blocks_auto_resolution
+      - test_explicit_project_without_pack_requires_onboarding_and_cannot_start_run
+      - test_explicit_standalone_ignores_ready_pack_and_does_not_mutate_it
+      - test_unrelated_workspace_files_are_not_auto_imported_as_context
+      - test_project_and_standalone_keep_identical_non_context_hard_gates
+      - test_context_binding_tamper_is_detected
+      - test_style_snapshot_tamper_is_detected
+      - test_standalone_context_capsule_tamper_is_detected
+      - test_project_correction_prepare_rejects_standalone_run_pack
+      - test_project_correction_rebind_refreshes_all_context_route_bindings
+    accepted_release_version: 1.1.0
+    export_manifest: pending-final-bundle-rebuild
+  - id: release-006-contextual-semantic-phrase-policy
+    type: behavior_correction
+    status: implemented
+    observed_behavior: >-
+      Semantic Fitness оценивал raw recommended/thematic phrases как готовые
+      самостоятельные формулировки. Он отклонял релевантные семантические
+      сигналы из-за падежа, морфологии, обратного порядка слов, грамматической
+      неестественности или синтаксической незавершённости и передавал downstream
+      только малую часть исходного набора.
+    evidence:
+      - user_semantic_fitness_report_2026-08-25
+      - semantic_review_brand_ai_visibility_20260825_8f3c21
+      - downstream_phrase_policy_audit_2026-08-25
+    expected_behavior: >-
+      Raw recommended_phrase и thematic_phrase сохраняются как semantic seed и
+      provenance, но не требуют дословной вставки. Semantic Fitness Review v2
+      получает полный hash-bound task/cluster context, сначала восстанавливает
+      semantic concept и не судит morphology, case, grammar, word order или
+      syntactic completeness. Контекст включает exact project/standalone
+      binding и записанный task business contract из Run Pack. Semantic Design
+      v3 и downstream могут склонять,
+      переставлять, добавлять служебные слова и перефразировать. Hard gate —
+      concept coverage с item_id/source provenance; lexical/morph phrase match
+      диагностический и сам не даёт final PASS, а zonal lemma остаётся
+      deterministic hard gate. Ad-hoc review без context/hash binding не
+      маршрутизирует; исправленный review можно повторно записать с тем же
+      immutable candidate и новым review hash.
+    change_preview:
+      old_rule: Raw phrase surface quality and morphology could determine semantic-fitness rejection and final deterministic coverage.
+      new_rule: Contextual semantic concept and provenance govern phrase routing and coverage; surface-form matches are diagnostic only.
+      rerun_scope: semantic_fitness_and_downstream
+      rollback_version: 1.1.0
+    consent:
+      actor: user
+      consent_at: 2026-08-25
+      receipt: user-explicit-semantic-fitness-morphology-correction
+    affected_components:
+      - content-system-router
+      - content-semantic-analysis
+      - content-writing
+      - content-language-humanization
+      - content-quality-control
+      - semantic-fitness-runtime
+      - semantic-design-schema-v3
+      - semantic-fitness-review-schema-v2
+      - cli-and-operational-guidance
+      - run-pack-context-and-review-attestation
+      - same-candidate-corrected-review-retry
+      - all-personal-skill-bundles
+      - release-export
+    regression_tests:
+      - test_semantic_fitness_requires_full_task_cluster_context
+      - test_semantic_fitness_keeps_contextually_recoverable_fragments
+      - test_semantic_fitness_never_rejects_for_morphology_case_or_word_order
+      - test_ad_hoc_semantic_review_cannot_route
+      - test_recommended_and_thematic_phrase_match_is_diagnostic_only
+      - test_zonal_lemma_coverage_remains_deterministic_hard_gate
+      - test_downstream_realization_preserves_concept_and_item_provenance
+      - test_semantic_design_v2_requires_full_rerun_to_v3
+      - test_corrected_review_can_retry_the_same_candidate
+      - test_workflow_design_requires_recorded_passed_fitness_attempt
+      - test_already_sufficient_phrase_still_requires_semantic_review
+      - test_design_cannot_change_reviewed_audience_or_intent
+    accepted_release_version: 1.1.1
+    export_manifest: release-bundles-1.1.1
+  - id: release-007-global-policy-research-training-typography
+    type: behavior_correction
+    status: implemented
+    observed_behavior: >-
+      Project Pack мог выглядеть владельцем semantic_fitness и
+      semantic_redundancy, а обучение не имело одного default-deny перечня
+      разрешённых scope и полей. Research по умолчанию тяготел к официальным
+      vendor-сайтам даже без прямой связи с утверждением и мог выводить ссылки
+      на внутренние источники в публичный текст. Русская генерация также не
+      имела общего измеримого ограничения на тире и кавычки.
+    evidence:
+      - user_global_release_policy_request_2026-08-25
+      - project_pack_training_and_semantic_policy_audit_2026-08-25
+      - research_and_public_citation_projection_audit_2026-08-25
+      - russian_typography_policy_audit_2026-08-25
+    expected_behavior: >-
+      semantic_fitness и semantic_redundancy являются одинаковыми global
+      locked policies для project и standalone, не записываются и не
+      обучаются в Project Pack. Training использует default deny, полный deep
+      diff и ровно четыре scope: style, humanization, research_citations и
+      visuals. Standalone research выполняет relevance-first general_web без
+      domain pinning и отдельный official_or_primary контур; конкретный
+      официальный домен допустим только при прямой связи с claim, а тип
+      official или vendor сам по себе не повышает источник. Project может
+      хранить research-предпочтения, не ослабляя два контура и evidence gates.
+      Публичные URL, ссылки, сноски и списки источников выключены до явного
+      выбора формата при настройке стиля. Для русского текста целевое число
+      тире и кавычек равно нулю, совместный предел равен floor от пяти
+      процентов eligible prose units, а каждое исключение требует независимого
+      ESSENTIAL review.
+    change_preview:
+      old_rule: Project-scoped semantic controls, permissive training targets, official-first research, implicit citation projection, and unrestricted Russian dash/quote usage.
+      new_rule: Global semantic and typography locks, default-deny four-scope training, dual-lane relevance-first research, and opt-in public citations.
+      rerun_scope: full
+      rollback_version: 1.1.1
+    consent:
+      actor: user
+      consent_at: 2026-08-25
+      receipt: user-explicit-global-release-policy-correction
+    affected_components:
+      - content-system-router
+      - content-project-onboarding
+      - content-training
+      - content-change-management
+      - content-research
+      - content-writing
+      - content-language-humanization
+      - content-quality-control
+      - project-pack-and-standalone-context-runtime
+      - global-semantic-policy-registry
+      - project-field-policy-registry
+      - research-and-public-citation-runtime
+      - russian-typography-runtime
+      - release-facing-guidance
+      - all-personal-skill-bundles
+    regression_tests:
+      - test_new_project_uses_separate_safe_research_profile
+      - test_standalone_capsule_has_same_global_guards
+      - test_research_plan_requires_two_relevance_first_lanes
+      - test_directly_relevant_official_domain_is_allowed
+      - test_public_research_links_are_opt_in
+      - test_runtime_recomputes_language_and_citation_policy
+      - test_global_semantic_fields_and_metadata_cannot_be_trained
+      - test_style_field_is_trainable_and_scope_isolated
+      - test_typography_ceiling_and_exception_review
+      - test_typography_does_not_count_lexical_or_numeric_hyphens
+      - test_legacy_project_migration_retires_semantic_overrides
+    accepted_release_version: 1.2.0
+    export_manifest: release-bundles-1.2.0
+  - id: release-008-style-policy-v2
+    type: behavior_correction
+    status: implemented
+    observed_behavior: >-
+      /train-style сохранял стиль в рыхлых полях register, desired_traits,
+      forbidden_patterns, structure_preferences, good_examples и bad_examples.
+      Политика полей проверяла пути, но не смысл значений, поэтому SEO,
+      research и технические команды проходили как стиль. Профиль не имел
+      доказательной связи с исходными текстами, форматных overlays и одного
+      канонического набора инструкций для writer.
+    evidence:
+      - user_explicit_train_style_only_request_2026-08-25
+      - style_training_schema_and_runtime_audit_2026-08-25
+      - adversarial_style_field_bypass_reproduction_2026-08-25
+    expected_behavior: >-
+      /train-style самостоятельно извлекает из точных snapshots референсов,
+      company voice/style brief и явной обратной связи доказательный Style
+      Profile v2. Профиль содержит девять блоков Style Core и динамические
+      overlays, не требует плохих примеров, не выдумывает проценты смешивания
+      и не принимает SEO, semantic, research, citation, fact, route или иные
+      технические правила как стиль. Каждое активное правило связано с
+      source/evidence, пользователь принимает полный candidate одним решением,
+      а writer получает hash-bound core плюс только подходящие overlays.
+      Source contexts и overlay conditions типизированы по format, channel,
+      platform, audience и author; условия соединяются без ложного ANY-match.
+      Preferred core-паттерн из референсов требует cross-source и cross-format
+      доказательств. Apply и rollback компилируют будущий профиль для всех
+      затронутых Run Pack до первой мутации, а blueprint получает тот же
+      compiled Style Instruction Pack, что и writer.
+      Legacy v1 архивируется без автоматической активации. /train-research и
+      /humanize сохраняют прежнее поведение.
+    change_preview:
+      old_rule: Free-form project style fields were path-authorized and consumed without a canonical compiled instruction pack.
+      new_rule: Evidence-bound nine-block Style Profile v2 with semantic scope firewall, consented activation, overlays, migration, rollback and hash-bound writer compilation.
+      rerun_scope: downstream
+      rollback_version: 1.2.0
+    consent:
+      actor: user
+      consent_at: 2026-08-25
+      receipt: user-explicit-rebuild-train-style-only
+    affected_components:
+      - content-training-style-branch
+      - content-writing-style-consumer
+      - style-profile-schema-v2
+      - style-runtime-validator-and-compiler
+      - project-pack-style-migration
+      - project-run-style-binding
+      - change-management-style-activation-and-rollback
+      - standalone-neutral-style-default
+      - all-personal-skill-bundles
+    regression_tests:
+      - test_closed_nine_block_policy_activates_with_evidence
+      - test_schema_uses_closed_typed_source_and_overlay_dimensions
+      - test_unknown_fields_and_unbound_or_tampered_evidence_are_rejected
+      - test_style_scope_firewall_rejects_hidden_technical_rules
+      - test_rule_strength_and_anti_pattern_provenance_are_bounded
+      - test_preferred_core_reference_requires_cross_format_evidence
+      - test_overlay_rule_requires_context_compatible_evidence
+      - test_overlay_dimensions_require_all_closed_fields
+      - test_compiler_selects_core_and_only_matching_overlay
+      - test_overlay_dimensions_are_or_within_and_and_across
+      - test_overlay_replacements_are_same_block_and_conflict_safe
+      - test_explicit_activation_allows_first_persisted_transition
+      - test_snapshot_binding_requires_local_exact_source
+      - test_legacy_style_is_archived_and_replaced_inactive
+      - test_project_run_binds_and_verifies_compiled_style
+      - test_consented_style_change_activates_and_rolls_back_as_one_profile
+      - test_style_change_rebinds_existing_run_to_new_compiled_pack
+      - test_conflicting_style_rebind_preflight_is_atomic
+      - test_existing_style_binding_history_is_rejected_before_mutation
+      - test_style_field_is_trainable_and_scope_isolated
+    accepted_release_version: 1.3.0
+    export_manifest: release-bundles-1.3.0
+  - id: release-009-seomeat-tz-contract-v2
+    type: behavior_correction
+    status: implemented
+    observed_behavior: >-
+      Lossless SEOMeat import сохранял одни и те же исходные сведения в
+      source_row_inventory, full_input_inventory и term_disposition_seed, а
+      отдельные атомы дополнительно повторяли raw_value и raw_record. В
+      воспроизводимом аудите XLSX на 7 листов и 1000 строк размером 54 895
+      байт превращался в форматированный JSON-контракт размером 3 497 617
+      байт. Крупный контракт мог стать входом query/architecture/final model
+      stages, а прежний writer-ready export не передавал зональные леммы.
+    evidence:
+      - user_seomeat_tz_parser_report_2026-08-26
+      - tz_parser_size_profile_7_sheets_1000_rows_2026-08-26
+      - tz_contract_and_handoff_audit_2026-08-26
+      - seo_tz_contract_v2_release_fixture_2026-08-26
+    measured_baseline: >-
+      На исходном audit fixture full_input_inventory занимал 50,84%,
+      term_disposition_seed 35,26%, source_row_inventory 12,11% прежнего
+      3 497 617-byte JSON. Строго производные и повторные поля давали около
+      55-58% размера; около двух третей получалось только вместе с pretty JSON
+      formatting и служебной структурой.
+    direct_same_workbook_comparison: >-
+      На том же audit XLSX размером 54 895 байт с 2000 atoms прежний JSON
+      занимал 3 497 617 байт. Contract v2 в прямом повторном прогоне создал
+      manifest 11 477 байт, rows JSONL 621 834 байта и items JSONL 1 056 527
+      байт; verify вернул ноль blockers. Общий файловый bundle сократился до
+      1 689 838 байт, то есть на 51,686%. Контрольный manifest, который
+      передаётся между runtime-этапами вместо полного raw-контракта, меньше
+      прежнего JSON на 99,672%. Ledger bytes остаются файловым evidence и не
+      являются model input; model stages получают ещё более узкие stage
+      projections, а не manifest или ledger.
+    expected_behavior: >-
+      Contract v2 хранит небольшой hash-bound manifest и два файловых JSONL
+      ledger: исходная физическая строка записывается один раз в rows ledger,
+      а минимальный semantic item ссылается на неё по стабильному ID. Runtime
+      строго проверяет закрытую форму manifest, ledger path/hash/size/count,
+      reconciliation и исходные XLSX; workbook читается один раз за импорт.
+      Raw ledgers никогда не входят в model input. Query и architecture
+      получают отдельные компактные проекции, writer получает schema-v2 pack
+      с zonal lemmas, zone directives и только KEEP phrases, а финальная
+      сверка строится детерминированным item-ID join. Крупные CLI-артефакты
+      обязательно записываются в файл, stdout содержит только receipt.
+    measured_release_fixture: >-
+      На отдельном release regression fixture из 7 листов, 1000 строк и 1143
+      items XLSX имел размер 25 800 байт, manifest около 8,7 KB, rows JSONL
+      458 664 байта и items JSONL 527 075 байт. Точный размер manifest слегка
+      зависит от длины сохранённого source path. Verify вернул ноль blockers;
+      тест фиксирует manifest меньше 64 KiB и суммарно меньше 1000 ledger
+      bytes на atom. Эти числа описывают release fixture и не выдаются за
+      прямое сравнение с другим audit fixture.
+    change_preview:
+      old_rule: One pretty JSON duplicated raw rows and derived disposition data and could be loaded by several model stages.
+      new_rule: Hash-bound manifest plus single-copy JSONL ledgers, stage projections, complete writer pack and deterministic final reconciliation.
+      rerun_scope: semantic_intake_and_downstream
+      rollback_version: 1.3.0
+    consent:
+      actor: user
+      consent_at: 2026-08-26
+      receipt: user-explicitly-approved-seomeat-tz-parser-and-handoff-fix
+    affected_components:
+      - seomeat-tz-parser
+      - seo-tz-contract-v2
+      - semantic-query-projection
+      - semantic-architecture-projection
+      - writer-ready-semantic-pack
+      - deterministic-final-reconciliation
+      - cli-large-artifact-receipts
+      - run-pack-ledger-snapshots
+      - release-facing-guidance
+      - all-personal-skill-bundles
+    regression_tests:
+      - test_large_import_is_lossless_compact_and_verifiable
+      - test_duplicate_and_blank_headers_have_stable_column_identity
+      - test_strict_closed_shape_rejects_unknown_or_invalid_fields
+      - test_validator_imports_with_python_s_without_jsonschema_or_openpyxl
+      - test_query_and_architecture_projections_are_compact_and_reconciled
+      - test_writer_pack_carries_complete_handoff_and_filters_phrase_verdicts
+      - test_contracts_use_projections_and_writer_pack
+      - test_every_source_item_is_closed_once_without_raw_payload
+      - test_morphology_is_diagnostic_and_unreviewed_keep_is_only_exception
+      - test_independent_missing_verdict_and_zonal_gate_block_deterministically
+      - test_projection_metadata_and_all_report_bindings_are_tamper_evident
+      - test_hydrated_v2_source_row_id_reaches_writer_pack_and_reconciliation
+      - test_contract_and_schema_wiring_use_compact_v2_artifacts
+      - test_cli_loads_v2_manifest_by_path_and_emits_bounded_receipt
+      - test_writer_pack_coverage_preserves_zonal_hard_gate_and_phrase_diagnostic
+      - test_run_pack_snapshots_manifest_and_both_ledgers_and_detects_tampering
+      - test_run_pack_rejects_symlinked_bundle_member
+      - test_heavy_cli_commands_require_output
+    accepted_release_version: 1.4.0
+    export_manifest: release-bundles-1.4.0
+  - id: release-010-writer-first-and-two-gates
+    type: behavior_correction
+    status: implemented
+    observed_behavior: >-
+      В 1.4 контрольный контур мог сообщить часть языковых и humanization
+      требований только после первого текста, повторно прогонять смысловые
+      повторы, трактовать форму прямой речи как обязательную дословную цитату
+      и требовать различающиеся блоки внутри серии с общей структурой.
+    expected_behavior: >-
+      Writer получает style, language, humanization, author и прямые
+      редакционные инструкции до blueprint и первого текста. Затем выполняется
+      один объединённый editorial/semantic pass и одна независимая финальная
+      приёмка. Проверок смысловых повторов всегда ровно две: структура и
+      финальный текст. Серия использует одну общую структуру с одинаковыми
+      типами и порядком блоков; уникальны смысл текста, reader job, angle и
+      формулировки заголовков. Прямая речь и первое лицо являются гибким
+      редакционным намерением, пока пользователь явно не требует exact или
+      verbatim формулировку.
+    consent:
+      actor: user
+      consent_at: 2026-08-26
+      receipt: user-explicitly-approved-fix-all-and-build-1.5.0
+    affected_components:
+      - writer-policy-bundle
+      - content-routing-and-controls
+      - semantic-redundancy
+      - series-shared-structure
+      - project-editorial-intents
+      - onboarding-readiness
+      - knowledge-retrieval
+      - execution-identity
+      - content-impact-invalidation
+      - visual-deferred-branch
+      - all-personal-skill-bundles
+    regression_tests:
+      - test_default_route_has_one_rewrite_pass_and_exactly_two_repeat_gates
+      - test_simple_integrates_self_edit_and_bundle_promises_at_most_one_pass
+      - test_final_repeat_review_is_coordinated_by_the_same_final_checker
+      - test_two_physical_reports_are_shared_by_all_member_runs
+      - test_one_shared_structure_and_unique_heading_wording
+      - test_direct_speech_is_flexible_intent_and_project_snapshot_keeps_kb
+      - test_first_draft_receipt_binds_consumed_policy_before_generation
+      - test_project_run_snapshots_retrieval_index_and_identity_ledger
+      - test_pause_resume_complete_is_atomic_and_honestly_ready
+      - test_run_revision_archives_only_visual_and_final_checks_for_svg_link
+      - test_record_step_forwards_execution_ids_and_tokens
+    accepted_release_version: 1.5.0
+    export_manifest: release-bundles-1.5.0
+  - id: release-011-conditional-semantic-fitness-review
+    type: behavior_correction
+    status: implemented
+    observed_behavior: >-
+      Независимый ревьюер отбора семантики запускался для каждого SEO-ТЗ,
+      даже когда первичный исполнитель спорил только с небольшой долей фраз.
+      Это создавало лишний агентский контроль и задержку.
+    expected_behavior: >-
+      Semantic owner выполняет полный первичный KEEP/REVIEW/REJECT отбор.
+      Отдельный независимый агент подключается только когда первичные
+      REVIEW + REJECT составляют строго больше 30% всех исходных
+      recommended/thematic phrases. Ровно 30% и пустой список не запускают
+      ревью. На низкой ветке REVIEW исключён, но не блокирует writer-ready; на
+      высокой ветке независимый агент получает весь primary non-KEEP и
+      компактный контекст кластера, после чего может восстановить релевантную
+      идею в KEEP. Исключённые source IDs не могут сохраниться в query set,
+      Semantic Design или writer-ready pack.
+    consent:
+      actor: user
+      consent_at: 2026-08-26
+      receipt: user-requested-independent-semantic-review-only-above-thirty-percent
+    affected_components:
+      - semantic-fitness-primary-selection
+      - conditional-independent-review
+      - execution-identity
+      - semantic-query-projection
+      - semantic-design
+      - writer-ready-semantic-pack
+      - all-personal-skill-bundles
+    regression_tests:
+      - test_exactly_thirty_percent_does_not_trigger
+      - test_above_thirty_percent_triggers_and_requires_independent_review
+      - test_zero_phrases_does_not_trigger
+      - test_low_path_uses_producer_only_identity
+      - test_high_path_requires_exact_producer_and_checker_identities
+      - test_non_keep_query_ids_cannot_enter_architecture_or_writer_pack
+      - test_semantic_retry_fingerprint_includes_checker_envelope
+    accepted_release_version: 1.5.1
+    export_manifest: release-bundles-1.5.1
+  - id: release-012-final-tz-proof-and-autolocation
+    type: behavior_correction
+    status: implemented
+    observed_behavior: >-
+      Финальная передача не гарантировала короткий человекочитаемый отчёт по
+      шагам, контексту, объёму и каждой прошедшей отбор фразе/лемме. Старый
+      lexical поиск не показывал точную позицию, мог считать совпадения в
+      Markdown metadata и терял кратность повторяющихся токенов.
+    expected_behavior: >-
+      Каждый terminal run автоматически создаёт hash-bound
+      reports/material-report.json и reports/material-report.md. Финальный
+      pass требует completion evidence, пересобранный из точного принятого
+      текста: фактический объём и ровно одна строка на каждую выбранную
+      zonal lemma и KEEP-фразу с методом, числом вхождений и короткой
+      автолокацией. Леммы остаются deterministic hard gate; lexical match
+      фразы — диагностика, а semantic-only COVERED допустим только с реальным
+      видимым quote/span. Отчёт подтверждает привязанный контекст и отдельно
+      указывает, были ли writer requirements аттестованы до генерации.
+    consent:
+      actor: user
+      consent_at: 2026-08-26
+      receipt: user-requested-always-final-tz-report-with-autosearch
+    affected_components:
+      - semantic-autolocation
+      - deterministic-final-reconciliation
+      - tz-completion-report
+      - final-step-evidence
+      - material-report-json-and-markdown
+      - recovery-evidence
+      - all-personal-skill-bundles
+    regression_tests:
+      - test_every_selected_lemma_and_phrase_has_exactly_one_row
+      - test_semantic_only_covered_requires_quote_found_in_final_text
+      - test_hidden_markdown_quote_cannot_prove_semantic_only_coverage
+      - test_autolocation_reports_all_non_overlapping_locations
+      - test_markdown_projection_ignores_frontmatter_urls_code_and_comments
+      - test_repeated_term_requires_repeated_tokens
+      - test_automatic_report_writes_hash_bound_json_and_markdown
+      - test_report_contains_steps_context_volume_and_every_selected_item
+      - test_final_evidence_snapshots_all_reports_and_receipts
+    accepted_release_version: 1.5.2
+    export_manifest: release-bundles-1.5.2
+  - id: release-013-general-report-task-number-import
+    type: bug_fix
+    status: implemented
+    observed_behavior: >-
+      Compact general-report с отдельной колонкой «Номер ТЗ» импортировался,
+      но значения этой колонки классифицировались как unclassified_cell.
+      Из-за объявленных blockers следующий этап отклонял весь normalized
+      intake, хотя сами числовые значения читались корректно.
+    expected_behavior: >-
+      Заголовки номера ТЗ, включая «Номер ТЗ», «№ ТЗ», «ТЗ №»,
+      «Номер технического задания», TZ number и Brief ID, распознаются как
+      task_identity. Числовой 7 и целочисленный 7.0 нормализуются в текст
+      «7», а строковый «007» сохраняет ведущие нули. Не связанные с задачей
+      колонки с произвольным «номером» остаются неизвестными и не получают
+      слишком широкую автоматическую классификацию.
+    consent:
+      actor: user
+      consent_at: 2026-08-26
+      receipt: user-reported-general-report-task-number-import-failure
+    affected_components:
+      - seomeat-general-report-parser
+      - normalized-semantic-intake
+      - task-identity-header-aliases
+      - all-personal-skill-bundles
+    regression_tests:
+      - test_numeric_number_tz_is_a_task_identity_without_blockers
+      - test_common_task_number_header_variants_are_supported
+      - test_numeric_identity_normalization_preserves_identifier_semantics
+      - test_unrelated_number_column_stays_unclassified
+      - test_legacy_v1_parser_uses_the_same_task_number_mapping
+    accepted_release_version: 1.5.3
+    export_manifest: release-bundles-1.5.3
+  - id: release-014-recommended-phrases-semantic-only-import
+    type: feature
+    status: implemented
+    observed_behavior: >-
+      Отдельный SEOMEAT XLSX с листом рекомендованных фраз и служебными
+      метриками определялся как unknown, потому что импортёр ожидал либо
+      расширенный task-report с несколькими листами, либо compact
+      general-report. Валидная семантика без зон, объёмов и конкурентов не
+      доходила до Semantic Fitness.
+    expected_behavior: >-
+      Экспорт с колонкой phrase и метриками final_score/frequency/document
+      frequency распознаётся как recommended_phrases_semantic_only. Каждая
+      строка сохраняется как recommended_phrase и проходит общий Semantic
+      Fitness. Отсутствующие несмысловые разделы не создают blockers и не
+      достраиваются. Источник сохраняет полную row provenance и участвует в
+      Contract v2, verify, reconciliation и финальном отчёте по отобранным
+      фразам.
+    consent:
+      actor: user
+      consent_at: 2026-08-26
+      receipt: user-supplied-third-seomeat-tz-format-and-requested-handler
+    affected_components:
+      - seomeat-format-detection
+      - recommended-phrases-parser
+      - normalized-semantic-intake
+      - semantic-fitness-routing
+      - seo-tz-contract-schema
+      - final-tz-reporting
+      - all-personal-skill-bundles
+    regression_tests:
+      - test_detects_semantic_only_export_by_structure
+      - test_imports_only_phrases_without_inventing_missing_tz_sections
+      - test_phrases_enter_the_standard_semantic_fitness_stage
+      - test_semantic_only_export_can_supplement_compact_general_report
+    accepted_release_version: 1.5.4
+    export_manifest: release-bundles-1.5.4
+  - id: release-015-zone-semantic-negative-deltas
+    type: bug_fix
+    status: implemented
+    observed_behavior: >-
+      Отдельный zone-semantic XLSX определялся как unknown. Отрицательные
+      зональные delta сохранялись, но превращались в defer и запрос решения
+      пользователя, поэтому writer не получал команду убрать лишние вхождения.
+    expected_behavior: >-
+      Отчёт распознаётся как zone_semantic_only. Каждый знак рекомендации
+      исполняется отдельно по своей зоне: плюс означает добавить или улучшить,
+      минус — сократить или убрать. Смешанные знаки одной леммы сохраняются,
+      общий delta не переопределяет зоны, а writer получает planned_action до
+      написания без блокирующего вопроса пользователю.
+    consent:
+      actor: user
+      consent_at: 2026-08-26
+      receipt: user-supplied-zone-semantic-report-and-negative-delta-meaning
+    affected_components:
+      - seomeat-format-detection
+      - zone-semantic-parser
+      - general-report-signed-delta-handler
+      - semantic-design
+      - writer-ready-semantic-pack
+      - final-semantic-reconciliation
+      - all-personal-skill-bundles
+    regression_tests:
+      - test_detects_and_routes_zone_semantic_export
+      - test_preserves_mixed_signs_as_zone_specific_actions
+      - test_writer_gets_reduction_before_writing_and_coverage_does_not_demand_addition
+      - test_compact_general_handler_uses_the_same_signed_semantics
+    accepted_release_version: 1.5.5
+    export_manifest: release-bundles-1.5.5
+  - id: release-016-tiered-semantic-optimization
+    type: process_fix
+    status: implemented
+    observed_behavior: >-
+      Финальное закрытие могло требовать каждую выбранную строку отдельно,
+      провоцируя переспам, а исполнитель мог назвать проверку дублей полной
+      проверкой оптимизации и не запустить отчёт покрытия.
+    expected_behavior: >-
+      Main и важные элементы получают строгий приоритет; средние закрываются
+      по доле, низкие не форсируются. Для ТЗ без importance действуют отдельные
+      fallback-пороги. A/UI исключены из copy gate. Финальный отчёт покрытия и
+      плотности обязателен, строится автопоиском по точному финальному хэшу и не
+      заменяется проверкой структуры или дублей.
+    consent:
+      actor: user
+      consent_at: 2026-08-26
+      receipt: user-defined-importance-coverage-density-and-mandatory-report-policy
+    affected_components:
+      - semantic-optimization-policy
+      - seomeat-xlsx-importers
+      - semantic-design
+      - writer-ready-semantic-pack
+      - content-writing
+      - final-semantic-reconciliation
+      - tz-completion-report
+      - final-quality-check
+      - all-personal-skill-bundles
+    regression_tests:
+      - test_high_importance_requires_every_item_and_80_density
+      - test_medium_importance_uses_80_coverage_and_50_density
+      - test_low_importance_has_no_automatic_gate
+      - test_unscored_lemmas_phrases_and_density_have_distinct_targets
+      - test_main_item_targets_full_density
+      - test_a_and_ui_are_ignored_for_copy_optimization
+      - test_final_quality_cannot_pass_without_completion_report
+    accepted_release_version: 1.5.6
+    export_manifest: release-bundles-1.5.6
+  - id: release-017-phrase-first-zonal-lemma-intersection
+    type: process_fix
+    status: implemented
+    observed_behavior: >-
+      Writer получал слишком много зональных лемм и мог отдельно пытаться
+      вписать лемму, которая уже естественно входила в одобренную тематическую
+      фразу. Это удлиняло генерацию и провоцировало переспам.
+    expected_behavior: >-
+      Сначала отбираются фразы. Затем trimming и буквальное непрерывное
+      пересечение токенов закрывает входящие в них леммы без отдельного gate.
+      Writer и checker получают только оставшиеся TXT/H леммы с importance
+      строго выше 40. Все остальные зоны и важности остаются доступными для
+      архитектуры. Финальный отчёт показывает lemma → phrase → location.
+    consent:
+      actor: user
+      consent_at: 2026-08-27
+      receipt: user-requested-phrase-first-literal-lemma-intersection
+    affected_components:
+      - semantic-optimization-policy
+      - semantic-design
+      - writer-ready-semantic-pack
+      - content-writing
+      - final-semantic-reconciliation
+      - tz-completion-report
+      - final-quality-check
+      - all-personal-skill-bundles
+    regression_tests:
+      - test_trim_is_literal_contiguous_and_does_not_stem
+      - test_only_txt_h_above_40_reach_writer_after_phrase_pass
+      - test_pack_reconciliation_and_report_close_lemma_through_approved_phrase
+      - real_zrok_task_report_600_lemmas_99_controlled_37_literal_intersections
+    accepted_release_version: 1.5.7
+    export_manifest: release-bundles-1.5.7
+  - id: release-018-editorial-variation-and-run-local-style-calibration
+    type: process_fix
+    status: implemented
+    observed_behavior: >-
+      Статьи становились слишком ровными: одинаковая внутренняя форма блоков,
+      похожий ритм предложений и абзацев, редкие списки. Рекомендации, выведенные
+      из style-референсов, могли косвенно превратиться в жёсткие проверки, а
+      числовой контроль тире и кавычек создавал лишние переписывания.
+    expected_behavior: >-
+      До blueprint writer получает run-local редакторскую калибровку из
+      активного стиля, одобренных референсов и явной обратной связи. Списки,
+      форма блока, ритм, длина абзацев и синтаксическое разнообразие выбираются
+      по задаче читателя без квот, баллов, целевых диапазонов и машинной
+      подгонки. Reference-derived preferred/situational правила остаются
+      advisory и не могут блокировать выпуск. Частота парных тире и кавычек
+      диагностическая; блокирует только непарная кавычка. Постоянное обучение
+      и активация профиля по-прежнему требуют явного согласия.
+    consent:
+      actor: user
+      consent_at: 2026-08-27
+      receipt: user-approved-soft-editorial-controls-and-style-selection-training
+    affected_components:
+      - style-policy-v2
+      - style-selection-calibration
+      - writer-policy-bundle
+      - content-blueprint
+      - content-writing
+      - content-language-humanization
+      - content-quality-control
+      - russian-typography-policy
+      - all-personal-skill-bundles
+    regression_tests:
+      - test_nonmandatory_style_rules_can_only_raise_advisory_checks
+      - test_numeric_machine_fitting_fields_are_not_style_policy_fields
+      - test_style_selection_calibration_reaches_writer_as_advisory_text
+      - test_lists_and_natural_rhythm_do_not_change_deterministic_status
+      - test_typography_inventory_is_editorial_advisory
+    accepted_release_version: 1.5.8
+    export_manifest: release-bundles-1.5.8
+  - id: release-019-natural-rhythm-and-punctuation-presets
+    type: process_fix
+    status: implemented
+    observed_behavior: >-
+      Универсальные советы по ритму оставались слишком общими, а пользователь
+      не мог отдельно выбрать допустимое употребление тире, двоеточий и
+      кавычек. Это давало ровные абзацы, повторяющийся синтаксис и либо
+      декоративную пунктуацию, либо чрезмерное избегание полезных списков.
+    expected_behavior: >-
+      Writer по умолчанию чередует компактные, обычные и развёрнутые фразы и
+      абзацы по смыслу без фиксированной схемы. При /train-style агент показывает
+      ровно три режима функциональной пунктуации: strict, soft и free,
+      рекомендуя soft. Референсы помогают объяснить рекомендацию, но не выбирают
+      режим без пользователя. Акцент, сомнение и ирония разрешены; во всех
+      режимах они передаются формулировкой, контекстом и синтаксисом, а не
+      декоративными кавычками. Настройка поступает writer до blueprint и не
+      создаёт квот, отдельного checker или нового release gate.
+    consent:
+      actor: user
+      consent_at: 2026-08-27
+      receipt: user-approved-three-punctuation-modes-and-quote-rhythm-rules
+    affected_components:
+      - language-profile
+      - punctuation-usage-catalog
+      - train-style-setup
+      - writer-policy-bundle
+      - editorial-variation-policy
+      - content-writing
+      - content-language-humanization
+      - content-quality-control
+      - all-personal-skill-bundles
+    regression_tests:
+      - test_missing_field_is_backward_compatible_and_resolves_to_soft
+      - test_all_three_modes_resolve_and_invalid_values_are_rejected
+      - test_project_init_standalone_and_legacy_migration_use_strict_default
+      - test_punctuation_choice_is_configurable_but_not_style_trainable
+      - test_writer_receives_selected_mode_as_advisory_and_tamper_is_detected
+      - test_modes_have_no_numeric_quota_and_paired_punctuation_never_blocks
+      - test_real_markdown_list_with_colon_is_valid_in_every_mode
+    accepted_release_version: 1.5.9
+    export_manifest: release-bundles-1.5.9
+  - id: release-020-real-run-point-fixes
+    type: process_fix
+    status: implemented
+    observed_behavior: >-
+      Реальный запуск 1.5.7 выявил несколько локальных сбоев: CLI мог упасть на
+      Unicode-символе в Windows CP1251, project-status печатал полный большой
+      Project Pack, Contract v2 JSON из source_tz уходил в openpyxl, query
+      projection разрасталась из-за отдельных строк каждой зональной директивы,
+      отсутствие контекстного attempt объяснялось только внутренним кодом, а
+      лемма, исключённая Semantic Design, снова становилась обязательной для
+      writer. Полный host-level produce отсутствует, но это отдельная функция,
+      а не безопасный точечный патч.
+    expected_behavior: >-
+      CLI гарантирует UTF-8 stdout/stderr; project-status по умолчанию компактен
+      и имеет verbose/output; одиночный проверенный Contract v2 переиспользуется
+      без workbook parser; query projection v2 содержит все фразы, только
+      уникальные TXT/H леммы выше 40 и агрегированные targets, закрывая
+      остальные items count/hash reconciliation; missing context attempt
+      сообщает expected_step и resume command; writer и финальная сверка
+      соблюдают disposition и coverage contract Semantic Design. Полноценная
+      автоматическая host-оркестрация остаётся отдельной задачей бэклога.
+    consent:
+      actor: user
+      consent_at: 2026-08-28
+      receipt: user-requested-point-fixes-for-real-problems-from-1-5-7-run
+    affected_components:
+      - windows-cli-encoding
+      - project-status-cli
+      - semantic-fitness-context-error
+      - source-tz-route-preflight
+      - semantic-query-projection-v2
+      - writer-ready-semantic-pack
+      - final-semantic-reconciliation
+      - all-personal-skill-bundles
+    regression_tests:
+      - test_cli_reconfigures_cp1251_streams_to_utf8
+      - test_project_status_is_compact_by_default_and_verbose_is_file_backed
+      - test_missing_material_context_attempt_reports_expected_step_and_resume
+      - test_route_reuses_verified_contract_v2_without_workbook_parser
+      - test_large_query_projection_is_compact_and_fully_reconciled
+      - test_design_ignored_zonal_lemma_stays_planning_only
+    accepted_release_version: 1.5.10
+    export_manifest: release-bundles-1.5.10
+  - id: release-021-cross-platform-runtime-and-claude-code
+    type: process_fix
+    status: implemented
+    observed_behavior: >-
+      Три реальных запуска Claude Code выявили длинные циклы самопроверок,
+      ненадёжную привязку независимых reviewer, неверную обработку
+      Markdown как YAML, запись lock внутрь Project Pack, слишком широкую
+      инвалидацию после типографии и размытую логику финальной проверки.
+    expected_behavior: >-
+      Общее ядро имеет один детерминированный next-action, возобновляет существующий
+      run, не считает оценки времени фактами, хранит исторический append-only lineage,
+      выполняет ровно две redundancy-check и одну общую финальную проверку.
+      Codex и Claude Code получают одинаковое ядро; Claude Code дополнительно фиксирует
+      фактические host agent_id и agent_type через hooks.
+    consent:
+      actor: user
+      consent_at: 2026-08-28
+      receipt: user-requested-private-repository-and-cross-platform-1-5-11-release
+    affected_components:
+      - common-runtime
+      - run-navigation
+      - execution-identity
+      - project-root-preflight
+      - final-quality-control
+      - semantic-redundancy
+      - series-provenance
+      - content-impact
+      - codex-plugin
+      - claude-code-plugin
+      - deterministic-release-builder
+    regression_tests:
+      - test_markdown_candidate_is_read_as_text
+      - test_identity_ledger_preserves_historical_attempts
+      - test_project_pack_root_is_rejected_before_writes
+      - test_next_action_resumes_exactly_one_step
+      - test_surface_only_change_keeps_semantic_gates
+      - test_final_report_and_acceptance_share_execution
+      - test_exactly_two_redundancy_gates
+      - test_claude_hook_receipt_uses_actual_agent_ids
+    accepted_release_version: 1.5.11
+    export_manifest: release-bundles-1.5.11
+  - id: release-022-real-run-runtime-hardening
+    type: process_fix
+    status: implemented
+    observed_behavior: >-
+      Реальные сквозные запуски выявили общие разрывы между схемами и runtime,
+      потерю части семантического inventory, ручные обходы повреждённого Project
+      Pack, неполную передачу onboarding-настроек writer, отсутствие достижимого
+      project-only training route, смешение family/page-function/delivery-shape,
+      ложную готовность по промежуточным отчётам и устаревающие визуальные или
+      HTML-артефакты. Дополнительный review обнаружил использование номера ТЗ
+      как темы, цепочные ничьи рейтинга, fail-open направление критерия,
+      небезопасные или двусмысленные URL, необязательную функцию страницы в
+      HTML-команде и частичные файлы после ошибки записи.
+    expected_behavior: >-
+      Общее ядро fail-closed сверяет полные semantic contracts и typed snapshots,
+      диагностирует и ремонтирует Project Pack только через CAS-транзакцию,
+      передаёт подтверждённые writer-настройки до генерации и активирует
+      project-trainable профиль лишь после сохранённого intake, независимого
+      hash-bound pass review и явного согласия. Маршрут сохраняет независимые
+      оси результата, standalone читает только allowlist, а readiness выдаёт
+      только Run Pack finalize receipt. SEO-ТЗ даёт безопасные URL/topic
+      projections с обязательной DNS/redirect-проверкой перед fetch, рейтинг
+      раскрывает tie/sensitivity и отклоняет неизвестное направление критерия,
+      визуалы и HTML byte-for-byte связаны с принятым финальным материалом.
+      HTML требует concrete page function и откатывает оба выходных файла при
+      любой ошибке записи.
+    consent:
+      actor: user
+      consent_at: 2026-08-29
+      receipt: user-requested-general-fixes-from-real-codex-plugin-runs
+    affected_components:
+      - common-runtime
+      - semantic-contracts
+      - project-pack-governance
+      - onboarding-and-style-training
+      - route-output-axes
+      - standalone-source-isolation
+      - rating-methodology
+      - visual-final-evidence
+      - html-delivery
+      - codex-plugin
+      - claude-code-plugin
+    regression_tests:
+      - test_reconciliation_schema_self_validates
+      - test_query_inventory_adapter_preserves_all_queries
+      - test_project_diagnose_and_dry_run_repair_are_public_cli_surfaces
+      - test_training_cli_completes_governed_project_only_learning
+      - test_rating_commercial_html_keeps_all_three_independent_gates
+      - test_tie_group_uses_group_anchor_instead_of_adjacent_chain
+      - test_unknown_criterion_direction_fails_without_scoring_it
+      - test_topic_bootstrap_schema_excludes_task_identity_role
+      - test_url_projection_schema_marks_every_url_as_unvalidated_candidate
+      - test_html_snapshot_binds_route_page_function_and_final_markdown
+      - test_stale_html_or_wrong_page_function_cannot_be_accepted
+      - test_cli_requires_page_function_before_creating_outputs
+      - test_write_failure_rolls_back_both_delivery_files
+    accepted_release_version: 1.5.12
+    export_manifest: release-bundles-1.5.12
+  - id: release-023-strict-punctuation-enforcement
+    type: quality_fix
+    status: implemented
+    observed_behavior: >-
+      Строгий профиль доходил до writer bundle как необязательная рекомендация,
+      а runtime блокировал только незакрытые кавычки. Текст с серийными тире,
+      двоеточиями и декоративными кавычками мог получить PASS.
+    expected_behavior: >-
+      Strict-инструкции обязательны до blueprint и первого черновика. Runtime
+      блокирует только очевидный повтор знаков по материалу без per-sign review
+      и требует перестройки затронутых предложений с сохранением фактов,
+      семантики, цитат и protected spans. Soft/free остаются advisory, а
+      настоящие списки не считаются нарушением.
+    consent:
+      actor: user
+      consent_at: 2026-09-02
+      receipt: user-requested-strict-punctuation-runtime-fix-before-batch-tests
+    affected_components:
+      - writer-policy-bundle
+      - language-policy
+      - deterministic-typography
+      - content-writing
+      - language-humanization
+      - final-quality-control
+      - codex-plugin
+      - claude-code-plugin
+    regression_tests:
+      - test_writer_receives_strict_mode_as_mandatory_and_tamper_is_detected
+      - test_strict_blocks_obvious_overuse_while_soft_and_free_remain_advisory
+      - test_strict_counts_colons_but_excludes_real_list_introductions
+      - test_typography_strict_overuse_gate_is_bounded
+    accepted_release_version: 1.5.18
+    export_manifest: release-bundles-1.5.18
+  - id: release-024-batch-one-shared-runtime-fixes
+    type: workflow_optimization
+    status: implemented
+    observed_behavior: >-
+      Первый серверный батч обнаружил NameError в semantic query projection,
+      повторную модельную оценку всех non-KEEP строк, 519-КБ semantic handoff
+      для писателя, ручную нормализацию готового ТЗ и ошибочную трактовку
+      stop-hook рекурсий как исчерпанного бюджета шага. Агент также мог править
+      установленный cache прямо во время теста.
+    expected_behavior: >-
+      Runtime импортирует projection builder, группирует полные
+      морфологически эквивалентные фразы, повторно оценивает только primary
+      REVIEW, замораживает KEEP/REJECT, обрабатывает до 200 строк в чанке и
+      передаёт blueprint/writer компактную hash-bound projection. Полный реестр
+      остаётся sidecar для детерминированной приёмки. advance-until-model
+      закрывает нормализацию готового ТЗ, stop hook не имитирует retry budget,
+      а pre-tool guard запрещает менять установленный плагин в активном run.
+    consent:
+      actor: user
+      consent_at: 2026-09-02
+      receipt: user-approved-shared-fixes-after-five-test-batch
+    affected_components:
+      - semantic-query-runtime
+      - semantic-fitness
+      - semantic-projection
+      - workflow-navigation
+      - codex-pretool-guard
+      - codex-plugin
+      - claude-code-plugin
+    regression_tests:
+      - test_writer_semantic_projection_omits_full_exclusion_inventory
+      - test_writer_inputs_bind_current_content_and_term_lock
+      - test_word_order_and_morphology_equivalent_phrase_is_inherited
+      - test_advance_until_model_auto_completes_normalized_tz
+      - test_blocks_mutating_installed_plugin_during_active_run
+    accepted_release_version: 1.5.19
+    export_manifest: release-bundles-1.5.19

@@ -1,0 +1,14 @@
+{
+  "bundle_payload_algorithm": "sha256-path-null-content-null/full-skill-excluding-bundle/v2",
+  "bundle_payload_sha256": "4736a912473102f6413862c715813a45746781787bc05395726f59b2d118a602",
+  "implicit_invocation": false,
+  "openai_metadata_sha256": "ee570da587851c50dfb3dab044c2e2f0348a341f87d7b9a5c8d523a7e97615ec",
+  "release_role": "owner",
+  "runtime_tree_sha256": "2e63ef31a7b0aca8c2fd21eb8736e3ca84dd09e2137aaf35efc784571b8a1e2b",
+  "schema_version": "super-uk-personal-skill-bundle/1.2",
+  "skill_instruction_sha256": "8b6290ae96f2e2aa35c7a6c8e59b6510282bf27bf70b8c84664ad0d11eb701b2",
+  "skill_name": "content-reporting-learning",
+  "system_tree_sha256": "1f046a7a59c44a57d9d74fbb7e57810b0cd09235b2f556f38a6701870189ef5b",
+  "system_version": "1.5.43",
+  "tree_hash_algorithm": "sha256-path-null-content-null/tree-relative/v1"
+}

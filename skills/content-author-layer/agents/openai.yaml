@@ -1,0 +1,9 @@
+interface:
+  display_name: SEOMEAT — Practical Author Layer
+  short_description: Adds verified practical author context
+  default_prompt: Use $content-author-layer to create a practical author layer without
+    invented experience.
+  icon_small: assets/icon.png
+  icon_large: assets/icon.png
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://super-uk.local/schemas/standalone-context.schema.json",
+  "title": "SUPER UK run-local standalone context capsule",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "requested_scope",
+    "resolved_scope",
+    "topic",
+    "family",
+    "language",
+    "audience",
+    "intent",
+    "register",
+    "applied_defaults",
+    "request_overrides",
+    "context_sources",
+    "assumptions",
+    "context_gaps",
+    "blocking_gaps",
+    "context_gap_scope",
+    "source_input_manifest_sha256",
+    "capsule_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "standalone_context_capsule"},
+    "requested_scope": {"enum": ["auto", "standalone"]},
+    "resolved_scope": {"const": "standalone"},
+    "topic": {"type": "string", "minLength": 1},
+    "family": {"enum": ["article", "commercial", "rating"]},
+    "language": {"type": "string", "minLength": 2},
+    "audience": {"type": "string", "minLength": 1},
+    "intent": {"type": "string", "minLength": 1},
+    "register": {"type": "string", "minLength": 1},
+    "applied_defaults": {
+      "type": "object",
+      "required": [
+        "profile_version",
+        "profile_sha256",
+        "language_profile",
+        "typography_policy",
+        "research_profile",
+        "public_projection"
+      ],
+      "properties": {
+        "profile_version": {"type": ["string", "integer"]},
+        "profile_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "language_profile": {"type": "object"},
+        "typography_policy": {"type": ["object", "null"]},
+        "research_profile": {"$ref": "research-profile.schema.json"},
+        "public_projection": {
+          "type": "object",
+          "required": ["enabled", "format", "selection_status", "scope"],
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "format": {"type": "string"},
+            "selection_status": {"type": "string"},
+            "scope": {"type": "string"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "request_overrides": {"type": "object"},
+    "context_sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "source_ref", "snapshot_ref", "sha256"],
+        "properties": {
+          "field": {"enum": ["context_files", "style_files"]},
+          "source_ref": {"type": "string", "minLength": 1},
+          "snapshot_ref": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+        }
+      }
+    },
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "context_gaps": {"type": "array", "items": {"type": "string"}},
+    "blocking_gaps": {"type": "array", "items": {"type": "string"}},
+    "context_gap_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocking_now", "blocked_steps", "can_continue_steps",
+        "claim_restrictions", "policy"
+      ],
+      "properties": {
+        "blocking_now": {"type": "array", "items": {"type": "string"}},
+        "blocked_steps": {"type": "array", "items": {"type": "object"}},
+        "can_continue_steps": {"type": "array", "items": {"type": "string"}},
+        "claim_restrictions": {"type": "array", "items": {"type": "object"}},
+        "policy": {
+          "const": "continue_unaffected_work_and_stop_only_at_the_affected_gate"
+        }
+      }
+    },
+    "business_claim_policy": {"type": "object"},
+    "source_input_manifest_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "capsule_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

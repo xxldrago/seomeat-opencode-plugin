@@ -1,0 +1,30 @@
+{
+  "id": "content-architect",
+  "version": 1,
+  "kind": "ai",
+  "description": "Design a reader-centered article, landing, rating, series, or local optimization blueprint from accepted semantic and project inputs.",
+  "prompt": "references/modules/content-architect.md",
+  "requires": [
+    "user_request",
+    "semantic_brief"
+  ],
+  "accepts": [
+    "user_request",
+    "semantic_brief",
+    "baseline_content",
+    "project_context",
+    "source_bundle",
+    "evidence_pack",
+    "quality_checklist",
+    "context_source_bundle"
+  ],
+  "produces": {
+    "artifact_type": "content_blueprint",
+    "format": "json",
+    "filename": "content-blueprint.json"
+  },
+  "limits": {
+    "max_calls": 2,
+    "max_repairs": 1
+  }
+}

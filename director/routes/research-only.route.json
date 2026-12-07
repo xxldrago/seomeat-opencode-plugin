@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "route_id": "research-only",
+  "operation": "research",
+  "goal": "Research the requested questions or approved structure and deliver the research pack.",
+  "nodes": [
+    {"id": "research", "module": "researcher", "depends_on": [], "objective": "Find current primary evidence, limits and contradictions for the supplied request and approved structure. Do not write the article or redesign its structure."}
+  ]
+}

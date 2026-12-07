@@ -1,0 +1,9 @@
+interface:
+  display_name: SEOMEAT — Language and Humanization
+  short_description: Humanizes and checks natural language
+  default_prompt: Use $content-language-humanization to humanize this Russian draft
+    and check anglicisms.
+  icon_small: assets/icon.png
+  icon_large: assets/icon.png
+policy:
+  allow_implicit_invocation: false

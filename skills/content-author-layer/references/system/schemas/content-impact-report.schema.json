@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "content-impact-report.schema.json",
+  "title": "Deterministic prose/document change impact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "impact_class",
+    "before",
+    "after",
+    "change_flags",
+    "affected_scopes",
+    "evidence",
+    "steps",
+    "report_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "content_impact_report"},
+    "impact_class": {"enum": ["unchanged", "visual_only", "surface_only", "prose"]},
+    "before": {"$ref": "#/$defs/contentState"},
+    "after": {"$ref": "#/$defs/contentState"},
+    "change_flags": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document_changed", "prose_changed", "surface_changed"],
+      "properties": {
+        "document_changed": {"type": "boolean"},
+        "prose_changed": {"type": "boolean"},
+        "surface_changed": {"type": "boolean"}
+      }
+    },
+    "affected_scopes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["prose", "language", "fact", "semantic", "visual", "document", "final"]
+      }
+    },
+    "evidence": {"$ref": "#/$defs/evidenceImpact"},
+    "steps": {"$ref": "#/$defs/stepImpact"},
+    "report_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"impact_class": {"const": "unchanged"}}},
+      "then": {
+        "properties": {
+          "change_flags": {
+            "const": {"document_changed": false, "prose_changed": false, "surface_changed": false}
+          },
+          "affected_scopes": {"const": []},
+          "evidence": {
+            "const": {
+              "preserved": ["prose_qa", "language_qa", "fact_qa", "semantic_qa", "visual_qa", "document_qa", "final_acceptance"],
+              "invalidated": []
+            }
+          },
+          "steps": {
+            "const": {
+              "preserved": ["write-content", "edit-content", "fact-check-claims", "verify-commercial-page", "verify-semantic-output", "verify-content-series", "verify-content-visuals", "final-quality-check", "build-material-report", "reflect-on-run"],
+              "invalidated": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"impact_class": {"const": "visual_only"}}},
+      "then": {
+        "properties": {
+          "change_flags": {
+            "const": {"document_changed": true, "prose_changed": false, "surface_changed": false}
+          },
+          "affected_scopes": {"const": ["visual", "document", "final"]},
+          "evidence": {
+            "const": {
+              "preserved": ["prose_qa", "language_qa", "fact_qa", "semantic_qa"],
+              "invalidated": ["visual_qa", "document_qa", "final_acceptance"]
+            }
+          },
+          "steps": {
+            "const": {
+              "preserved": ["write-content", "edit-content", "fact-check-claims", "verify-commercial-page", "verify-semantic-output", "verify-content-series"],
+              "invalidated": ["verify-content-visuals", "final-quality-check", "build-material-report", "reflect-on-run"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"impact_class": {"const": "surface_only"}}},
+      "then": {
+        "properties": {
+          "change_flags": {
+            "const": {"document_changed": true, "prose_changed": true, "surface_changed": false}
+          },
+          "affected_scopes": {"const": ["visual", "document", "final"]},
+          "evidence": {
+            "const": {
+              "preserved": ["prose_qa", "language_qa", "fact_qa", "semantic_qa"],
+              "invalidated": ["visual_qa", "document_qa", "final_acceptance"]
+            }
+          },
+          "steps": {
+            "const": {
+              "preserved": ["write-content", "edit-content", "fact-check-claims", "verify-commercial-page", "verify-semantic-output", "verify-content-series"],
+              "invalidated": ["verify-content-visuals", "final-quality-check", "build-material-report", "reflect-on-run"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"impact_class": {"const": "prose"}}},
+      "then": {
+        "properties": {
+          "change_flags": {
+            "const": {"document_changed": true, "prose_changed": true, "surface_changed": true}
+          },
+          "affected_scopes": {
+            "const": ["prose", "language", "fact", "semantic", "document", "final"]
+          },
+          "evidence": {
+            "const": {
+              "preserved": ["visual_qa"],
+              "invalidated": ["prose_qa", "language_qa", "fact_qa", "semantic_qa", "document_qa", "final_acceptance"]
+            }
+          },
+          "steps": {
+            "const": {
+              "preserved": ["verify-content-visuals"],
+              "invalidated": ["write-content", "edit-content", "fact-check-claims", "verify-commercial-page", "verify-semantic-output", "verify-content-series", "final-quality-check", "build-material-report", "reflect-on-run"]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "contentState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prose_projection_version",
+        "surface_projection_version",
+        "document_sha256",
+        "prose_sha256",
+        "surface_sha256",
+        "document_byte_size",
+        "prose_projection_byte_size",
+        "surface_projection_byte_size"
+      ],
+      "properties": {
+        "prose_projection_version": {"const": "visual-neutral-v1"},
+        "surface_projection_version": {"const": "safe-typography-v1"},
+        "document_sha256": {"$ref": "#/$defs/sha256"},
+        "prose_sha256": {"$ref": "#/$defs/sha256"},
+        "surface_sha256": {"$ref": "#/$defs/sha256"},
+        "document_byte_size": {"type": "integer", "minimum": 0},
+        "prose_projection_byte_size": {"type": "integer", "minimum": 0},
+        "surface_projection_byte_size": {"type": "integer", "minimum": 0}
+      }
+    },
+    "evidenceId": {
+      "enum": [
+        "prose_qa",
+        "language_qa",
+        "fact_qa",
+        "semantic_qa",
+        "visual_qa",
+        "document_qa",
+        "final_acceptance"
+      ]
+    },
+    "stepId": {
+      "enum": [
+        "write-content",
+        "edit-content",
+        "fact-check-claims",
+        "verify-commercial-page",
+        "verify-semantic-output",
+        "verify-content-series",
+        "verify-content-visuals",
+        "final-quality-check",
+        "build-material-report",
+        "reflect-on-run"
+      ]
+    },
+    "evidenceImpact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preserved", "invalidated"],
+      "properties": {
+        "preserved": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/evidenceId"}
+        },
+        "invalidated": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/evidenceId"}
+        }
+      }
+    },
+    "stepImpact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preserved", "invalidated"],
+      "properties": {
+        "preserved": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/stepId"}
+        },
+        "invalidated": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/stepId"}
+        }
+      }
+    }
+  }
+}

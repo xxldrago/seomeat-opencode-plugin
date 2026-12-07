@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "series-report-binding.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version", "artifact_type", "series_id", "actual_report_count",
+    "individual_member_report_count", "member_run_count", "shared_reports",
+    "member_bindings", "blockers", "status", "binding_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "series_report_binding"},
+    "series_id": {"type": "string", "minLength": 1},
+    "actual_report_count": {"const": 2},
+    "individual_member_report_count": {"const": 0},
+    "member_run_count": {"type": "integer", "minimum": 2},
+    "shared_reports": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "object"}},
+    "member_bindings": {"type": "object", "minProperties": 2, "additionalProperties": {"type": "object"}},
+    "blockers": {"type": "array", "items": {"type": "string"}},
+    "status": {"enum": ["pass", "fail"]},
+    "binding_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "additionalProperties": true
+}

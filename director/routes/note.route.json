@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "route_id": "note",
+  "operation": "create",
+  "goal": "Write a brief standalone note without section architecture, with focused primary-source lookup inside the writer and one independent review.",
+  "nodes": [
+    {"id": "draft", "module": "writer", "depends_on": [], "objective": "Write the requested short note from the request and declared context. Verify necessary current claims on primary pages using web tools. Preserve relevant distinctions and the requested volume; no extra section hierarchy."},
+    {"id": "publication-review", "module": "publication-reviewer", "depends_on": ["draft"], "objective": "Independently check the complete note, source support, important distinctions, language and requested format. Report only concrete defects with bounded fixes."}
+  ]
+}

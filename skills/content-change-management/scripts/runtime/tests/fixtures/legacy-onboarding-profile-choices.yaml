@@ -1,0 +1,62 @@
+schema_version: 1
+artifact_type: project_onboarding_state
+status: complete
+checkpoint_revision: 7
+facts:
+  - id: language_and_channels
+    status: confirmed
+    value:
+      language: ru
+      brand_spelling: ExampleBrand
+      terms_first_use_explanation:
+        - AI
+        - GEO
+      avoid_unnecessary_anglicisms: true
+      preserve_official_product_names: true
+      channels:
+        - Blog
+        - Landing pages
+    source_ref: fixture:onboarding-language
+  - id: research_preferences
+    status: confirmed
+    value:
+      preferred_source_classes:
+        - Official documents
+        - Primary research
+      applies_to:
+        - Technical claims
+        - Product claims
+      excluded_as_evidence:
+        - Forums
+        - Generated summaries
+      competitor_blogs_use: Topic discovery only
+      max_age_months: 24
+      older_fundamental_research: Allowed with a date and caveat
+      languages:
+        - ru
+        - en
+      regions:
+        - Local market
+        - Global market
+    source_ref: fixture:onboarding-research
+  - id: public_projection
+    status: confirmed
+    value:
+      enabled: true
+      format: inline_markdown
+      rules:
+        - Link the source name
+        - Do not expose bare URLs
+    source_ref: fixture:onboarding-public-projection
+  - id: punctuation_usage
+    status: confirmed
+    value:
+      mode: soft
+      selection_status: explicit_user_choice
+    source_ref: fixture:onboarding-punctuation
+pending_question_groups: []
+blocking_unknown_ids: []
+last_completed_batch: punctuation-usage
+paused_reason: null
+production_readiness: ready
+state_sha256: recompute-in-test

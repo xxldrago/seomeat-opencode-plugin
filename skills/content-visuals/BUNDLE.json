@@ -1,0 +1,14 @@
+{
+  "bundle_payload_algorithm": "sha256-path-null-content-null/full-skill-excluding-bundle/v2",
+  "bundle_payload_sha256": "8ce5614a30779efae576dd5fec73b1d59c7403fe4cc965260a9fd45b6b1b0a1e",
+  "implicit_invocation": false,
+  "openai_metadata_sha256": "b4e37160b2026e577738e8e16b1f29acd2fc1bb6bfc16b5583588cd86f284025",
+  "release_role": "owner",
+  "runtime_tree_sha256": "2e63ef31a7b0aca8c2fd21eb8736e3ca84dd09e2137aaf35efc784571b8a1e2b",
+  "schema_version": "super-uk-personal-skill-bundle/1.2",
+  "skill_instruction_sha256": "32fa4eb350280fe7347945f32ca57d69f2189ccaf03ba185505e5913b15d42e6",
+  "skill_name": "content-visuals",
+  "system_tree_sha256": "1f046a7a59c44a57d9d74fbb7e57810b0cd09235b2f556f38a6701870189ef5b",
+  "system_version": "1.5.43",
+  "tree_hash_algorithm": "sha256-path-null-content-null/tree-relative/v1"
+}

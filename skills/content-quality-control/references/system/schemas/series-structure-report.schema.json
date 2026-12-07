@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "series-structure-report.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version", "artifact_type", "series_id", "structure_sha256",
+    "same_block_types_and_order_expected", "fact_core_review", "report_ordinal",
+    "report_scope", "blockers", "status", "report_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "series_structure_report"},
+    "series_id": {"type": "string", "minLength": 1},
+    "structure_sha256": {"$ref": "#/$defs/sha256"},
+    "structure_approval_sha256": {"$ref": "#/$defs/sha256"},
+    "same_block_types_and_order_expected": {"const": true},
+    "item_specific_structure_forbidden": {"const": true},
+    "fact_core_review": {
+      "type": "object",
+      "required": ["checked_once", "fact_count", "fact_core_sha256", "excluded_from_cross_page_duplicate_scoring"],
+      "properties": {
+        "checked_once": {"const": true},
+        "fact_count": {"type": "integer", "minimum": 0},
+        "fact_core_sha256": {"$ref": "#/$defs/sha256"},
+        "excluded_from_cross_page_duplicate_scoring": {"const": true}
+      },
+      "additionalProperties": false
+    },
+    "report_ordinal": {"const": 1},
+    "report_scope": {"const": "shared_series"},
+    "blockers": {"type": "array", "items": {"type": "string"}},
+    "status": {"enum": ["pass", "fail"]},
+    "report_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "additionalProperties": true,
+  "$defs": {"sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+}

@@ -1,0 +1,47 @@
+{
+  "name": "seomeat-killer-copywriters",
+  "version": "1.5.43",
+  "description": "Создаёт и проверяет SEO-контент: информационные статьи, коммерческие страницы, рейтинги и серии материалов. Автоматически использует Project Pack при наличии или работает автономно.",
+  "author": {
+    "name": "SEO Мясо",
+    "email": "info@seomeat.ru",
+    "url": "https://seomeat.ru/"
+  },
+  "homepage": "https://seomeat.ru/course/ubijcza-kopirajterov/",
+  "license": "Proprietary",
+  "keywords": [
+    "seo",
+    "geo",
+    "aeo",
+    "content",
+    "copywriting",
+    "articles",
+    "commercial pages",
+    "content automation",
+    "project pack",
+    "seomeat"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "SEOMEAT Убийца Копирайтеров",
+    "shortDescription": "SEO-статьи и страницы",
+    "longDescription": "Полный контентный конвейер SEO Мясо для информационных статей, коммерческих страниц, рейтингов и серий материалов. Система проектирует структуру, проводит исследование, пишет, редактирует и проверяет контент. В проекте использует Project Pack и правила стиля, а в новом чате автоматически переходит в автономный режим с безопасными настройками.",
+    "developerName": "SEO Мясо",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://seomeat.ru/",
+    "privacyPolicyURL": "https://seomeat.ru/politic/",
+    "termsOfServiceURL": "https://seomeat.ru/oferta/",
+    "defaultPrompt": [
+      "Создай SEO-статью по моей теме и сам определи, есть ли в проекте контекст.",
+      "Подготовь коммерческую страницу по ТЗ, Project Pack и правилам стиля проекта.",
+      "Проверь готовый текст, исправь смысловые повторы и подготовь финальную версию."
+    ],
+    "brandColor": "#FF7A1E",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/logo.png"
+  }
+}

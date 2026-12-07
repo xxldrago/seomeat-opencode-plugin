@@ -1,0 +1,4 @@
+interface:
+  display_name: "Content System Router"
+  short_description: "Routes complete content production"
+  default_prompt: "Use $content-system-router to create an evidence-backed article in the standard mode."

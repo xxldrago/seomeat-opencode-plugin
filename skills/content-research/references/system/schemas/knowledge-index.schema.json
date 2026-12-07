@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "knowledge-index.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "artifact_type", "entries", "index_sha256"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "project_knowledge_index"},
+    "entries": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/entry"}
+    },
+    "index_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "title",
+        "source_scope",
+        "snapshot_ref",
+        "sha256",
+        "size_bytes",
+        "format",
+        "tags",
+        "indexed_at"
+      ],
+      "properties": {
+        "source_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
+        "title": {"type": "string", "minLength": 1},
+        "source_scope": {"enum": ["team", "personal", "client", "official", "reference"]},
+        "snapshot_ref": {"type": "string", "pattern": "^knowledge/sources/"},
+        "original_ref": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "size_bytes": {"type": "integer", "minimum": 0},
+        "format": {"enum": ["md", "txt", "json", "yaml", "yml", "csv", "html", "htm", "docx"]},
+        "tags": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "indexed_at": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

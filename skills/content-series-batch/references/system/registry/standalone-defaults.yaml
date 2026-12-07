@@ -1,0 +1,119 @@
+schema_version: 1
+profile_version: 1
+profile_id: super_uk_standalone_defaults
+context_scope: standalone
+quality_pipeline: same_as_project_scope
+default_language: ru
+default_audience: general_informed_reader
+default_register: natural_professional
+intent_by_family:
+  article: informational
+  commercial: transactional
+  rating: comparative
+style:
+  schema_version: 2
+  profile_version: 1
+  status: neutral
+  language: ru
+  activation: null
+  style_policy:
+    style_core:
+      context: []
+      voice: []
+      language_rules: []
+      sentence_rules: []
+      paragraph_patterns: []
+      article_patterns: []
+      good_examples: []
+      anti_patterns: []
+      quality_checks: []
+    format_overlays: []
+    sources: []
+    evidence: []
+humanization:
+  preserve_facts: true
+  preserve_semantics: true
+  synthetic_personal_texture: false
+language:
+  typography_policy_id: ru-minimal-dash-quotes-v1
+  punctuation_usage:
+    mode: strict
+    selection_status: default_recommended
+  typography_enforcement: mode_aware
+  typography_target_ratio: null
+  typography_max_ratio: 1.0
+research:
+  schema_version: 1
+  profile_version: 1
+  status: default
+  discovery:
+    strategy: dual_lane_relevance_first
+    general_web:
+      required: true
+      domain_pinning: forbidden
+    official_or_primary:
+      required: true
+      domain_pinning: direct_relevance_only
+      direct_relation_required: true
+    source_selection_priority:
+      - claim_relevance
+      - evidence_strength
+      - independence
+      - freshness
+      - source_class
+    official_source_default_priority: false
+    platform_vendor_default: false
+  project_preferences:
+    preferred_domains: []
+    excluded_domains: []
+    required_domains_by_claim_type: {}
+    max_age_days: null
+    search_languages: []
+    search_regions: []
+    research_policy:
+      evidence_rules: []
+      knowledge_search:
+        query_strategy: semantic_information_need
+        exact_keyword_only: false
+        topical_similarity_only: false
+        information_needs: []
+        gap_policy: preserve_unknown
+  pdf_sources:
+    mode: ask
+    selection_status: default
+  public_projection:
+    enabled: false
+    format: none
+    selection_status: default
+    scope: material_claims_only
+  evidence:
+    internal_ledger: required
+    fact_checking: required
+    contradiction_check: required
+business_safety:
+  brand_claims: sourced_only
+  business_claims: sourced_only
+  first_person: false
+  conversion_goal: none_unless_explicit
+  internal_links: none_unless_explicit
+context_precedence:
+  - current_request
+  - explicit_context_files
+  - explicit_style_files
+  - bundled_defaults
+source_discovery:
+  explicit_refs_only: true
+  allowed_ref_origins:
+    - current_request
+    - host_enumerated_dedicated_project_sources
+  dedicated_project_source_label_required: true
+  generic_inventory_files_are_not_context: true
+  random_workspace_scan: false
+  unavailable_project_inventory: blocked
+project_pack_policy:
+  create_implicitly: false
+  import_business_facts: false
+  ignore_when_scope_explicitly_standalone: true
+question_policy:
+  ask_only_for_blocking_facts: true
+  do_not_start_project_onboarding: true

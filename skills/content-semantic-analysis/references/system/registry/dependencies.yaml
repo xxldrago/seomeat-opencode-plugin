@@ -1,0 +1,99 @@
+schema_version: 1
+
+# A field rule points to the earliest artifact whose behaviour changes. The
+# runtime derives the full downstream closure and does not trust caller-supplied
+# impact lists when a rule matches.
+field_rules:
+  - id: research-citation-projection-parent
+    target_file: profiles/research/*.yaml
+    field: public_projection
+    root_steps: [write-content]
+  - id: research-citation-projection-descendants
+    target_file: profiles/research/*.yaml
+    field: public_projection.*
+    root_steps: [write-content]
+  - id: research-profile
+    target_file: profiles/research/*.yaml
+    field: "*"
+    root_steps: [research-evidence]
+  - id: route-profile
+    target_file: profiles/routes/*.yaml
+    field: "*"
+    root_steps: [classify-and-route]
+  - id: visual-profile
+    target_file: profiles/visual/*.yaml
+    field: "*"
+    root_steps: [plan-content-visuals]
+  - id: style-profile
+    target_file: profiles/style/*.yaml
+    field: "*"
+    root_steps: [compile-writer-policy-bundle]
+  - id: humanization-profile
+    target_file: profiles/humanization/*.yaml
+    field: "*"
+    root_steps: [compile-writer-policy-bundle]
+  - id: language-profile
+    target_file: profiles/language/*.yaml
+    field: "*"
+    root_steps: [compile-writer-policy-bundle]
+  - id: language-typography
+    target_file: profiles/language/*.yaml
+    field: typography_policy_id
+    root_steps: [compile-writer-policy-bundle]
+  - id: business-profile
+    target_file: business-profile.yaml
+    field: "*"
+    root_steps: [apply-business-context]
+  - id: author-profile
+    target_file: authors.yaml
+    field: "*"
+    root_steps: [compile-writer-policy-bundle]
+step_dependencies:
+  collect-client-brief: []
+  build-project-pack: [collect-client-brief]
+  apply-business-context: [build-project-pack]
+  apply-standalone-context: []
+  classify-and-route: [apply-business-context, apply-standalone-context]
+  capture-current-content: [classify-and-route]
+  change-impact-analysis: [capture-current-content]
+  train-system-profile: [build-project-pack]
+  apply-project-correction: [change-impact-analysis]
+  offer-ab-test: [train-system-profile]
+  detect-seo-tz-format: [classify-and-route]
+  parse-seomeat-task-report: [detect-seo-tz-format]
+  parse-seomeat-general-report: [detect-seo-tz-format]
+  parse-seomeat-zone-semantic-report: [detect-seo-tz-format]
+  parse-seomeat-recommended-phrases-report: [detect-seo-tz-format]
+  normalize-seo-tz-contract: [detect-seo-tz-format]
+  build-semantic-query-set: [classify-and-route, normalize-seo-tz-contract]
+  select-semantic-competitors: [build-semantic-query-set]
+  research-semantic-competitors: [select-semantic-competitors]
+  validate-keyword-demand: [build-semantic-query-set]
+  generate-seo-task: [validate-keyword-demand]
+  review-semantic-fitness: [normalize-seo-tz-contract, generate-seo-task]
+  analyze-semantic-architecture: [review-semantic-fitness]
+  design-semantic-strategy: [analyze-semantic-architecture]
+  research-evidence: [design-semantic-strategy]
+  fact-check-claims: [research-evidence]
+  calculate-and-verify-rating: [fact-check-claims]
+  compile-writer-policy-bundle: [fact-check-claims]
+  build-content-blueprint: [compile-writer-policy-bundle]
+  develop-author-layer: [build-content-blueprint]
+  write-content: [build-content-blueprint, develop-author-layer]
+  edit-content: [write-content]
+  verify-commercial-page: [edit-content]
+  optimize-semantic-coverage: [edit-content]
+  verify-semantic-output: [write-content, edit-content]
+  plan-content-series: [build-content-blueprint]
+  manage-series-reuse: [plan-content-series]
+  verify-content-series: [manage-series-reuse]
+  plan-content-visuals: [build-content-blueprint]
+  select-visual-format: [plan-content-visuals]
+  generate-raster-visuals: [select-visual-format]
+  create-svg-or-chart: [select-visual-format]
+  verify-content-visuals: [generate-raster-visuals, create-svg-or-chart]
+  final-quality-check: [verify-semantic-output, verify-commercial-page, verify-content-series, verify-content-visuals]
+  build-material-report: [final-quality-check]
+  reflect-on-run: [build-material-report]
+  propose-improvement: [reflect-on-run]
+  run-content-batch: [classify-and-route]

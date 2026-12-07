@@ -1,0 +1,436 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "style-profile.schema.json",
+  "title": "SUPER UK evidence-bound Style Profile v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_version",
+    "status",
+    "language",
+    "activation",
+    "style_policy"
+  ],
+  "properties": {
+    "schema_version": {"const": 2},
+    "semantic_migration_epoch": {"const": 1},
+    "profile_version": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["neutral", "inactive", "candidate", "active", "archived"]},
+    "language": {"type": "string", "minLength": 1, "maxLength": 32},
+    "activation": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/activation"}
+      ]
+    },
+    "style_policy": {"$ref": "#/$defs/stylePolicy"}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"status": {"const": "active"}},
+        "required": ["status"]
+      },
+      "then": {"properties": {"activation": {"$ref": "#/$defs/activation"}}},
+      "else": {"properties": {"activation": {"type": "null"}}}
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "shortText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "textList": {
+      "type": "array",
+      "maxItems": 30,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/shortText"}
+    },
+    "nonEmptyTextList": {
+      "allOf": [
+        {"$ref": "#/$defs/textList"},
+        {"minItems": 1}
+      ]
+    },
+    "idList": {
+      "type": "array",
+      "maxItems": 30,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    },
+    "nonEmptyIdList": {
+      "allOf": [
+        {"$ref": "#/$defs/idList"},
+        {"minItems": 1}
+      ]
+    },
+    "selector": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[^\\W_][\\w-]{0,63}$"
+    },
+    "selectorList": {
+      "type": "array",
+      "maxItems": 30,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/selector"}
+    },
+    "selectorDimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formats",
+        "channels",
+        "platforms",
+        "audiences",
+        "authors"
+      ],
+      "properties": {
+        "formats": {"$ref": "#/$defs/selectorList"},
+        "channels": {"$ref": "#/$defs/selectorList"},
+        "platforms": {"$ref": "#/$defs/selectorList"},
+        "audiences": {"$ref": "#/$defs/selectorList"},
+        "authors": {"$ref": "#/$defs/selectorList"}
+      }
+    },
+    "overlayDimensions": {
+      "allOf": [
+        {"$ref": "#/$defs/selectorDimensions"},
+        {
+          "anyOf": [
+            {"properties": {"formats": {"minItems": 1}}},
+            {"properties": {"channels": {"minItems": 1}}},
+            {"properties": {"platforms": {"minItems": 1}}},
+            {"properties": {"audiences": {"minItems": 1}}},
+            {"properties": {"authors": {"minItems": 1}}}
+          ]
+        }
+      ]
+    },
+    "activation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approved_by",
+        "approved_at",
+        "approval_ref",
+        "approved_policy_sha256"
+      ],
+      "properties": {
+        "approved_by": {"type": "string", "minLength": 1, "maxLength": 200},
+        "approved_at": {"type": "string", "format": "date-time"},
+        "approval_ref": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "approved_policy_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "source_ref",
+        "source_type",
+        "content_sha256",
+        "role",
+        "contexts"
+      ],
+      "properties": {
+        "source_id": {"$ref": "#/$defs/id"},
+        "source_ref": {"type": "string", "minLength": 1, "maxLength": 2048},
+        "source_type": {
+          "enum": [
+            "reference_text",
+            "company_brief",
+            "user_feedback",
+            "editorial_revision",
+            "rejected_output"
+          ]
+        },
+        "content_sha256": {"$ref": "#/$defs/sha256"},
+        "role": {"$ref": "#/$defs/shortText"},
+        "contexts": {"$ref": "#/$defs/selectorDimensions"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "source_id",
+        "excerpt",
+        "locator",
+        "excerpt_sha256"
+      ],
+      "properties": {
+        "evidence_id": {"$ref": "#/$defs/id"},
+        "source_id": {"$ref": "#/$defs/id"},
+        "excerpt": {"type": "string", "minLength": 1, "maxLength": 12000},
+        "locator": {"$ref": "#/$defs/shortText"},
+        "excerpt_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_id",
+        "instruction",
+        "description",
+        "applies_to",
+        "exceptions",
+        "pattern_steps",
+        "strength",
+        "evidence_refs",
+        "origin",
+        "check",
+        "replaces_rule_ids"
+      ],
+      "properties": {
+        "rule_id": {"$ref": "#/$defs/id"},
+        "instruction": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "description": {"$ref": "#/$defs/text"},
+        "applies_to": {"$ref": "#/$defs/nonEmptyTextList"},
+        "exceptions": {"$ref": "#/$defs/textList"},
+        "pattern_steps": {"$ref": "#/$defs/textList"},
+        "strength": {"enum": ["mandatory", "preferred", "situational"]},
+        "evidence_refs": {"$ref": "#/$defs/nonEmptyIdList"},
+        "origin": {
+          "enum": [
+            "reference_pattern",
+            "company_brief",
+            "user_feedback",
+            "editorial_decision"
+          ]
+        },
+        "check": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "replaces_rule_ids": {"$ref": "#/$defs/idList"}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"strength": {"const": "mandatory"}},
+            "required": ["strength"]
+          },
+          "then": {
+            "properties": {
+              "origin": {
+                "enum": ["company_brief", "user_feedback", "editorial_decision"]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "strength": {"const": "preferred"},
+              "origin": {"const": "reference_pattern"}
+            },
+            "required": ["strength", "origin"]
+          },
+          "then": {
+            "properties": {
+              "evidence_refs": {"minItems": 2}
+            }
+          }
+        }
+      ]
+    },
+    "goodExample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "example_id",
+        "text",
+        "function",
+        "evidence_ref",
+        "supports_rule_ids"
+      ],
+      "properties": {
+        "example_id": {"$ref": "#/$defs/id"},
+        "text": {"type": "string", "minLength": 1, "maxLength": 12000},
+        "function": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "evidence_ref": {"$ref": "#/$defs/id"},
+        "supports_rule_ids": {"$ref": "#/$defs/nonEmptyIdList"}
+      }
+    },
+    "antiPattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anti_pattern_id",
+        "description",
+        "repair",
+        "origin",
+        "rule_refs",
+        "evidence_refs"
+      ],
+      "properties": {
+        "anti_pattern_id": {"$ref": "#/$defs/id"},
+        "description": {"$ref": "#/$defs/text"},
+        "repair": {"$ref": "#/$defs/text"},
+        "origin": {
+          "enum": [
+            "explicit_brief",
+            "explicit_user_feedback",
+            "rejected_output",
+            "derived_from_positive_rule",
+            "editorial_decision"
+          ]
+        },
+        "rule_refs": {"$ref": "#/$defs/idList"},
+        "evidence_refs": {"$ref": "#/$defs/nonEmptyIdList"}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "origin": {"const": "derived_from_positive_rule"}
+            },
+            "required": ["origin"]
+          },
+          "then": {
+            "properties": {"rule_refs": {"minItems": 1}}
+          }
+        }
+      ]
+    },
+    "qualityCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["check_id", "question", "repair", "severity", "rule_refs"],
+      "properties": {
+        "check_id": {"$ref": "#/$defs/id"},
+        "question": {"$ref": "#/$defs/text"},
+        "repair": {"$ref": "#/$defs/text"},
+        "severity": {"enum": ["blocker", "major", "minor", "advisory"]},
+        "rule_refs": {"$ref": "#/$defs/nonEmptyIdList"}
+      }
+    },
+    "ruleList": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {"$ref": "#/$defs/rule"}
+    },
+    "coreRuleList": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "allOf": [
+          {"$ref": "#/$defs/rule"},
+          {
+            "properties": {
+              "replaces_rule_ids": {"maxItems": 0}
+            }
+          }
+        ]
+      }
+    },
+    "goodExampleList": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {"$ref": "#/$defs/goodExample"}
+    },
+    "antiPatternList": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {"$ref": "#/$defs/antiPattern"}
+    },
+    "qualityCheckList": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {"$ref": "#/$defs/qualityCheck"}
+    },
+    "styleCore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context",
+        "voice",
+        "language_rules",
+        "sentence_rules",
+        "paragraph_patterns",
+        "article_patterns",
+        "good_examples",
+        "anti_patterns",
+        "quality_checks"
+      ],
+      "properties": {
+        "context": {"$ref": "#/$defs/coreRuleList"},
+        "voice": {"$ref": "#/$defs/coreRuleList"},
+        "language_rules": {"$ref": "#/$defs/coreRuleList"},
+        "sentence_rules": {"$ref": "#/$defs/coreRuleList"},
+        "paragraph_patterns": {"$ref": "#/$defs/coreRuleList"},
+        "article_patterns": {"$ref": "#/$defs/coreRuleList"},
+        "good_examples": {"$ref": "#/$defs/goodExampleList"},
+        "anti_patterns": {"$ref": "#/$defs/antiPatternList"},
+        "quality_checks": {"$ref": "#/$defs/qualityCheckList"}
+      }
+    },
+    "partialStyleBlocks": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "context": {"$ref": "#/$defs/ruleList"},
+        "voice": {"$ref": "#/$defs/ruleList"},
+        "language_rules": {"$ref": "#/$defs/ruleList"},
+        "sentence_rules": {"$ref": "#/$defs/ruleList"},
+        "paragraph_patterns": {"$ref": "#/$defs/ruleList"},
+        "article_patterns": {"$ref": "#/$defs/ruleList"},
+        "good_examples": {"$ref": "#/$defs/goodExampleList"},
+        "anti_patterns": {"$ref": "#/$defs/antiPatternList"},
+        "quality_checks": {"$ref": "#/$defs/qualityCheckList"}
+      }
+    },
+    "formatOverlay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["overlay_id", "label", "applies_to", "blocks"],
+      "properties": {
+        "overlay_id": {"$ref": "#/$defs/id"},
+        "label": {"type": "string", "minLength": 1, "maxLength": 200},
+        "applies_to": {"$ref": "#/$defs/overlayDimensions"},
+        "blocks": {"$ref": "#/$defs/partialStyleBlocks"}
+      }
+    },
+    "stylePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["style_core", "format_overlays", "sources", "evidence"],
+      "properties": {
+        "style_core": {"$ref": "#/$defs/styleCore"},
+        "format_overlays": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {"$ref": "#/$defs/formatOverlay"}
+        },
+        "sources": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {"$ref": "#/$defs/source"}
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {"$ref": "#/$defs/evidence"}
+        }
+      }
+    }
+  }
+}

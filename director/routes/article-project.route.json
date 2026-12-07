@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "route_id": "article-project",
+  "goal": "Create one publication-ready article using relevant project knowledge, author experience, and style.",
+  "nodes": [
+    {"id": "project", "module": "project-context", "depends_on": [], "input_types": ["user_request", "project_source_bundle"], "objective": "Select only project facts, experience, author, and style relevant to this material."},
+    {"id": "semantic", "module": "semantic-interpreter", "depends_on": [], "input_types": ["user_request", "semantic_source_bundle"], "objective": "Interpret only the supplied SEO assignment; project knowledge must not add semantic duties."},
+    {"id": "architecture", "module": "content-architect", "depends_on": ["project", "semantic"], "input_types": ["user_request", "semantic_brief", "project_context"], "objective": "Design a coherent project-aware article blueprint."},
+    {"id": "architecture-review", "module": "blueprint-reviewer", "depends_on": ["architecture"], "input_types": ["user_request", "semantic_brief", "content_blueprint", "project_context"], "objective": "Review all H2 pairs and prove accepted-concept coverage once."},
+    {"id": "research", "module": "researcher", "depends_on": ["architecture-review"], "input_types": ["user_request", "content_blueprint", "architecture_review", "semantic_brief", "project_context", "research_source_bundle"], "objective": "Gather focused external and project evidence for blueprint gaps.", "optional": true},
+    {"id": "draft", "module": "writer", "depends_on": ["semantic", "architecture-review", "research"], "input_types": ["user_request", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack", "project_context"], "objective": "Write the complete article with supported authorial experience."},
+    {"id": "edit", "module": "editor", "depends_on": ["draft"], "input_types": ["user_request", "draft_content", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack", "project_context"], "objective": "Edit for publication quality and project voice."},
+    {"id": "publication-review", "module": "publication-reviewer", "depends_on": ["edit"], "input_types": ["user_request", "edited_content", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack", "project_context", "term_locks", "lexical_scan", "language_scan"], "objective": "Make one final semantic, project-fit, and publication-readiness decision from current deterministic evidence."}
+  ]
+}

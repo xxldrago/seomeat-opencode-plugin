@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "final-semantic-reconciliation.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "status",
+    "source_intake_sha256",
+    "semantic_design_sha256",
+    "semantic_fitness_review_sha256",
+    "writer_ready_semantic_pack_sha256",
+    "coverage_report_sha256",
+    "final_content_sha256",
+    "source_item_count",
+    "closed_item_count",
+    "status_counts",
+    "rows",
+    "unresolved_exceptions",
+    "model_review_projection",
+    "blockers",
+    "reconciliation_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "final_semantic_reconciliation"},
+    "status": {"enum": ["pass", "fail"]},
+    "source_intake_sha256": {"$ref": "#/$defs/sha256"},
+    "semantic_design_sha256": {"$ref": "#/$defs/sha256"},
+    "semantic_fitness_review_sha256": {"$ref": "#/$defs/sha256"},
+    "writer_ready_semantic_pack_sha256": {"$ref": "#/$defs/sha256"},
+    "coverage_report_sha256": {"$ref": "#/$defs/sha256"},
+    "final_content_sha256": {"$ref": "#/$defs/sha256"},
+    "source_item_count": {"type": "integer", "minimum": 0},
+    "closed_item_count": {"type": "integer", "minimum": 0},
+    "status_counts": {
+      "type": "object",
+      "properties": {
+        "covered": {"type": "integer", "minimum": 0},
+        "covered_by_phrase": {"type": "integer", "minimum": 0},
+        "planning_only": {"type": "integer", "minimum": 0},
+        "reduction_only": {"type": "integer", "minimum": 0},
+        "missing": {"type": "integer", "minimum": 0},
+        "rejected": {"type": "integer", "minimum": 0},
+        "auto_disposed": {"type": "integer", "minimum": 0},
+        "blocked": {"type": "integer", "minimum": 0},
+        "unresolved_semantic_review": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "rows": {"type": "array", "items": {"$ref": "#/$defs/reconciliationRow"}},
+    "unresolved_exceptions": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "model_review_projection": {"$ref": "#/$defs/modelReviewProjection"},
+    "blockers": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "reconciliation_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "coordinates": {
+      "type": "object",
+      "required": ["sheet", "row", "column", "line", "order"],
+      "properties": {
+        "sheet": {"type": ["string", "null"]},
+        "row": {"type": ["integer", "null"]},
+        "column": {"type": ["string", "null"]},
+        "line": {"type": ["integer", "null"]},
+        "order": {"type": ["integer", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "deterministicCoverage": {
+      "type": "object",
+      "required": ["status", "covered", "method", "role", "diagnostic_match"],
+      "properties": {
+        "status": {"type": "string", "minLength": 1},
+        "covered": {"type": ["boolean", "null"]},
+        "method": {"type": ["string", "null"]},
+        "role": {"enum": ["diagnostic", "hard_gate", "reduction_guidance", "not_applicable"]},
+        "diagnostic_match": {"type": ["boolean", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "semanticReview": {
+      "type": ["object", "null"],
+      "required": ["verdict", "independent", "reviewer_run_id"],
+      "properties": {
+        "verdict": {"enum": ["COVERED", "MISSING"]},
+        "independent": {"const": true},
+        "reviewer_run_id": {"type": "string", "minLength": 1},
+        "evidence_quote": {"type": "string", "minLength": 1, "maxLength": 500},
+        "evidence_section_id": {"type": "string", "minLength": 1},
+        "evidence_occurrence": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "reconciliationRow": {
+      "type": "object",
+      "required": [
+        "item_id",
+        "source_row_id",
+        "coordinates",
+        "item_type",
+        "fitness_verdict",
+        "aspect_id",
+        "disposition",
+        "target_blocks",
+        "deterministic_coverage",
+        "semantic_review",
+        "final_status",
+        "reason"
+      ],
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1},
+        "source_row_id": {"type": ["string", "null"]},
+        "coordinates": {"$ref": "#/$defs/coordinates"},
+        "item_type": {"type": "string", "minLength": 1},
+        "fitness_verdict": {"type": ["string", "null"], "enum": ["KEEP", "REVIEW", "REJECT", null]},
+        "aspect_id": {"type": ["string", "null"]},
+        "disposition": {"type": ["string", "null"]},
+        "target_blocks": {"type": "array", "items": {"type": "string"}},
+        "deterministic_coverage": {"$ref": "#/$defs/deterministicCoverage"},
+        "semantic_review": {"$ref": "#/$defs/semanticReview"},
+        "final_status": {
+          "enum": [
+            "covered",
+            "covered_by_phrase",
+            "planning_only",
+            "reduction_only",
+            "missing",
+            "rejected",
+            "auto_disposed",
+            "blocked",
+            "unresolved_semantic_review"
+          ]
+        },
+        "reason": {"type": "string", "minLength": 1},
+        "strategy_exclusion": {
+          "type": "object",
+          "required": ["category", "origin", "reason"],
+          "properties": {
+            "category": {"type": "string", "minLength": 1},
+            "origin": {"enum": ["semantic_design", "checker_repair"]},
+            "reason": {"type": "string", "minLength": 1}
+          },
+          "additionalProperties": false
+        },
+        "closed_by_phrase_item_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "semantic_text": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "exception": {
+      "type": "object",
+      "required": [
+        "item_id",
+        "item_type",
+        "semantic_concept",
+        "aspect_id",
+        "target_blocks",
+        "deterministic_coverage",
+        "requested_verdicts",
+        "evidence_requirements",
+        "reason"
+      ],
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1},
+        "item_type": {"enum": ["recommended_phrase", "thematic_phrase"]},
+        "semantic_concept": {"type": "string", "minLength": 1},
+        "aspect_id": {"type": ["string", "null"]},
+        "target_blocks": {"type": "array", "items": {"type": "string"}},
+        "deterministic_coverage": {"$ref": "#/$defs/deterministicCoverage"},
+        "requested_verdicts": {
+          "type": "array",
+          "prefixItems": [{"const": "COVERED"}, {"const": "MISSING"}],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "evidence_requirements": {
+          "type": "object",
+          "required": [
+            "covered_requires_quote_from_final_content",
+            "quote_must_identify_actual_semantic_span",
+            "section_id_required_when_quote_is_ambiguous"
+          ],
+          "properties": {
+            "covered_requires_quote_from_final_content": {"const": true},
+            "quote_must_identify_actual_semantic_span": {"const": true},
+            "section_id_required_when_quote_is_ambiguous": {"const": true}
+          },
+          "additionalProperties": false
+        },
+        "reason": {"const": "independent_semantic_coverage_verdict_required"}
+      },
+      "additionalProperties": false
+    },
+    "modelReviewProjection": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "artifact_type",
+        "source_intake_sha256",
+        "writer_ready_semantic_pack_sha256",
+        "coverage_report_sha256",
+        "final_content_sha256",
+        "items",
+        "projection_sha256"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "artifact_type": {"const": "final_semantic_model_review_projection"},
+        "source_intake_sha256": {"$ref": "#/$defs/sha256"},
+        "writer_ready_semantic_pack_sha256": {"$ref": "#/$defs/sha256"},
+        "coverage_report_sha256": {"$ref": "#/$defs/sha256"},
+        "final_content_sha256": {"$ref": "#/$defs/sha256"},
+        "items": {"type": "array", "items": {"$ref": "#/$defs/exception"}},
+        "projection_sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

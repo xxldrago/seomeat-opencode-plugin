@@ -1,0 +1,59 @@
+schema_version: 2
+profile_version: 2
+status: active
+language: ru
+activation:
+  approved_by: fixture-user
+  approved_at: '2026-08-01T12:00:00+00:00'
+  approval_ref: fixture:legacy-style-v2
+  approved_policy_sha256: recompute-in-test
+style_policy:
+  style_core:
+    context: []
+    voice:
+      - rule_id: calm_concrete
+        instruction: Keep explanations concrete and calm.
+        description: Prefer a calm explanation tied to a concrete reader need.
+        applies_to:
+          - explanatory copy
+        exceptions: []
+        pattern_steps: []
+        strength: situational
+        evidence_refs:
+          - calm_excerpt
+        origin: reference_pattern
+        check: Is the explanation calm and concrete?
+        replaces_rule_ids: []
+    language_rules: []
+    sentence_rules: []
+    paragraph_patterns: []
+    article_patterns: []
+    good_examples: []
+    anti_patterns: []
+    quality_checks:
+      - check_id: calm_check
+        question: Is the explanation calm and concrete?
+        repair: Replace unsupported emphasis with a concrete explanation.
+        severity: major
+        rule_refs:
+          - calm_concrete
+  format_overlays: []
+  sources:
+    - source_id: calm_source
+      source_ref: training/style-sources/legacy-reference.md
+      source_type: reference_text
+      content_sha256: b7b51bb8be3089b7298729289c4332eb6d31e25773673bcb6bc15d4f3f375510
+      role: General editorial reference
+      contexts:
+        formats:
+          - article
+        channels: []
+        platforms: []
+        audiences: []
+        authors: []
+  evidence:
+    - evidence_id: calm_excerpt
+      source_id: calm_source
+      excerpt: Keep explanations concrete and calm.
+      locator: Full fixture text
+      excerpt_sha256: b7b51bb8be3089b7298729289c4332eb6d31e25773673bcb6bc15d4f3f375510

@@ -1,0 +1,9 @@
+id: rating-demo
+family: rating
+operation: create
+mode: standard
+topic: Сравнение сервисов семантического анализа
+language: ru
+requires_visuals: true
+visual_formats: [chart]
+

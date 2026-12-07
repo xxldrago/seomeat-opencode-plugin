@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "semantic-query-projection.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "source_intake_sha256",
+    "task_intent",
+    "projection_policy",
+    "semantic_items",
+    "context_items",
+    "blocking_dispositions",
+    "summarized_dispositions",
+    "reconciliation",
+    "projection_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 2},
+    "artifact_type": {"const": "semantic_query_projection"},
+    "source_intake_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "task_intent": {"$ref": "#/$defs/taskIntent"},
+    "projection_policy": {"$ref": "#/$defs/projectionPolicy"},
+    "semantic_items": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/querySemanticItem"}
+    },
+    "context_items": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/contextItem"}
+    },
+    "blocking_dispositions": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/autoDisposition"}
+    },
+    "summarized_dispositions": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/summarizedDisposition"}
+    },
+    "reconciliation": {"$ref": "#/$defs/reconciliation"},
+    "projection_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "querySemanticItem": {
+      "type": "object",
+      "required": ["item_id", "item_type", "text"],
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1},
+        "item_type": {
+          "enum": ["zonal_lemma", "recommended_phrase", "thematic_phrase"]
+        },
+        "text": {"type": "string"},
+        "semantic_concept": {"type": "string", "minLength": 1},
+        "importance": {"type": "number", "minimum": 0, "maximum": 100},
+        "zone_targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/zoneTarget"}
+        },
+        "aggregated_lemma_count": {"type": "integer", "minimum": 2},
+        "aggregated_lemma_ids_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"item_type": {"const": "zonal_lemma"}},
+            "required": ["item_type"]
+          },
+          "then": {
+            "required": ["importance", "zone_targets"],
+            "properties": {"importance": {"exclusiveMinimum": 40, "maximum": 100}}
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {"required": ["zone_targets"]},
+                {"required": ["aggregated_lemma_count"]},
+                {"required": ["aggregated_lemma_ids_sha256"]}
+              ]
+            }
+          }
+        },
+        {
+          "dependentRequired": {
+            "aggregated_lemma_count": ["aggregated_lemma_ids_sha256"],
+            "aggregated_lemma_ids_sha256": ["aggregated_lemma_count"]
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "taskIntent": {
+      "type": "object",
+      "properties": {
+        "family": {"type": "string"},
+        "operation": {"type": "string"},
+        "topic": {"type": "string"},
+        "primary_intent": {"type": "string"},
+        "reader_job": {"type": "string"},
+        "audience": {"type": "string"},
+        "target_url": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "projectionPolicy": {
+      "type": "object",
+      "required": [
+        "mode",
+        "phrase_scope",
+        "zonal_lemma_scope",
+        "zone_directive_scope",
+        "full_inventory_binding"
+      ],
+      "properties": {
+        "mode": {"const": "compact_query_seed_projection"},
+        "phrase_scope": {"const": "all_recommended_and_thematic_phrases"},
+        "zonal_lemma_scope": {"const": "unique_txt_h_importance_strictly_above_40"},
+        "zone_directive_scope": {"const": "aggregated_into_parent_lemma"},
+        "full_inventory_binding": {"const": "source_intake_sha256"}
+      },
+      "additionalProperties": false
+    },
+    "semanticItem": {
+      "type": "object",
+      "required": [
+        "item_id", "item_type", "text", "priority", "planned_action", "source_order"
+      ],
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1},
+        "item_type": {
+          "enum": ["zonal_lemma", "zone_directive", "recommended_phrase", "thematic_phrase"]
+        },
+        "text": {"type": "string"},
+        "priority": {"type": "string"},
+        "planned_action": {"type": "string"},
+        "source_order": {"type": ["integer", "null"]},
+        "semantic_concept": {"type": "string", "minLength": 1},
+        "delta": {"type": "number"},
+        "importance": {"type": "number", "minimum": 0, "maximum": 100},
+        "zone": {"type": "string", "minLength": 1},
+        "metric": {"type": "string", "minLength": 1},
+        "parent_item_id": {"type": "string", "minLength": 1},
+        "zone_targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/zoneTarget"}
+        },
+        "aggregated_lemma_count": {"type": "integer", "minimum": 2},
+        "aggregated_lemma_ids_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "zoneTarget": {
+      "type": "object",
+      "required": ["zone", "directive_count", "planned_actions"],
+      "properties": {
+        "zone": {"enum": ["H", "TXT"]},
+        "directive_count": {"type": "integer", "minimum": 1},
+        "planned_actions": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "delta": {"type": "number"},
+        "positive_delta": {"type": "number", "exclusiveMinimum": 0},
+        "negative_delta": {"type": "number", "exclusiveMaximum": 0}
+      },
+      "additionalProperties": false
+    },
+    "contextItem": {
+      "type": "object",
+      "required": ["item_id", "item_type", "text", "source_order"],
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1},
+        "item_type": {"enum": ["task_identity", "query_context", "source_preamble"]},
+        "text": {"type": "string"},
+        "source_order": {"type": ["integer", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "autoDisposition": {
+      "type": "object",
+      "required": ["item_id", "item_type", "disposition", "reason_code", "source_order"],
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1},
+        "item_type": {"type": "string", "minLength": 1},
+        "disposition": {"enum": ["context", "ignored", "advisory", "blocked", "exclude"]},
+        "reason_code": {"type": "string", "minLength": 1},
+        "source_order": {"type": ["integer", "null"]},
+        "fitness_verdict": {"enum": ["REVIEW", "REJECT"]},
+        "fitness_reason_codes": {
+          "type": "array",
+          "items": {"type": "string"},
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "summarizedDisposition": {
+      "type": "object",
+      "required": ["item_type", "reason_code", "item_count", "item_ids_sha256"],
+      "properties": {
+        "item_type": {"type": "string", "minLength": 1},
+        "reason_code": {"type": "string", "minLength": 1},
+        "item_count": {"type": "integer", "minimum": 1},
+        "item_ids_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "reconciliation": {
+      "type": "object",
+      "required": [
+        "source_item_count",
+        "model_item_count",
+        "context_item_count",
+        "blocking_item_count",
+        "summarized_item_count",
+        "reconciled_item_count"
+      ],
+      "properties": {
+        "source_item_count": {"type": "integer", "minimum": 0},
+        "model_item_count": {"type": "integer", "minimum": 0},
+        "context_item_count": {"type": "integer", "minimum": 0},
+        "blocking_item_count": {"type": "integer", "minimum": 0},
+        "summarized_item_count": {"type": "integer", "minimum": 0},
+        "reconciled_item_count": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blind-ab.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "variants",
+    "allowed_verdicts",
+    "changed_component",
+    "environment_sha256",
+    "attestations",
+    "answer_key_sha256",
+    "answer_key_revealed",
+    "automatic_activation",
+    "blind_pack_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 2},
+    "status": {"enum": ["awaiting_verdict", "completed"]},
+    "variants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["A", "B"],
+      "properties": {
+        "A": {"$ref": "#/$defs/variantA"},
+        "B": {"$ref": "#/$defs/variantB"}
+      }
+    },
+    "allowed_verdicts": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {"enum": ["a", "b", "tie", "both_bad"]}
+    },
+    "changed_component": {"type": "string", "minLength": 1},
+    "environment_sha256": {"$ref": "#/$defs/sha256"},
+    "attestations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_sha256",
+        "project_pack_sha256",
+        "generation_attestation_sha256",
+        "baseline_checker_report_sha256",
+        "candidate_checker_report_sha256"
+      ],
+      "properties": {
+        "task_sha256": {"$ref": "#/$defs/sha256"},
+        "project_pack_sha256": {"$ref": "#/$defs/sha256"},
+        "generation_attestation_sha256": {"$ref": "#/$defs/sha256"},
+        "baseline_checker_report_sha256": {"$ref": "#/$defs/sha256"},
+        "candidate_checker_report_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "answer_key_sha256": {"$ref": "#/$defs/sha256"},
+    "answer_key_revealed": {"type": "boolean"},
+    "automatic_activation": {"const": false},
+    "blind_pack_sha256": {"$ref": "#/$defs/sha256"},
+    "verdict": {"enum": ["a", "b", "tie", "both_bad"]},
+    "selected_role": {"enum": ["baseline", "candidate", "tie", "both_bad"]},
+    "feedback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actor", "decided_at", "decision_receipt", "rationale", "liked", "disliked", "feedback_sha256"],
+      "properties": {
+        "actor": {"type": "string", "minLength": 1},
+        "decided_at": {"type": "string", "format": "date-time"},
+        "decision_receipt": {"type": "string", "minLength": 1},
+        "rationale": {"type": "string", "minLength": 1},
+        "liked": {"type": "array", "items": {"type": "string"}},
+        "disliked": {"type": "array", "items": {"type": "string"}},
+        "feedback_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "reveal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["A", "B"],
+      "properties": {
+        "A": {"enum": ["baseline", "candidate"]},
+        "B": {"enum": ["baseline", "candidate"]}
+      }
+    },
+    "profile_action": {
+      "enum": ["undecided", "activate_selected", "keep_current", "rollback"]
+    },
+    "activation_status": {"enum": ["not_activated", "decision_recorded"]},
+    "next_action": {
+      "enum": [
+        "ask_user_for_profile_action",
+        "complete_no_profile_change",
+        "apply_saved_profile_action"
+      ]
+    },
+    "result_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "awaiting_verdict"}}},
+      "then": {
+        "properties": {
+          "answer_key_revealed": {"const": false}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"status": {"const": "completed"}}},
+      "then": {
+        "required": ["verdict", "selected_role", "feedback", "reveal", "profile_action", "activation_status", "next_action", "result_sha256"],
+        "properties": {
+          "answer_key_revealed": {"const": true}
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["profile_action"],
+        "properties": {"profile_action": {"const": "undecided"}}
+      },
+      "then": {
+        "properties": {
+          "activation_status": {"const": "not_activated"},
+          "next_action": {"const": "ask_user_for_profile_action"}
+        }
+      },
+      "else": {
+        "if": {
+          "required": ["profile_action"],
+          "properties": {"profile_action": {"const": "keep_current"}}
+        },
+        "then": {
+          "properties": {
+            "activation_status": {"const": "not_activated"},
+            "next_action": {"const": "complete_no_profile_change"}
+          }
+        },
+        "else": {
+          "properties": {
+            "activation_status": {"const": "decision_recorded"},
+            "next_action": {"const": "apply_saved_profile_action"}
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "variantA": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_ref", "sha256", "size_bytes"],
+      "properties": {
+        "artifact_ref": {"type": "string", "pattern": "^variant-A(\\.[A-Za-z0-9]+)?$"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "size_bytes": {"type": "integer", "minimum": 1}
+      }
+    },
+    "variantB": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_ref", "sha256", "size_bytes"],
+      "properties": {
+        "artifact_ref": {"type": "string", "pattern": "^variant-B(\\.[A-Za-z0-9]+)?$"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "size_bytes": {"type": "integer", "minimum": 1}
+      }
+    }
+  }
+}

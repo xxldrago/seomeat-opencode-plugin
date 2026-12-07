@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "route_id": "local-edit",
+  "operation": "edit",
+  "goal": "Apply and verify only the requested local correction, preserving everything outside its scope.",
+  "nodes": [
+    {"id": "edit", "module": "editor", "depends_on": [], "objective": "Make the requested local correction and preserve the remaining content and supplied term locks."}
+  ]
+}

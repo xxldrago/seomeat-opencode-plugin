@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "runtime-content-policy-attestation.schema.json",
+  "title": "Final runtime recomputation of language and public citation policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "generated_by",
+    "step_id",
+    "candidate_sha256",
+    "language_profile_sha256",
+    "research_profile_sha256",
+    "language_report",
+    "citation_projection_report",
+    "status",
+    "blockers",
+    "attestation_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "runtime_content_policy_attestation"},
+    "generated_by": {
+      "const": "super_uk_content.run_pack.record_step_attempt"
+    },
+    "step_id": {
+      "enum": ["write-content", "final-quality-check"]
+    },
+    "candidate_sha256": {"$ref": "#/$defs/sha256"},
+    "language_profile_sha256": {"$ref": "#/$defs/sha256"},
+    "research_profile_sha256": {"$ref": "#/$defs/sha256"},
+    "language_report": {"type": "object"},
+    "citation_projection_report": {"type": "object"},
+    "status": {"enum": ["pass", "fail"]},
+    "blockers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "attestation_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

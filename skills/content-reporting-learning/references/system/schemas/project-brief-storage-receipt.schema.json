@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "project-brief-storage-receipt.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version", "receipt_type", "provider", "operation",
+    "storage_scope", "project_id", "source_id", "source_ref",
+    "brief_sha256", "written_at", "actor", "receipt_id",
+    "verification_status"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "receipt_type": {"const": "host_source_write_receipt"},
+    "provider": {"type": "string", "minLength": 1},
+    "operation": {"enum": ["project_source_write", "connected_source_write"]},
+    "storage_scope": {"enum": ["chatgpt_project_source", "connected_source"]},
+    "project_id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$"},
+    "source_id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$"},
+    "source_ref": {"type": "string", "pattern": "^(project-source|connected-source):[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$"},
+    "brief_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "written_at": {"type": "string", "format": "date-time"},
+    "actor": {"type": "string", "minLength": 1},
+    "receipt_id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$"},
+    "verification_status": {"const": "verified"}
+  },
+  "additionalProperties": false
+}

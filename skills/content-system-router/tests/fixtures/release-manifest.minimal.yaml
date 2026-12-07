@@ -1,0 +1,24 @@
+schema_version: super-uk-release-manifest/1.0
+system_version: 1.1.0.dev5-test
+release_anchor_skill: fixture-owner
+bundle_contract:
+  schema_version: super-uk-personal-skill-bundle/1.2
+  payload_algorithm: sha256-path-null-content-null/full-skill-excluding-bundle/v2
+  tree_algorithm: sha256-path-null-content-null/tree-relative/v1
+  required_component_hashes:
+    - skill_instruction_sha256
+    - openai_metadata_sha256
+role_rules:
+  owner:
+    required_embedded_trees: true
+  verifier:
+    required_embedded_trees: true
+required_skills:
+  - name: fixture-owner
+    role: owner
+  - name: fixture-verifier
+    role: verifier
+role_dependencies:
+  - role: owner
+    requires:
+      - fixture-verifier

@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "project-brief-update.schema.json",
+  "type": "object",
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "brief_status": {"enum": ["draft", "ready", "approved"]},
+    "business": {
+      "type": "object",
+      "properties": {
+        "company": {"type": "object"},
+        "products_and_services": {"$ref": "#/$defs/array"},
+        "audiences": {"$ref": "#/$defs/array"},
+        "offers": {"$ref": "#/$defs/array"},
+        "proof": {"$ref": "#/$defs/array"},
+        "restrictions": {"$ref": "#/$defs/array"},
+        "competitors": {"$ref": "#/$defs/array"},
+        "conversion_actions": {"$ref": "#/$defs/array"},
+        "source_map": {"$ref": "#/$defs/array"},
+        "inferences": {"$ref": "#/$defs/array"},
+        "unresolved_questions": {"$ref": "#/$defs/array"},
+        "editorial_intents": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/editorialIntent"}
+        }
+      },
+      "additionalProperties": false
+    },
+    "authors": {
+      "type": "object",
+      "properties": {
+        "allowed_authors": {"type": "array", "items": {"type": "string", "minLength": 1, "pattern": "\\S"}},
+        "first_person_policy": {"const": "requires_author_confirmation"},
+        "composite_policy": {"const": "neutral_or_disclosed_composite"}
+      },
+      "additionalProperties": false
+    },
+    "onboarding": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "status": {"enum": ["in_progress", "paused", "complete"]},
+        "facts": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/onboardingFact"}
+        },
+        "pending_question_groups": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/pendingQuestionGroup"}
+        },
+        "blocking_unknown_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "last_completed_batch": {"type": ["string", "null"]},
+        "paused_reason": {"type": ["string", "null"]},
+        "reopen": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "anyOf": [
+    {"required": ["business"]},
+    {"required": ["authors"]},
+    {"required": ["onboarding"]},
+    {"required": ["brief_status"]}
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "array": {"type": "array", "items": {}},
+    "onboardingFact": {
+      "type": "object",
+      "required": ["id", "status", "value", "source_ref"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "status": {"enum": ["confirmed", "inferred", "unknown"]},
+        "value": {},
+        "source_ref": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "pendingQuestionGroup": {
+      "type": "object",
+      "required": ["id", "questions"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        }
+      },
+      "additionalProperties": false
+    },
+    "editorialIntent": {
+      "type": "object",
+      "required": [
+        "id", "instruction", "intent_type", "execution_policy",
+        "evidence_policy", "blocking_policy", "status"
+      ],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "instruction": {"type": "string", "minLength": 1},
+        "intent_type": {"enum": ["presentation", "structure", "voice", "format", "interaction", "other"]},
+        "execution_policy": {"enum": ["adapt_flexibly", "exact_verbatim"]},
+        "evidence_policy": {"enum": ["verify_factual_payload_only", "verbatim_source_required"]},
+        "blocking_policy": {"const": "facts_safety_or_impossibility_only"},
+        "status": {"enum": ["active", "inactive"]},
+        "scope": {"type": "object", "additionalProperties": true},
+        "notes": {"type": "string"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"execution_policy": {"const": "exact_verbatim"}}},
+          "then": {"properties": {"evidence_policy": {"const": "verbatim_source_required"}}},
+          "else": {"properties": {"evidence_policy": {"const": "verify_factual_payload_only"}}}
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

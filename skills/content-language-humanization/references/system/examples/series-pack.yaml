@@ -1,0 +1,70 @@
+series_id: seo-learning-series
+series_type: thematic
+fact_core:
+  - Определения и подтверждённые факты могут переиспользоваться со ссылкой на общий evidence pack.
+reuse_policy:
+  facts: allowed_with_source
+  structure: shared_required
+  block_types: shared_required
+  wording: unique_per_item
+  headings: unique_per_item
+shared_structure:
+  structure_id: seo-learning-v1
+  version: 1
+  blocks:
+    - block_id: context
+      block_type: introduction
+      purpose: Показать ситуацию читателя и границы материала
+      level: 2
+      required: true
+    - block_id: criteria
+      block_type: criteria
+      purpose: Дать критерии решения основной задачи страницы
+      level: 2
+      required: true
+    - block_id: next-step
+      block_type: action
+      purpose: Подвести к следующему практическому действию
+      level: 2
+      required: true
+approved_structure_sha256: "5bd6fc6c27b6d3ac5f1f1fd8274626291bbd17fada629490e2fe91675d531ef5"
+approved_structure_approval_sha256: "61b8ea757eb496e2f20b8bf75e6b5d963ececc5e61186239eb26d1fad8a8e8ee"
+business_claims: []
+items:
+  - id: seo-basics
+    target_url: /blog/seo-basics
+    target_state: new
+    page_type: article
+    title: Основы SEO для первого проекта
+    intent: learn
+    reader_job: понять основы
+    query_cluster: [основы seo]
+    semantic_owners: [определение seo, базовые процессы]
+    excluded_sibling_scopes: [выбор инструментов, диагностика ошибок]
+    angle: вводный материал
+    heading_plan:
+      - block_id: context
+        heading: С чего начинается работа с поиском
+      - block_id: criteria
+        heading: Какие основы определяют результат
+      - block_id: next-step
+        heading: Как перейти от теории к первому плану
+  - id: seo-tools
+    target_url: /blog/seo-tools
+    target_state: existing
+    current_content_snapshot_ref: inputs/current-seo-tools.md
+    page_type: article
+    title: Как подобрать SEO-инструменты под задачу
+    intent: choose
+    reader_job: выбрать инструмент
+    query_cluster: [инструменты seo]
+    semantic_owners: [критерии выбора, сравнение функций]
+    excluded_sibling_scopes: [базовое определение, диагностика ошибок]
+    angle: руководство покупателя
+    heading_plan:
+      - block_id: context
+        heading: Когда проекту нужен отдельный инструмент
+      - block_id: criteria
+        heading: По каким возможностям сравнивать сервисы
+      - block_id: next-step
+        heading: Как проверить выбор на рабочем проекте

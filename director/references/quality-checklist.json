@@ -1,0 +1,148 @@
+{
+  "artifact_type": "quality_checklist",
+  "schema_version": 1,
+  "summary": "Director-owned goal checklist and evidence rubric for every material route.",
+  "operating_rule": "Runtime observations are evidence, not automatic repair orders. The director chooses accept, one bounded repair, replan, skip, or honest best-effort completion.",
+  "scoring": {
+    "step": 5,
+    "anchors": {
+      "100": "Fully achieved and supported by current evidence.",
+      "85-95": "Achieved with minor limitations that do not defeat the user goal.",
+      "60-80": "Useful partial achievement with material limitations stated clearly.",
+      "5-55": "Serious gaps remain and publication is not recommended.",
+      "0": "No usable evidence of achievement.",
+      "not_applicable": "The criterion does not apply and is excluded from any aggregate."
+    },
+    "required_fields": [
+      "id",
+      "applicable",
+      "score",
+      "target",
+      "status",
+      "evidence",
+      "remaining",
+      "continue_work"
+    ]
+  },
+  "required_criteria": [
+    {"id": "task_and_intent", "question": "Does the material solve the requested user task and the actual reader intent?"},
+    {"id": "semantic_coverage", "question": "Are applicable SEO-TZ concepts realized naturally, with irrelevant items explicitly excluded?"},
+    {"id": "lexical_seo_closure", "question": "What exact, morphological, split-lemma, and semantic residual obligations are closed?"},
+    {"id": "architecture_quality", "question": "Does each block advance a distinct reader job, with appropriate relative emphasis and useful optional forms or editorial subdivisions rather than equal-sized semantic containers?"},
+    {"id": "research_quality", "question": "Does every factual block have suitable evidence or an explicit no-research decision?"},
+    {"id": "factual_support", "question": "Are verifiable claims supported, bounded, or clearly labeled as estimates or project claims?"},
+    {"id": "project_and_knowledge_use", "question": "When applicable, are project facts and knowledge used visibly without unsupported invention?"},
+    {"id": "style_fit", "question": "When applicable, does the text match the selected company or author voice?"},
+    {"id": "author_eeat", "question": "When requested, is real experience, direct speech, research, and expert judgment present?"},
+    {"id": "writing_quality", "question": "Is the prose clear, coherent, information-dense, and free of bureaucratic or templated language?"},
+    {"id": "rhythm_and_humanization", "question": "Do neighboring sections avoid repetitive paragraph shapes and advice, with useful contrast in scale and form rather than artificial length quotas or manufactured imperfections?"},
+    {"id": "opening_quality", "question": "Does the material reach the task quickly without a long generic introduction?"},
+    {"id": "punctuation_profile", "question": "Does the current text satisfy the selected punctuation profile, including every heading?"},
+    {"id": "semantic_preservation", "question": "Did later editing preserve accepted term locks and prior useful optimization?"},
+    {"id": "format_and_completeness", "question": "Are the requested text, HTML, tables, links, visuals, metadata, and other deliverables present?"},
+    {"id": "publication_readiness", "question": "Can people use and publish this material without substantial manual rewriting?"}
+  ],
+  "strict_heading_policy": {
+    "mode": "absolute",
+    "scope": "H1-H6 and blueprint headings",
+    "forbidden": [
+      "em dash",
+      "en dash",
+      "spaced hyphen",
+      "colon",
+      "semicolon",
+      "decorative quotation marks"
+    ],
+    "rule": "Report the exact heading. The director may request one bounded rewrite from the architect or editor. Never repair by glyph substitution alone."
+  },
+  "strict_prose_policy": {
+    "goal": "Natural Russian with restrained decorative punctuation, not zero punctuation marks.",
+    "preserve": [
+      "required grammar",
+      "required lexical hyphens",
+      "genuine definitions",
+      "functional lists",
+      "direct speech",
+      "citations"
+    ],
+    "grammar_checks": [
+      "subject-predicate agreement",
+      "case government",
+      "participial constructions",
+      "sentence completeness",
+      "referent clarity"
+    ],
+    "rule": "Rebuild only faulty sentences. Never improve a punctuation count by damaging grammar or meaning."
+  },
+  "stage_ownership": {
+    "semantic-interpreter": [
+      "SEO-TZ classification",
+      "semantic relevance",
+      "intent",
+      "concept grouping",
+      "optimization deltas"
+    ],
+    "content-architect": [
+      "reader jobs",
+      "block boundaries",
+      "concept placement",
+      "heading design"
+    ],
+    "researcher": [
+      "block evidence",
+      "source quality",
+      "project knowledge lookup",
+      "unresolved factual needs"
+    ],
+    "writer": [
+      "complete draft",
+      "task fulfillment",
+      "fact use",
+      "requested volume"
+    ],
+    "editor": [
+      "syntax",
+      "rhythm",
+      "humanization",
+      "punctuation",
+      "term-lock preservation"
+    ],
+    "publication-reviewer": [
+      "one independent review per content hash",
+      "semantic residuals",
+      "publication usefulness",
+      "remaining serious defects"
+    ],
+    "director": [
+      "route choice",
+      "goal scores",
+      "repair value",
+      "final status",
+      "complete delivery"
+    ]
+  },
+  "route_extensions": {
+    "rating": [
+      "For numeric rankings, the published raw score matrix, scales, weights and formula let a reader recalculate every total.",
+      "Each scored price and capability belongs to the same declared configuration; current evidence supports candidate claims."
+    ],
+    "landing": [
+      "Commercial intent and the reader's next decision are resolved.",
+      "Promises and conversion claims are supported.",
+      "Missing company evidence is not replaced by repeated generic disclaimers; after factual repair the changed blocks still help the reader choose or order."
+    ],
+    "optimize": [
+      "The accepted baseline and prior optimization are preserved.",
+      "Positive SEO-TZ deltas are additions, not replacement totals."
+    ],
+    "project": [
+      "Project knowledge, author evidence, and style are visibly realized when applicable."
+    ]
+  },
+  "convergence": {
+    "review_rule": "Do not review an unchanged artifact twice.",
+    "repair_rule": "A repair must name the affected metric, bounded scope, and expected gain.",
+    "stop_rule": "After two attempts without measurable improvement, stop the loop and report the best achieved result.",
+    "delivery_rule": "Always return the latest complete material with an honest readiness status and scorecard."
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Onboarding"
+  short_description: "Builds the human-readable Project Pack"
+  default_prompt: "Use $content-project-onboarding to collect the client brief and build the Project Pack."

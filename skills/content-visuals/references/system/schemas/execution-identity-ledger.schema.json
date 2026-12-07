@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "execution-identity-ledger.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "artifact_type", "material_id", "issuer", "identities", "ledger_sha256"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "run_execution_identity_ledger"},
+    "material_id": {"type": "string", "minLength": 1},
+    "issuer": {"const": "super_uk_content.runtime"},
+    "identities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["execution_id", "role", "label", "issued_at", "token_sha256", "revoked"],
+        "properties": {
+          "execution_id": {"type": "string", "pattern": "^host-[a-f0-9]{32}$"},
+          "role": {"enum": ["producer", "checker"]},
+          "label": {"type": "string"},
+          "issued_at": {"type": "string", "format": "date-time"},
+          "token_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "revoked": {"type": "boolean"}
+        }
+      }
+    },
+    "ledger_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

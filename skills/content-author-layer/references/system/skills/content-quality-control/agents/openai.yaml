@@ -1,0 +1,4 @@
+interface:
+  display_name: "Quality Control"
+  short_description: "Verifies steps and final content quality"
+  default_prompt: "Use $content-quality-control to independently check this final material."

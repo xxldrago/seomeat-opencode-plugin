@@ -1,0 +1,28 @@
+{
+  "id": "semantic-interpreter",
+  "version": 1,
+  "kind": "hybrid",
+  "description": "Interpret supplied SEO requirements with lexical evidence and model judgment, including concept grouping and optimization deltas.",
+  "prompt": "references/modules/semantic-interpreter.md",
+  "requires": [
+    "user_request",
+    "semantic_source_bundle"
+  ],
+  "accepts": [
+    "user_request",
+    "semantic_source_bundle",
+    "source_bundle",
+    "project_context",
+    "baseline_content",
+    "quality_checklist"
+  ],
+  "produces": {
+    "artifact_type": "semantic_brief",
+    "format": "json",
+    "filename": "semantic-brief.json"
+  },
+  "limits": {
+    "max_calls": 2,
+    "max_repairs": 1
+  }
+}

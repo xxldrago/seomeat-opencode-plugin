@@ -1,0 +1,9 @@
+interface:
+  display_name: SEOMEAT — Content Visuals
+  short_description: Creates raster, SVG, and data visuals
+  default_prompt: Use $content-visuals to choose and create useful visuals for this
+    article.
+  icon_small: assets/icon.png
+  icon_large: assets/icon.png
+policy:
+  allow_implicit_invocation: false

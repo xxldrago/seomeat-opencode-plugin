@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "material-report.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "material_id",
+    "status",
+    "accepted_content_sha256",
+    "context_confirmation",
+    "check_summary",
+    "tz_completion",
+    "step_verification",
+    "acceptance_scope",
+    "finalize_receipt",
+    "handoff_ready",
+    "human_report_ref",
+    "human_report_sha256",
+    "report_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 2},
+    "material_id": {"type": ["string", "null"]},
+    "status": {"enum": ["pass", "blocked", "in_progress", "planned"]},
+    "accepted_content_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "context_confirmation": {
+      "type": "object",
+      "required": [
+        "binding_status",
+        "resolved_scope",
+        "writer_requirements_before_generation"
+      ],
+      "properties": {
+        "binding_status": {"enum": ["bound", "missing"]},
+        "resolved_scope": {"type": ["string", "null"]},
+        "writer_requirements_before_generation": {
+          "enum": ["attested", "failed", "not_attested"]
+        }
+      },
+      "additionalProperties": true
+    },
+    "check_summary": {
+      "type": "object",
+      "required": [
+        "planned_count",
+        "passed_count",
+        "unresolved_count",
+        "critical_count",
+        "critical_passed_count"
+      ],
+      "properties": {
+        "planned_count": {"type": "integer", "minimum": 0},
+        "passed_count": {"type": "integer", "minimum": 0},
+        "not_applicable_or_deferred_count": {"type": "integer", "minimum": 0},
+        "unresolved_count": {"type": "integer", "minimum": 0},
+        "critical_count": {"type": "integer", "minimum": 0},
+        "critical_passed_count": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": true
+    },
+    "tz_completion": {
+      "type": "object",
+      "required": ["mode", "status", "summary", "items"],
+      "properties": {
+        "mode": {"enum": ["tz", "no_tz", "not_run", "unknown"]},
+        "status": {"enum": ["pass", "pass_with_optional_exceptions", "pass_with_unverified_volume", "pass_with_volume_variance", "pass_with_exceptions", "fail", "not_run", "invalid"]},
+        "source_status": {"enum": ["pass", "fail", "not_run", "invalid"]},
+        "summary": {"type": "object"},
+        "items": {"type": "array", "items": {"type": "object"}}
+      },
+      "additionalProperties": true
+    },
+    "step_verification": {"type": "array", "items": {"type": "object"}},
+    "acceptance_scope": {"const": "run_pack_finalize"},
+    "finalize_receipt": {
+      "type": "object",
+      "required": ["artifact_type", "status", "receipt_sha256"],
+      "properties": {
+        "artifact_type": {"const": "run_pack_finalize_receipt"},
+        "status": {"enum": ["pass", "fail"]},
+        "receipt_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      },
+      "additionalProperties": true
+    },
+    "handoff_ready": {"type": "boolean"},
+    "human_report_ref": {"const": "reports/material-report.md"},
+    "human_report_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "report_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "additionalProperties": true
+}

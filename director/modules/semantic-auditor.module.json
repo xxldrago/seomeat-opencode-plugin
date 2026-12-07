@@ -1,0 +1,39 @@
+{
+  "id": "semantic-auditor",
+  "version": 1,
+  "kind": "hybrid",
+  "description": "Audit final semantic realization using machine lexical evidence plus model judgment only for unresolved meaning and naturalness.",
+  "prompt": "references/modules/semantic-auditor.md",
+  "requires": [
+    "semantic_brief",
+    "term_locks",
+    "lexical_scan"
+  ],
+  "requires_any": [
+    [
+      "edited_content",
+      "draft_content",
+      "html_content"
+    ]
+  ],
+  "accepts": [
+    "semantic_brief",
+    "edited_content",
+    "draft_content",
+    "content_blueprint",
+    "lexical_scan",
+    "term_locks",
+    "baseline_content",
+    "quality_checklist",
+    "html_content"
+  ],
+  "produces": {
+    "artifact_type": "semantic_audit",
+    "format": "json",
+    "filename": "semantic-audit.json"
+  },
+  "limits": {
+    "max_calls": 2,
+    "max_repairs": 0
+  }
+}

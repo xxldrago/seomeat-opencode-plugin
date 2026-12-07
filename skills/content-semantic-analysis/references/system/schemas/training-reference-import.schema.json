@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://super-uk.local/schemas/training-reference-import.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "artifact_type", "status", "training_scope",
+    "source_ref", "content_sha256", "size_bytes", "manifest_ref",
+    "manifest_entry_sha256", "previous_manifest_sha256",
+    "manifest_sha256", "project_pack_sha256", "imported_at",
+    "import_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "training_reference_import"},
+    "status": {"enum": ["imported", "already_present"]},
+    "training_scope": {"$ref": "#/$defs/trainingScope"},
+    "source_ref": {
+      "type": "string",
+      "pattern": "^training/(style|humanization|research_citations|visuals)-sources/[a-f0-9]{64}(?:\\.[a-z0-9]{1,16})?$"
+    },
+    "content_sha256": {"$ref": "#/$defs/sha256"},
+    "size_bytes": {"type": "integer", "minimum": 1},
+    "manifest_ref": {"const": "project-pack/manifest.json"},
+    "manifest_entry_sha256": {"$ref": "#/$defs/sha256"},
+    "previous_manifest_sha256": {"$ref": "#/$defs/sha256"},
+    "manifest_sha256": {"$ref": "#/$defs/sha256"},
+    "project_pack_sha256": {"$ref": "#/$defs/sha256"},
+    "imported_at": {"type": "string", "format": "date-time"},
+    "import_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "trainingScope": {
+      "enum": ["style", "humanization", "research_citations", "visuals"]
+    }
+  }
+}

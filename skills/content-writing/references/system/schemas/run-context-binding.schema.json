@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://super-uk.local/schemas/run-context-binding.schema.json",
+  "title": "SUPER UK immutable Run Pack context binding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "requested_scope",
+    "resolved_scope",
+    "resolution_reason",
+    "context_resolution_sha256",
+    "source_input_manifest_sha256",
+    "project_pack_binding_sha256",
+    "context_snapshot_ref",
+    "context_snapshot_sha256",
+    "bound_at",
+    "binding_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "run_context_binding"},
+    "requested_scope": {"enum": ["auto", "project", "standalone"]},
+    "resolved_scope": {"enum": ["project", "standalone"]},
+    "resolution_reason": {
+      "enum": [
+        "explicit_standalone",
+        "explicit_project_pack",
+        "no_project_pack_with_explicit_run_context",
+        "no_project_pack_use_bundled_defaults",
+        "valid_project_pack_detected",
+        "project_pack_rebound_after_approved_change"
+      ]
+    },
+    "context_resolution_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "source_input_manifest_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "project_pack_binding_sha256": {
+      "oneOf": [
+        {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        {"type": "null"}
+      ]
+    },
+    "context_snapshot_ref": {"type": "string", "minLength": 1},
+    "context_snapshot_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "style_policy_snapshot_ref": {"type": "string", "minLength": 1},
+    "style_policy_snapshot_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "style_instruction_pack_ref": {"type": "string", "minLength": 1},
+    "style_instruction_pack_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "compiled_style_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "business_generation_context_ref": {"type": "string", "minLength": 1},
+    "business_generation_context_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "business_generation_content_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "knowledge_retrieval_context_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Run-local snapshot ref for the bounded knowledge_retrieval_context artifact."
+    },
+    "knowledge_retrieval_context_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of the serialized run-local knowledge retrieval snapshot."
+    },
+    "knowledge_index_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Knowledge index content hash claimed by the retrieval artifact."
+    },
+    "knowledge_context_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Internal context_sha256 claimed by the retrieval artifact."
+    },
+    "bound_at": {"type": "string", "minLength": 1},
+    "binding_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "dependentRequired": {
+    "business_generation_context_ref": [
+      "business_generation_context_sha256",
+      "business_generation_content_sha256"
+    ],
+    "business_generation_context_sha256": [
+      "business_generation_context_ref",
+      "business_generation_content_sha256"
+    ],
+    "business_generation_content_sha256": [
+      "business_generation_context_ref",
+      "business_generation_context_sha256"
+    ],
+    "knowledge_retrieval_context_ref": [
+      "knowledge_retrieval_context_sha256",
+      "knowledge_index_sha256",
+      "knowledge_context_sha256"
+    ],
+    "knowledge_retrieval_context_sha256": [
+      "knowledge_retrieval_context_ref",
+      "knowledge_index_sha256",
+      "knowledge_context_sha256"
+    ],
+    "knowledge_index_sha256": [
+      "knowledge_retrieval_context_ref",
+      "knowledge_retrieval_context_sha256",
+      "knowledge_context_sha256"
+    ],
+    "knowledge_context_sha256": [
+      "knowledge_retrieval_context_ref",
+      "knowledge_retrieval_context_sha256",
+      "knowledge_index_sha256"
+    ]
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"requested_scope": {"const": "project"}}},
+      "then": {"properties": {"resolved_scope": {"const": "project"}}}
+    },
+    {
+      "if": {"properties": {"requested_scope": {"const": "standalone"}}},
+      "then": {"properties": {"resolved_scope": {"const": "standalone"}}}
+    },
+    {
+      "if": {"properties": {"resolved_scope": {"const": "project"}}},
+      "then": {
+        "required": [
+          "style_policy_snapshot_ref",
+          "style_policy_snapshot_sha256",
+          "style_instruction_pack_ref",
+          "style_instruction_pack_sha256",
+          "compiled_style_sha256"
+          ,"business_generation_context_ref"
+          ,"business_generation_context_sha256"
+          ,"business_generation_content_sha256"
+        ],
+        "properties": {
+          "project_pack_binding_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"resolved_scope": {"const": "standalone"}}},
+      "then": {
+        "properties": {"project_pack_binding_sha256": {"type": "null"}},
+        "not": {
+          "anyOf": [
+            {"required": ["style_policy_snapshot_ref"]},
+            {"required": ["style_policy_snapshot_sha256"]},
+            {"required": ["style_instruction_pack_ref"]},
+            {"required": ["style_instruction_pack_sha256"]},
+            {"required": ["compiled_style_sha256"]},
+            {"required": ["business_generation_context_ref"]},
+            {"required": ["business_generation_context_sha256"]},
+            {"required": ["business_generation_content_sha256"]},
+            {"required": ["knowledge_retrieval_context_ref"]},
+            {"required": ["knowledge_retrieval_context_sha256"]},
+            {"required": ["knowledge_index_sha256"]},
+            {"required": ["knowledge_context_sha256"]}
+          ]
+        }
+      }
+    }
+  ]
+}

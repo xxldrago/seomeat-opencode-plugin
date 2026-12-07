@@ -1,0 +1,26 @@
+schema_version: 1
+commands:
+  /client-brief: collect-client-brief
+  /import-tz: normalize-seo-tz-contract
+  /semantic: analyze-semantic-architecture
+  /series: plan-content-series
+  /train-style: train-system-profile
+  /train-humanization: train-system-profile
+  /train-research: train-system-profile
+  /train-visuals: train-system-profile
+  /change: apply-project-correction
+  /rerun: apply-project-correction
+  /ab-test: offer-ab-test
+  /visuals: plan-content-visuals
+  /create: classify-and-route
+  /batch: run-content-batch
+  /check: final-quality-check
+  /report: build-material-report
+  /learn: propose-improvement
+natural_language_is_primary: true
+default_mode_when_omitted: standard
+simple_mode_phrases:
+  - упрощённо
+  - простой режим
+  - быстро и проще
+  - simple

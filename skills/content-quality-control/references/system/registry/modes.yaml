@@ -1,0 +1,126 @@
+schema_version: 1
+default_mode: standard
+modes:
+  standard:
+    label: Стандартный по умолчанию
+    description: Полный согласованный производственный контур.
+    research_depth: full
+    semantic_depth: full
+    report_detail: working
+    visual_policy: useful_or_required
+    checker_policy: blueprint_reviewer_then_one_final_checker_for_repetition_and_acceptance
+    series_comparison: full_pairwise
+    batch_context: isolated_per_task
+    reflection: after_every_material_and_batch
+    default_delivery_target: review_ready
+    max_step_executions: 3
+  simple:
+    label: Упрощённый
+    description: Компактный контур от контекста и точечного исследования к policy-bound writer и одной финальной приёмке.
+    research_depth: targeted
+    semantic_depth: compact_but_complete
+    report_detail: concise
+    visual_policy: required_or_explicit_immediately_then_blueprint_useful
+    checker_policy: blueprint_reviewer_then_one_final_checker_for_repetition_and_acceptance
+    series_comparison: full_pairwise
+    batch_context: isolated_per_task
+    reflection: light_after_every_material
+    default_delivery_target: review_ready
+    max_step_executions: 3
+
+non_negotiable_in_both_modes:
+  - context_scope_resolution_is_explicit_and_hash_bound
+  - project_and_standalone_use_one_quality_pipeline
+  - no_silent_project_to_standalone_fallback
+  - unavailable_project_inventory_is_blocking
+  - explicit_context_and_style_sources_only
+  - host_dedicated_project_sources_count_as_explicit
+  - exact_source_tz_reconciliation
+  - immutable_source_input_snapshots
+  - seo_tz_contract_v2_manifest_and_external_ledgers_are_hash_bound
+  - source_tz_accepts_verified_contract_v2_json_without_workbook_parsing
+  - raw_tz_ledgers_never_enter_model_context
+  - compact_semantic_query_projection_v2_uses_all_phrases_unique_txt_h_lemmas_above_40_aggregated_directives_and_count_hash_summaries
+  - writer_ready_semantic_pack_required_for_blueprint_writer_and_final
+  - writer_ready_residual_zonal_lemmas_must_be_selected_by_semantic_design_and_coverage_contract
+  - semantic_design_excluded_zonal_lemmas_remain_planning_only_and_blocked_deferred_states_remain_unresolved
+  - final_semantic_reconciliation_covers_every_source_item
+  - final_tz_completion_report_covers_every_selected_phrase_and_residual_zonal_lemma_plus_phrase_intersections
+  - final_completion_report_is_bound_to_content_context_checks_and_volume
+  - complete_primary_semantic_fitness_selection_before_ownership
+  - independent_semantic_fitness_review_only_when_primary_review_plus_reject_strictly_exceeds_thirty_percent
+  - semantic_fitness_review_threshold_uses_exact_integer_comparison_without_rounding
+  - semantic_fitness_item_verdicts_are_frozen_before_review_gate_calculation
+  - semantic_fitness_review_threshold_is_not_a_selection_target
+  - semantic_fitness_verdicts_cannot_be_adjusted_to_avoid_independent_review
+  - exact_duplicate_source_phrases_count_separately_after_inheriting_primary_verdict
+  - prefitness_query_sources_are_pruned_to_final_keep_or_model_owned_requirements
+  - semantic_design_and_writer_ready_queries_and_aspects_never_reference_non_keep
+  - semantic_fitness_ignores_morphology_case_grammar_and_source_word_order
+  - source_phrases_are_semantic_seeds_not_exact_match_requirements
+  - contextual_semantic_idea_coverage_with_item_provenance
+  - bounded_phrase_morphology_and_lemma_reordering_close_deterministically
+  - unmatched_phrases_require_independent_semantic_review
+  - deterministic_zonal_lemma_coverage
+  - semantic_fitness_and_redundancy_are_global_not_project_settings
+  - relevance_first_general_and_official_primary_research_queries
+  - general_research_query_has_no_domain_pinning
+  - official_domain_filters_require_direct_claim_relation
+  - public_research_links_require_explicit_opt_in
+  - evidence_for_material_claims
+  - no_invented_first_person_experience
+  - writer_checker_separation
+  - language_naturalness_check
+  - language_profile_resolves_exactly_one_strict_soft_or_free_punctuation_usage_mode
+  - strict_punctuation_usage_is_default_recommended_until_explicit_user_choice
+  - train_style_offers_three_punctuation_presets_without_reference_inference_or_automatic_activation
+  - russian_strict_punctuation_blocks_only_obvious_repeated_patterns_and_malformed_unpaired_quotes
+  - emphasis_doubt_and_irony_remain_allowed_without_automatic_scare_quotes
+  - editorial_variation_and_style_calibration_are_nonblocking_without_numeric_format_or_length_quotas
+  - natural_sentence_and_paragraph_contrast_has_no_mechanical_alternation_pattern
+  - functional_lists_and_their_introductory_colons_remain_available_without_quota
+  - final_independent_check
+  - final_repetition_and_full_acceptance_are_one_coordinated_post_writer_check
+  - no_sequential_post_writer_independent_content_reviewers
+  - file_backed_final_evidence_bound_to_accepted_content_sha
+  - final_handoff_always_includes_short_material_report
+  - only_passed_run_pack_finalize_receipt_grants_review_or_release_readiness
+  - low_level_checker_calculator_and_ad_hoc_reports_are_diagnostic_only
+  - standalone_reads_use_an_exact_current_request_source_allowlist
+  - unlisted_workspace_and_prior_run_reads_are_denied_in_standalone
+  - family_page_function_and_delivery_shape_are_independent_route_axes
+  - output_overlays_may_add_but_never_remove_family_gates
+  - rating_universe_eligibility_criteria_weights_and_rubric_are_frozen_before_scoring
+  - every_rating_score_has_source_bound_rationale_and_tie_sensitivity_checks
+  - active_visual_assets_equal_exact_passed_producer_candidate_bytes
+  - replacing_a_working_visual_invalidates_final_acceptance
+  - writer_policy_bundle_required_before_blueprint_and_first_draft
+  - exactly_two_intra_material_semantic_redundancy_gates_blueprint_and_final_text
+  - dedicated_blueprint_redundancy_subagent_and_final_checker_serves_as_final_redundancy_reviewer
+  - exhaustive_h2_section_pair_matrix
+  - maximum_three_step_executions
+  - full_pairwise_series_differentiation
+  - series_share_one_structure_and_same_block_types_order_levels_without_duplication_penalty
+  - series_use_one_final_portfolio_checker_for_report_and_full_acceptance
+  - gaps_are_scoped_to_blocking_now_blocked_steps_and_can_continue_steps
+  - run_is_not_globally_blocked_while_independent_ready_work_can_continue
+  - status_and_elapsed_time_come_only_from_persisted_runtime_timestamps
+  - no_eta_timer_or_unrecorded_background_work_claim
+  - no_automatic_ab_winner_activation
+  - no_automatic_publication
+  - review_ready_is_default_handoff_target
+  - recovery_and_durable_persistence_required_only_for_explicit_release_ready
+  - unspecified_visual_branch_is_deferred_until_blueprint
+  - explicit_or_required_visual_branch_always_activates
+
+simple_reductions:
+  - targeted_research_instead_of_broad_research
+  - compact_intermediate_artifacts
+  - writer_receives_complete_policy_bundle_before_first_and_only_draft
+  - no_separate_editorial_humanize_language_or_commercial_article_stage
+  - exactly_two_repetition_artifacts_blueprint_and_final_even_for_single_unit
+  - one_independent_blocking_content_acceptance_at_the_end
+  - visuals_activate_immediately_when_required_or_explicitly_requested
+  - useful_visuals_may_activate_only_after_blueprint_decision
+  - reuse_approved_project_context_when_current
+  - no_optional_ab_prompt_for_minor_changes

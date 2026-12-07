@@ -1,0 +1,9 @@
+interface:
+  display_name: SEOMEAT — Reporting and Learning
+  short_description: Reports results and proposes improvements
+  default_prompt: Use $content-reporting-learning to report the run and propose evidence-based
+    improvements.
+  icon_small: assets/icon.png
+  icon_large: assets/icon.png
+policy:
+  allow_implicit_invocation: false

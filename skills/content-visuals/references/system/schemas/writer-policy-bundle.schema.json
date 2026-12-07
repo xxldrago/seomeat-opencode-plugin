@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "writer-policy-bundle.schema.json",
+  "title": "Hash-bound instructions available before blueprint and first draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "components",
+    "editorial_instructions",
+    "verbatim_constraints",
+    "application",
+    "bundle_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "writer_policy_bundle"},
+    "components": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "style",
+        "language",
+        "humanization",
+        "author",
+        "direct_user_and_project_instructions"
+      ],
+      "properties": {
+        "style": {"$ref": "#/$defs/nonEmptyComponent"},
+        "language": {"$ref": "#/$defs/nonEmptyComponent"},
+        "humanization": {"$ref": "#/$defs/nonEmptyComponent"},
+        "author": {"$ref": "#/$defs/nonEmptyComponent"},
+        "direct_user_and_project_instructions": {"$ref": "#/$defs/component"}
+      }
+    },
+    "editorial_instructions": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/editorialInstruction"}
+    },
+    "verbatim_constraints": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/verbatimConstraint"}
+    },
+    "application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_before",
+        "apply_during_first_draft",
+        "at_most_one_post_writer_editorial_semantic_pass",
+        "required_editorial_instruction_ids",
+        "punctuation_repair_contract"
+      ],
+      "properties": {
+        "required_before": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"enum": ["build-content-blueprint", "write-content"]}
+        },
+        "apply_during_first_draft": {"const": true},
+        "at_most_one_post_writer_editorial_semantic_pass": {"const": true},
+        "required_editorial_instruction_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^editorial-[0-9]{3}$"}
+        },
+        "punctuation_repair_contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "required_when_strict_gate_fails",
+            "strategy",
+            "mechanical_deletion_or_glyph_substitution_forbidden",
+            "preserve",
+            "recheck_scope"
+          ],
+          "properties": {
+            "required_when_strict_gate_fails": {"type": "boolean"},
+            "strategy": {"const": "rebuild_affected_sentences"},
+            "mechanical_deletion_or_glyph_substitution_forbidden": {"const": true},
+            "preserve": {
+              "type": "array",
+              "prefixItems": [
+                {"const": "facts"},
+                {"const": "semantic_terms"},
+                {"const": "citations"},
+                {"const": "protected_spans"},
+                {"const": "rhetorical_intent"}
+              ],
+              "items": false,
+              "minItems": 5,
+              "maxItems": 5
+            },
+            "recheck_scope": {"const": "affected_blocks_plus_global_semantic_coverage"}
+          }
+        }
+      }
+    },
+    "bundle_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_refs", "payload", "payload_sha256"],
+      "properties": {
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "payload": {},
+        "payload_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "nonEmptyComponent": {
+      "allOf": [
+        {"$ref": "#/$defs/component"},
+        {
+          "properties": {
+            "payload": {
+              "oneOf": [
+                {"type": "object", "minProperties": 1},
+                {"type": "array", "minItems": 1, "items": {}},
+                {"type": "string", "minLength": 1},
+                {"type": "number"},
+                {"type": "boolean"}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "editorialInstruction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["instruction_id", "text", "source", "exact"],
+      "properties": {
+        "instruction_id": {"type": "string", "pattern": "^editorial-[0-9]{3}$"},
+        "text": {"type": "string", "minLength": 1},
+        "source": {"type": "string", "minLength": 1},
+        "exact": {"const": false}
+      }
+    },
+    "verbatimConstraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["constraint_id", "text", "source", "exact"],
+      "properties": {
+        "constraint_id": {"type": "string", "pattern": "^verbatim-[0-9]{3}$"},
+        "text": {"type": "string", "minLength": 1},
+        "source": {"type": "string", "minLength": 1},
+        "exact": {"const": true}
+      }
+    }
+  }
+}

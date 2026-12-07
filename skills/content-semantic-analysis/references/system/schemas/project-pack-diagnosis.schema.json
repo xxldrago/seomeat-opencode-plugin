@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "project-pack-diagnosis.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "artifact_type", "status", "project_root",
+    "manifest_verification", "manifest_blockers", "deep_blockers",
+    "warnings", "repair", "diagnosis_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "project_pack_diagnosis"},
+    "status": {"enum": ["healthy", "repairable", "blocked"]},
+    "project_root": {"type": "string", "minLength": 1},
+    "manifest_verification": {"type": ["object", "null"]},
+    "manifest_blockers": {"$ref": "#/$defs/stringList"},
+    "deep_blockers": {"$ref": "#/$defs/stringList"},
+    "warnings": {"$ref": "#/$defs/stringList"},
+    "repair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reseal_available", "content_change_confirmation_required",
+        "requires_expected_manifest_sha256"
+      ],
+      "properties": {
+        "reseal_available": {"type": "boolean"},
+        "content_change_confirmation_required": {"type": "boolean"},
+        "requires_expected_manifest_sha256": {"const": true}
+      }
+    },
+    "diagnosis_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "stringList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

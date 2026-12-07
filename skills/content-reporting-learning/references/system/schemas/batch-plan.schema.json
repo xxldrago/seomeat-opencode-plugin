@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "batch-plan.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "task_count",
+    "platform_capacity",
+    "effective_workers",
+    "wave_count",
+    "waves",
+    "tasks",
+    "budget",
+    "host_dispatch_required",
+    "launches_workers_itself",
+    "context_isolation",
+    "writer_checker_separation",
+    "dedicated_semantic_redundancy_subagents",
+    "resume_failed_only",
+    "batch_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 2},
+    "task_count": {"type": "integer", "minimum": 1},
+    "platform_capacity": {"type": "integer", "minimum": 1},
+    "user_max_workers": {"type": ["integer", "null"], "minimum": 1},
+    "budget_max_workers": {"type": ["integer", "null"], "minimum": 1},
+    "effective_workers": {"type": "integer", "minimum": 1},
+    "wave_count": {"type": "integer", "minimum": 1},
+    "waves": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/wave"}
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/task"}
+    },
+    "budget": {"$ref": "#/$defs/budget"},
+    "host_dispatch_required": {"const": true},
+    "launches_workers_itself": {"const": false},
+    "context_isolation": {"const": "one_run_pack_per_task"},
+    "writer_checker_separation": {"const": true},
+    "dedicated_semantic_redundancy_subagents": {"const": true},
+    "resume_failed_only": {"const": true},
+    "batch_sha256": {"$ref": "#/$defs/sha256"},
+    "validation_blockers": {
+      "type": "array",
+      "items": {"type": "string"},
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "budgetEstimate": {
+      "type": "object",
+      "required": [
+        "estimated_initial_step_executions",
+        "estimated_maximum_step_executions"
+      ],
+      "properties": {
+        "estimated_initial_step_executions": {"type": "integer", "minimum": 0},
+        "estimated_maximum_step_executions": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "wave": {
+      "type": "object",
+      "required": [
+        "wave",
+        "task_ids",
+        "parallel_slots",
+        "estimated_initial_step_executions",
+        "estimated_maximum_step_executions",
+        "within_parallel_budget"
+      ],
+      "properties": {
+        "wave": {"type": "integer", "minimum": 1},
+        "task_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "parallel_slots": {"type": "integer", "minimum": 1},
+        "estimated_initial_step_executions": {"type": "integer", "minimum": 0},
+        "estimated_maximum_step_executions": {"type": "integer", "minimum": 0},
+        "within_parallel_budget": {"type": ["boolean", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "task": {
+      "type": "object",
+      "required": [
+        "task_id",
+        "context_id",
+        "task_body",
+        "task_sha256",
+        "source_ref",
+        "source_sha256",
+        "route_plan",
+        "run_pack_ref",
+        "writer_role",
+        "checker_role",
+        "semantic_redundancy_checker_role",
+        "resume_policy",
+        "budget_estimate"
+      ],
+      "properties": {
+        "task_id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$"},
+        "context_id": {"type": "string", "minLength": 1},
+        "task_body": {"type": "object"},
+        "task_sha256": {"$ref": "#/$defs/sha256"},
+        "source_ref": {"type": "string", "minLength": 1},
+        "source_sha256": {"$ref": "#/$defs/sha256"},
+        "route_plan": {"type": "object"},
+        "run_pack_ref": {"type": "string", "pattern": "^runs/[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$"},
+        "writer_role": {"type": "string", "minLength": 1},
+        "checker_role": {"type": "string", "minLength": 1},
+        "semantic_redundancy_checker_role": {"type": "string", "minLength": 1},
+        "resume_policy": {"const": "first_failed_or_incomplete_step"},
+        "budget_estimate": {"$ref": "#/$defs/budgetEstimate"}
+      },
+      "additionalProperties": false
+    },
+    "budget": {
+      "type": "object",
+      "required": [
+        "policy",
+        "unit",
+        "estimation_basis",
+        "max_workers",
+        "max_total_step_executions",
+        "max_parallel_step_executions",
+        "estimated_initial_step_executions",
+        "estimated_maximum_step_executions",
+        "within_total_budget",
+        "decision"
+      ],
+      "properties": {
+        "policy": {"enum": ["capacity_only", "advisory", "hard_limit"]},
+        "unit": {"const": "route_step_executions"},
+        "estimation_basis": {"type": "string", "minLength": 1},
+        "max_workers": {"type": ["integer", "null"], "minimum": 1},
+        "max_total_step_executions": {"type": ["integer", "null"], "minimum": 1},
+        "max_parallel_step_executions": {"type": ["integer", "null"], "minimum": 1},
+        "estimated_initial_step_executions": {"type": "integer", "minimum": 0},
+        "estimated_maximum_step_executions": {"type": "integer", "minimum": 0},
+        "within_total_budget": {"type": ["boolean", "null"]},
+        "decision": {"enum": ["not_configured", "within_limit", "exceeds_advisory_limit"]}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

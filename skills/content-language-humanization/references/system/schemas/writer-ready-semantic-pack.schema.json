@@ -1,0 +1,456 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "writer-ready-semantic-pack.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "status",
+    "source_intake_sha256",
+    "semantic_design_sha256",
+    "semantic_fitness_review_sha256",
+    "semantic_fitness_task_context_sha256",
+    "phrase_realization_policy",
+    "zonal_lemma_realization_policy",
+    "producer_run_id",
+    "primary_reviewer_run_id",
+    "independent_review_gate",
+    "independent_review_status",
+    "independent_reviewer_run_id",
+    "query_set_sha256",
+    "aspect_map_sha256",
+    "coverage_contract_sha256",
+    "semantic_strategy_sha256",
+    "semantic_strategy",
+    "task_context",
+    "delivery_semantic_budget",
+    "strategy_exclusions",
+    "strategy_review_projection",
+    "semantic_sequence",
+    "lemma_selection_summary",
+    "lemma_phrase_intersections",
+    "optimization_policy",
+    "queries",
+    "aspects",
+    "ownership",
+    "coverage",
+    "sibling_exclusions",
+    "zonal_lemmas",
+    "zone_directives",
+    "phrases",
+    "semantic_concepts",
+    "volume_guidance",
+    "reviewed_item_count",
+    "keep_item_count",
+    "rejected_item_count",
+    "excluded_review_item_count",
+    "unresolved_review_item_count",
+    "writer_ready_item_count",
+    "items",
+    "export_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 2},
+    "artifact_type": {"const": "writer_ready_semantic_pack"},
+    "status": {"const": "ready"},
+    "source_intake_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "semantic_design_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "semantic_fitness_review_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "semantic_fitness_task_context_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "phrase_realization_policy": {"$ref": "semantic-design.schema.json#/$defs/phraseRealizationPolicy"},
+    "zonal_lemma_realization_policy": {"$ref": "semantic-design.schema.json#/$defs/zonalLemmaRealizationPolicy"},
+    "producer_run_id": {"type": "string", "minLength": 1},
+    "primary_reviewer_run_id": {"type": "string", "minLength": 1},
+    "independent_review_gate": {"$ref": "semantic-design.schema.json#/$defs/independentReviewGate"},
+    "independent_review_status": {"enum": ["not_required", "completed"]},
+    "independent_reviewer_run_id": {"type": ["string", "null"], "minLength": 1},
+    "query_set_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "aspect_map_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "coverage_contract_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "semantic_strategy_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "semantic_strategy": {"type": "object"},
+    "task_context": {
+      "type": "object",
+      "properties": {
+        "constraints": {"type": "object"}
+      },
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "delivery_semantic_budget": {"$ref": "#/$defs/deliverySemanticBudget"},
+    "strategy_exclusions": {
+      "description": "Final KEEP items retained only as planning provenance and excluded from writer/checker obligations.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/strategyExclusion"}
+    },
+    "strategy_review_projection": {
+      "description": "Compact bounded risk-audit surface derived after exhaustive semantic-fitness review.",
+      "type": "object",
+      "required": [
+        "schema_version",
+        "artifact_type",
+        "semantic_design_sha256",
+        "task_context",
+        "review_policy",
+        "selection_summary",
+        "active_items",
+        "existing_exclusions",
+        "projection_sha256"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "artifact_type": {"const": "writer_ready_strategy_review_projection"},
+        "semantic_design_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "task_context": {"type": "object"},
+        "review_policy": {"type": "object"},
+        "selection_summary": {"type": "object"},
+        "active_items": {"type": "array", "items": {"type": "object"}},
+        "existing_exclusions": {"type": "array", "items": {"type": "object"}},
+        "projection_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "semantic_sequence": {
+      "type": "array",
+      "prefixItems": [
+        {"const": "approved_phrases"},
+        {"const": "trimmed_literal_intersection"},
+        {"const": "residual_zonal_lemmas"}
+      ],
+      "items": false,
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "lemma_selection_summary": {"$ref": "#/$defs/lemmaSelectionSummary"},
+    "lemma_phrase_intersections": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/lemmaPhraseIntersection"}
+    },
+    "optimization_policy": {"type": "object"},
+    "queries": {
+      "description": "Nonempty query rows backed only by final KEEP/model-owned source IDs.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/query"}
+    },
+    "aspects": {
+      "description": "Nonempty aspects backed only by final KEEP/model-owned source IDs.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/aspect"}
+    },
+    "ownership": {"type": "array", "items": {"$ref": "#/$defs/ownership"}},
+    "coverage": {"type": "array", "items": {"$ref": "#/$defs/coverage"}},
+    "sibling_exclusions": {"type": "array", "items": {"type": "object"}},
+    "zonal_lemmas": {"type": "array", "items": {"$ref": "#/$defs/requirement"}},
+    "zone_directives": {"type": "array", "items": {"$ref": "#/$defs/requirement"}},
+    "phrases": {"type": "array", "items": {"$ref": "#/$defs/requirement"}},
+    "semantic_concepts": {"type": "array", "items": {"$ref": "#/$defs/concept"}},
+    "volume_guidance": {"type": "array", "items": {"$ref": "#/$defs/volumeGuidance"}},
+    "reviewed_item_count": {"type": "integer", "minimum": 0},
+    "keep_item_count": {"type": "integer", "minimum": 0},
+    "rejected_item_count": {"type": "integer", "minimum": 0},
+    "excluded_review_item_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Final REVIEW items consciously excluded on the not_required path; runtime enforces reviewed_item_count = keep_item_count + rejected_item_count + excluded_review_item_count."
+    },
+    "unresolved_review_item_count": {"const": 0},
+    "writer_ready_item_count": {"type": "integer", "minimum": 0},
+    "items": {"type": "array", "items": {"$ref": "#/$defs/requirement"}},
+    "export_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"independent_review_status": {"const": "not_required"}},
+        "required": ["independent_review_status"]
+      },
+      "then": {
+        "properties": {
+          "independent_review_gate": {
+            "allOf": [
+              {"$ref": "semantic-design.schema.json#/$defs/independentReviewGate"},
+              {"properties": {"independent_review_required": {"const": false}}}
+            ]
+          },
+          "independent_reviewer_run_id": {"type": "null"}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"independent_review_status": {"const": "completed"}},
+        "required": ["independent_review_status"]
+      },
+      "then": {
+        "properties": {
+          "independent_review_gate": {
+            "allOf": [
+              {"$ref": "semantic-design.schema.json#/$defs/independentReviewGate"},
+              {"properties": {"independent_review_required": {"const": true}}}
+            ]
+          },
+          "independent_reviewer_run_id": {"type": "string", "minLength": 1},
+          "excluded_review_item_count": {"const": 0},
+          "unresolved_review_item_count": {"const": 0}
+        }
+      }
+    }
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "deliverySemanticBudget": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "status",
+        "policy",
+        "reason",
+        "word_count",
+        "combined_obligation_limit",
+        "phrase_limit",
+        "residual_lemma_limit",
+        "effective_residual_lemma_limit",
+        "source_phrase_candidate_count",
+        "selected_phrase_count",
+        "budget_excluded_phrase_count",
+        "source_residual_lemma_candidate_count",
+        "selected_residual_lemma_count",
+        "budget_excluded_residual_lemma_count",
+        "budget_excluded_item_count",
+        "budget_excluded_item_ids_sha256"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "status": {"enum": ["applied", "not_applied"]},
+        "policy": {"type": "object"},
+        "reason": {"enum": ["explicit_max_words", "short_content_shape_budget", "explicit_max_words_missing"]},
+        "word_count": {
+          "type": "object",
+          "required": ["min_words", "max_words"],
+          "properties": {
+            "min_words": {"type": ["integer", "null"], "minimum": 1},
+            "max_words": {"type": ["integer", "null"], "minimum": 1}
+          },
+          "additionalProperties": false
+        },
+        "phrase_limit": {"type": ["integer", "null"], "minimum": 1},
+        "combined_obligation_limit": {"type": ["integer", "null"], "minimum": 1},
+        "residual_lemma_limit": {"type": ["integer", "null"], "minimum": 0},
+        "effective_residual_lemma_limit": {"type": ["integer", "null"], "minimum": 0},
+        "source_phrase_candidate_count": {"type": "integer", "minimum": 0},
+        "selected_phrase_count": {"type": "integer", "minimum": 0},
+        "budget_excluded_phrase_count": {"type": "integer", "minimum": 0},
+        "source_residual_lemma_candidate_count": {"type": "integer", "minimum": 0},
+        "selected_residual_lemma_count": {"type": "integer", "minimum": 0},
+        "budget_excluded_residual_lemma_count": {"type": "integer", "minimum": 0},
+        "budget_excluded_item_count": {"type": "integer", "minimum": 0},
+        "budget_excluded_item_ids_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "sourceRef": {
+      "type": "object",
+      "required": ["sheet", "row", "column", "line", "order"],
+      "properties": {
+        "source_row_id": {"type": "string", "minLength": 1},
+        "sheet": {"type": ["string", "null"]},
+        "row": {"type": ["integer", "null"]},
+        "column": {"type": ["string", "null"]},
+        "line": {"type": ["integer", "null"]},
+        "order": {"type": ["integer", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "requirement": {
+      "type": "object",
+      "required": ["item_id", "text", "item_type", "source", "disposition", "target_blocks"],
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1},
+        "text": {"type": "string"},
+        "item_type": {"enum": ["zonal_lemma", "zone_directive", "recommended_phrase", "thematic_phrase"]},
+        "source": {"$ref": "#/$defs/sourceRef"},
+        "aspect_id": {"type": ["string", "null"]},
+        "disposition": {"type": ["string", "null"]},
+        "planned_action": {"type": ["string", "null"]},
+        "target_blocks": {"type": "array", "items": {"type": "string"}},
+        "natural_use_rule": {"type": ["string", "null"]},
+        "semantic_concept": {"type": "string", "minLength": 1},
+        "fitness_reason_codes": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "delta": {"type": "number"},
+        "importance": {"type": "number", "minimum": 0, "maximum": 100},
+        "semantic_role": {"enum": ["main", "supporting"]},
+        "copywriting_scope": {"enum": ["required", "ignored_noncopy_zone", "reduction_only"]},
+        "optimization_tier": {"enum": ["high", "medium", "low", "unscored", "excluded"]},
+        "coverage_group": {"type": "string", "minLength": 1},
+        "density_group": {"type": "string", "minLength": 1},
+        "coverage_target_ratio": {"type": "number", "minimum": 0, "maximum": 1},
+        "density_target_ratio": {"type": "number", "minimum": 0, "maximum": 1},
+        "recommended_occurrences": {"type": "integer", "minimum": 1},
+        "control_zones": {
+          "type": "array",
+          "items": {"enum": ["H", "TXT"]},
+          "uniqueItems": true
+        },
+        "zone": {"type": "string"},
+        "metric": {"type": "string"},
+        "parent_item_id": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "strategyExclusion": {
+      "type": "object",
+      "required": ["item_id", "text", "item_type", "category", "reason", "origin", "source"],
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1},
+        "text": {"type": "string", "minLength": 1},
+        "item_type": {"enum": ["recommended_phrase", "thematic_phrase", "zonal_lemma"]},
+        "category": {
+          "enum": [
+            "semantic_design_planning_only",
+            "duplicate_intent",
+            "interface_noise",
+            "out_of_scope",
+            "rating_noise",
+            "sibling_intent",
+            "user_excluded",
+            "delivery_budget"
+          ]
+        },
+        "reason": {"type": "string", "minLength": 1},
+        "origin": {"enum": ["semantic_design", "checker_repair", "delivery_budget"]},
+        "source": {"$ref": "#/$defs/sourceRef"}
+      },
+      "additionalProperties": false
+    },
+    "query": {
+      "type": "object",
+      "required": ["query_id", "text", "intent", "source_item_ids"],
+      "properties": {
+        "query_id": {"type": "string", "minLength": 1},
+        "text": {"type": "string", "minLength": 1},
+        "intent": {"type": "string", "minLength": 1},
+        "source_item_ids": {
+          "type": "array",
+          "description": "Runtime enforces membership in final KEEP/model-owned requirements.",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "planning_source_item_count": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "aspect": {
+      "type": "object",
+      "required": ["aspect_id", "name", "reader_job", "main_claim", "new_information", "source_item_ids"],
+      "properties": {
+        "aspect_id": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "reader_job": {"type": "string", "minLength": 1},
+        "main_claim": {"type": "string", "minLength": 1},
+        "new_information": {"type": "string", "minLength": 1},
+        "source_item_ids": {
+          "type": "array",
+          "description": "Runtime enforces membership in final KEEP/model-owned requirements.",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "planning_source_item_count": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "ownership": {
+      "type": "object",
+      "required": ["item_id", "aspect_id", "disposition", "reason", "target_blocks"],
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1},
+        "aspect_id": {"type": ["string", "null"]},
+        "disposition": {"type": ["string", "null"]},
+        "reason": {"type": ["string", "null"]},
+        "target_blocks": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["item_id", "planned_action", "target_blocks", "natural_use_rule", "semantic_concept"],
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1},
+        "planned_action": {"type": ["string", "null"]},
+        "target_blocks": {"type": "array", "items": {"type": "string"}},
+        "natural_use_rule": {"type": ["string", "null"]},
+        "semantic_concept": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "concept": {
+      "type": "object",
+      "required": ["item_id", "semantic_concept"],
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1},
+        "semantic_concept": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "lemmaSelectionSummary": {
+      "type": "object",
+      "required": [
+        "selection_policy",
+        "source_zonal_lemma_count",
+        "controlled_candidate_count",
+        "covered_by_approved_phrase_count",
+        "residual_lemma_count",
+        "planning_only_lemma_count"
+      ],
+      "properties": {
+        "selection_policy": {
+          "type": "object",
+          "required": ["sequence", "writer_control_zones", "importance_comparison", "importance_threshold", "intersection_method", "morphology_used_for_intersection"],
+          "properties": {
+            "sequence": {"type": "array", "prefixItems": [{"const": "approved_phrases"}, {"const": "trimmed_literal_intersection"}, {"const": "residual_lemmas"}], "items": false, "minItems": 3, "maxItems": 3},
+            "writer_control_zones": {"type": "array", "prefixItems": [{"const": "H"}, {"const": "TXT"}], "items": false, "minItems": 2, "maxItems": 2},
+            "importance_comparison": {"const": "strictly_greater_than"},
+            "importance_threshold": {"const": 40.0},
+            "intersection_method": {"const": "trimmed_literal_contiguous_tokens"},
+            "morphology_used_for_intersection": {"const": false}
+          },
+          "additionalProperties": false
+        },
+        "source_zonal_lemma_count": {"type": "integer", "minimum": 0},
+        "controlled_candidate_count": {"type": "integer", "minimum": 0},
+        "covered_by_approved_phrase_count": {"type": "integer", "minimum": 0},
+        "residual_lemma_count": {"type": "integer", "minimum": 0},
+        "planning_only_lemma_count": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "lemmaPhraseIntersection": {
+      "type": "object",
+      "required": ["lemma_item_id", "phrase_item_ids", "method", "importance", "control_zones"],
+      "properties": {
+        "lemma_item_id": {"type": "string", "minLength": 1},
+        "phrase_item_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "method": {"const": "trimmed_literal_contiguous_tokens"},
+        "importance": {"type": "number", "exclusiveMinimum": 40, "maximum": 100},
+        "control_zones": {"type": "array", "minItems": 1, "items": {"enum": ["H", "TXT"]}, "uniqueItems": true}
+      },
+      "additionalProperties": false
+    },
+    "volumeGuidance": {
+      "type": "object",
+      "required": ["item_id", "item_type", "zone", "metric", "delta", "planned_action", "source_order"],
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1},
+        "item_type": {"enum": ["zone_volume_guidance", "symbol_delta"]},
+        "zone": {"type": "string"},
+        "metric": {"type": ["string", "null"]},
+        "delta": {"type": ["number", "null"]},
+        "planned_action": {"type": ["string", "null"]},
+        "source_order": {"type": ["integer", "null"]},
+        "competitor_value": {},
+        "current_value": {},
+        "guidance_note": {},
+        "delta_formula": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

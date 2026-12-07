@@ -1,0 +1,17 @@
+{
+  "core": {
+    "director_tree_sha256": "d81ef22c84ea17a52e80a0b463b70b23c409e2065d038f74fecb49c4865c63df",
+    "runtime_tree_sha256": "2e63ef31a7b0aca8c2fd21eb8736e3ca84dd09e2137aaf35efc784571b8a1e2b",
+    "system_tree_sha256": "1f046a7a59c44a57d9d74fbb7e57810b0cd09235b2f556f38a6701870189ef5b"
+  },
+  "core_source_model": "anchor-materialized-to-14-self-contained-bundles",
+  "payload_file_count": 6548,
+  "platform": "codex",
+  "plugin_root": "seomeat-killer-copywriters",
+  "schema_version": "seomeat-built-plugin/1",
+  "staging_checks": [
+    "canonical-validate-installation",
+    "director-runtime-tests"
+  ],
+  "version": "1.5.43"
+}

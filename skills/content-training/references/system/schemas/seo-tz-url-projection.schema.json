@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "seo-tz-url-projection.schema.json",
+  "type": "object",
+  "required": ["schema_version", "artifact_type", "source_binding", "candidate_semantics", "fetch_validation_required", "urls", "url_count", "excluded_user_page_count", "invalid_url_count", "raw_payload_included", "projection_sha256"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "seo_tz_competitor_url_projection"},
+    "source_binding": {"$ref": "#/$defs/sourceBinding"},
+    "candidate_semantics": {"const": "candidate_urls_only"},
+    "fetch_validation_required": {"const": true},
+    "urls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["url", "candidate", "needs_fetch_validation", "host_kind", "source_item_ids", "source_row_ids"],
+        "properties": {
+          "url": {"type": "string", "pattern": "^https?://"},
+          "candidate": {"const": true},
+          "needs_fetch_validation": {"const": true},
+          "host_kind": {"enum": ["dns_name", "public_literal_ip"]},
+          "source_item_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+          "source_row_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    },
+    "url_count": {"type": "integer", "minimum": 0},
+    "excluded_user_page_count": {"type": "integer", "minimum": 0},
+    "invalid_url_count": {"type": "integer", "minimum": 0},
+    "raw_payload_included": {"const": false},
+    "projection_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "sourceBinding": {
+      "type": "object",
+      "required": ["source_id", "source_sha256", "contract_sha256", "semantic_items_sha256"],
+      "properties": {
+        "source_id": {"type": "string", "minLength": 1},
+        "source_sha256": {"$ref": "#/$defs/sha256"},
+        "contract_sha256": {"$ref": "#/$defs/sha256"},
+        "semantic_items_sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

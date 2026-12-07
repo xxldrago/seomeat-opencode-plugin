@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "typography-report.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "policy_id",
+    "policy_version",
+    "policy_sha256",
+    "policy_registry_sha256",
+    "punctuation_usage",
+    "candidate_sha256",
+    "language",
+    "eligible_unit_count",
+    "allowed_exception_count",
+    "restricted_unit_count",
+    "restricted_construction_count",
+    "counts_by_type",
+    "occurrence_inventory",
+    "occurrence_inventory_sha256",
+    "review_target_sha256",
+    "budget",
+    "advisory",
+    "status",
+    "blockers",
+    "report_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "typography_report"},
+    "policy_id": {"const": "ru-minimal-dash-quotes-v1"},
+    "policy_version": {"const": 4},
+    "policy_sha256": {"$ref": "#/$defs/sha256"},
+    "policy_registry_sha256": {"$ref": "#/$defs/sha256"},
+    "candidate_sha256": {"$ref": "#/$defs/sha256"},
+    "punctuation_usage": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["mode", "selection_status", "mode_sha256", "enforcement"],
+      "properties": {
+        "mode": {"enum": ["strict", "soft", "free"]},
+        "selection_status": {"enum": ["default_recommended", "explicit_user_choice"]},
+        "mode_sha256": {"$ref": "#/$defs/sha256"},
+        "enforcement": {"enum": ["hard_overuse_gate", "advisory_only"]}
+      }
+    },
+    "language": {"const": "ru"},
+    "content_format": {
+      "enum": ["plain_text", "markdown", "html"]
+    },
+    "eligible_unit_count": {"type": "integer", "minimum": 0},
+    "allowed_exception_count": {"type": "integer", "minimum": 0},
+    "restricted_unit_count": {"type": "integer", "minimum": 0},
+    "restricted_construction_count": {"type": "integer", "minimum": 0},
+    "restricted_unit_ratio": {"type": "number", "minimum": 0, "maximum": 1},
+    "counts_by_type": {
+      "type": "object",
+      "required": [
+        "em_dash",
+        "spaced_en_dash",
+        "spaced_hyphen_as_dash",
+        "colon",
+        "guillemet_pair",
+        "curly_double_quote_pair",
+        "low_high_double_quote_pair",
+        "straight_double_quote_pair",
+        "unpaired_restricted_quote"
+      ],
+      "properties": {
+        "em_dash": {"type": "integer", "minimum": 0},
+        "spaced_en_dash": {"type": "integer", "minimum": 0},
+        "spaced_hyphen_as_dash": {"type": "integer", "minimum": 0},
+        "colon": {"type": "integer", "minimum": 0},
+        "guillemet_pair": {"type": "integer", "minimum": 0},
+        "curly_double_quote_pair": {"type": "integer", "minimum": 0},
+        "low_high_double_quote_pair": {"type": "integer", "minimum": 0},
+        "straight_double_quote_pair": {"type": "integer", "minimum": 0},
+        "unpaired_restricted_quote": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "excluded_zone_counts": {
+      "type": "object",
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "occurrence_inventory": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/occurrence"}
+    },
+    "occurrence_inventory_sha256": {"$ref": "#/$defs/sha256"},
+    "review_target_sha256": {"$ref": "#/$defs/sha256"},
+    "budget": {
+      "type": "object",
+      "required": [
+        "maximum_combined_share",
+        "maximum_construction_share",
+        "allowed_restricted_unit_count",
+        "rounding",
+        "measured_unit_share",
+        "construction_count_within_limit",
+        "unit_share_within_limit",
+        "zero_target_achieved"
+      ],
+      "properties": {
+        "maximum_combined_share": {"type": "number", "minimum": 0, "maximum": 1},
+        "maximum_construction_share": {"type": "number", "minimum": 0, "maximum": 1},
+        "allowed_restricted_unit_count": {"type": "integer", "minimum": 0},
+        "rounding": {"const": "floor"},
+        "measured_unit_share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "construction_count_within_limit": {"type": "boolean"},
+        "unit_share_within_limit": {"type": "boolean"},
+        "zero_target_achieved": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "advisory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enforcement",
+        "paired_occurrences_are_nonblocking",
+        "independent_exception_review_required",
+        "numeric_style_target",
+        "human_review_focus",
+        "punctuation_usage_mode_is_nonblocking",
+        "repair_contract"
+      ],
+      "properties": {
+        "enforcement": {"enum": ["editorial_advisory", "strict_obvious_overuse_gate"]},
+        "paired_occurrences_are_nonblocking": {"type": "boolean"},
+        "independent_exception_review_required": {"const": false},
+        "numeric_style_target": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "human_review_focus": {"type": "string", "minLength": 1},
+        "punctuation_usage_mode_is_nonblocking": {"type": "boolean"},
+        "repair_contract": {"type": "string", "minLength": 1}
+      }
+    },
+    "status": {
+      "enum": ["pass", "needs_exception_review", "fail", "blocked"]
+    },
+    "blockers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "report_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "occurrence": {
+      "type": "object",
+      "required": [
+        "occurrence_id",
+        "type",
+        "unit_id",
+        "unit_sha256",
+        "start_offset",
+        "end_offset",
+        "excerpt_sha256",
+        "protected"
+      ],
+      "properties": {
+        "occurrence_id": {"$ref": "#/$defs/sha256"},
+        "type": {
+          "enum": [
+            "em_dash",
+            "spaced_en_dash",
+            "spaced_hyphen_as_dash",
+            "colon",
+            "guillemet_pair",
+            "curly_double_quote_pair",
+            "low_high_double_quote_pair",
+            "straight_double_quote_pair",
+            "unpaired_restricted_quote"
+          ]
+        },
+        "unit_id": {"type": "string", "minLength": 1},
+        "unit_sha256": {"$ref": "#/$defs/sha256"},
+        "start_offset": {"type": "integer", "minimum": 0},
+        "end_offset": {"type": "integer", "minimum": 1},
+        "excerpt_sha256": {"$ref": "#/$defs/sha256"},
+        "protected": {"type": "boolean"},
+        "protected_reason": {
+          "type": ["string", "null"],
+          "enum": [
+            "official_or_legal_name",
+            "protected_exact_span",
+            "verbatim_quote_required_by_brief",
+            "dialogue_or_transcript_required_by_genre",
+            "required_visible_source_title",
+            null
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

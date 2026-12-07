@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "author-layer.schema.json",
+  "type": "object",
+  "required": ["author", "voice", "items"],
+  "properties": {
+    "author": {"type": "string", "minLength": 1},
+    "voice": {"enum": ["neutral", "composite", "first_person"]},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "text", "provenance", "source_refs", "verified", "author_confirmed"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "type": {"type": "string", "minLength": 1},
+          "text": {"type": "string", "minLength": 1},
+          "provenance": {"type": "string", "minLength": 1},
+          "source_refs": {"type": "array", "items": {"type": "string"}},
+          "verified": {"type": "boolean"},
+          "author_confirmed": {"type": "boolean"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "author_attestation": {"type": "string", "minLength": 1},
+    "disclosure": {"type": "string", "minLength": 1}
+  },
+  "additionalProperties": true
+}

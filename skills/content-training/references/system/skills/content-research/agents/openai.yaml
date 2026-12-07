@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research and Fact-check"
+  short_description: "Builds evidence and verifies claims"
+  default_prompt: "Use $content-research to research and fact-check the material claims."

@@ -1,0 +1,9 @@
+{
+  "id": "portfolio-reviewer", "version": 1, "kind": "hybrid",
+  "description": "Review the complete collection, all within-page and cross-page pairs, and member quality once.",
+  "prompt": "references/modules/portfolio-reviewer.md",
+  "requires": ["user_request", "collection_candidate"], "requires_any": [],
+  "accepts": ["user_request", "collection_candidate", "quality_checklist"],
+  "produces": {"artifact_type": "collection_review", "format": "json", "filename": "collection-review.json"},
+  "limits": {"max_calls": 2, "max_repairs": 1}
+}

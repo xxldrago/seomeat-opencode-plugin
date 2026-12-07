@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "typography-exception-review.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "policy_id",
+    "policy_version",
+    "producer_run_id",
+    "reviewer_run_id",
+    "independent",
+    "blind_first",
+    "candidate_sha256",
+    "typography_report_sha256",
+    "occurrence_inventory_sha256",
+    "items",
+    "summary",
+    "unresolved_blockers",
+    "final_status",
+    "review_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "typography_exception_review"},
+    "policy_id": {"const": "ru-minimal-dash-quotes-v1"},
+    "policy_version": {"const": 1},
+    "producer_run_id": {"type": "string", "minLength": 1},
+    "reviewer_run_id": {"type": "string", "minLength": 1},
+    "independent": {"const": true},
+    "blind_first": {"const": true},
+    "candidate_sha256": {"$ref": "#/$defs/sha256"},
+    "typography_report_sha256": {"$ref": "#/$defs/sha256"},
+    "occurrence_inventory_sha256": {"$ref": "#/$defs/sha256"},
+    "items": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/reviewItem"}
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "total",
+        "essential",
+        "rewrite",
+        "user_decision",
+        "all_occurrences_reviewed",
+        "budget_within_limit",
+        "no_rewriteable_occurrences"
+      ],
+      "properties": {
+        "total": {"type": "integer", "minimum": 0},
+        "essential": {"type": "integer", "minimum": 0},
+        "rewrite": {"type": "integer", "minimum": 0},
+        "user_decision": {"type": "integer", "minimum": 0},
+        "all_occurrences_reviewed": {"type": "boolean"},
+        "budget_within_limit": {"type": "boolean"},
+        "no_rewriteable_occurrences": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "unresolved_blockers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "final_status": {
+      "enum": ["PASS", "REPAIR_REQUIRED", "BLOCKED"]
+    },
+    "review_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "reviewItem": {
+      "type": "object",
+      "required": [
+        "occurrence_id",
+        "verdict",
+        "reason_code",
+        "reviewer_note",
+        "protected_content_preserved"
+      ],
+      "properties": {
+        "occurrence_id": {"$ref": "#/$defs/sha256"},
+        "verdict": {
+          "enum": ["ESSENTIAL", "REWRITE", "USER_DECISION"]
+        },
+        "reason_code": {
+          "enum": [
+            "official_or_legal_name",
+            "protected_exact_span",
+            "verbatim_quote_required_by_brief",
+            "dialogue_or_transcript_required_by_genre",
+            "required_visible_source_title",
+            "clean_syntax_rewrite_available",
+            "decorative_or_scare_quotes",
+            "quote_glyph_substitution_attempt",
+            "other_requires_user_decision"
+          ]
+        },
+        "reviewer_note": {"type": "string", "minLength": 1},
+        "protected_content_preserved": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    }
+  }
+}
+

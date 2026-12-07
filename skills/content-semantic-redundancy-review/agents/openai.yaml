@@ -1,0 +1,9 @@
+interface:
+  display_name: SEOMEAT — Semantic Redundancy Review
+  short_description: Checks every pair of major content blocks
+  default_prompt: Use $content-semantic-redundancy-review to independently check all
+    H2 content blocks for semantic duplication.
+  icon_small: assets/icon.png
+  icon_large: assets/icon.png
+policy:
+  allow_implicit_invocation: false

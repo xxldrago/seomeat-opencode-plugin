@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Corrections"
+  short_description: "Previews and applies governed corrections"
+  default_prompt: "Use $content-change-management to preview this rule change and offer rerun options."

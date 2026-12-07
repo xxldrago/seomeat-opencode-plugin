@@ -1,0 +1,4 @@
+interface:
+  display_name: "Practical Author Layer"
+  short_description: "Adds verified practical author context"
+  default_prompt: "Use $content-author-layer to create a practical author layer without invented experience."

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "route_id": "optimize-project",
+  "goal": "Improve an existing project page locally from a supplied SEO assignment without wholesale rewriting, lost optimization, or lost project voice.",
+  "nodes": [
+    {"id": "project", "module": "project-context", "depends_on": [], "input_types": ["user_request", "project_source_bundle"], "objective": "Select relevant project facts, experience, author evidence, and active style rules for this page."},
+    {"id": "semantic", "module": "semantic-interpreter", "depends_on": [], "input_types": ["user_request", "semantic_source_bundle", "baseline_content"], "objective": "Interpret SEO deltas relative to the immutable baseline and filter noise without project-driven semantic expansion."},
+    {"id": "change-plan", "module": "content-architect", "depends_on": ["project", "semantic"], "input_types": ["user_request", "semantic_brief", "baseline_content", "project_context"], "objective": "Design a local change plan that preserves strong sections and active project voice."},
+    {"id": "architecture-review", "module": "blueprint-reviewer", "depends_on": ["change-plan"], "input_types": ["user_request", "semantic_brief", "content_blueprint", "project_context"], "objective": "Review changed H2 pairs, preservation boundaries, and accepted-concept coverage once."},
+    {"id": "research", "module": "researcher", "depends_on": ["architecture-review"], "input_types": ["user_request", "content_blueprint", "architecture_review", "semantic_brief", "project_context", "research_source_bundle", "baseline_content"], "objective": "Verify factual needs of the requested update, including retained volatile offers and comparison fields; keep narrow edits within their scope.", "optional": true},
+    {"id": "edit", "module": "editor", "depends_on": ["semantic", "architecture-review", "research"], "input_types": ["user_request", "baseline_content", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack", "project_context", "term_locks"], "objective": "Apply bounded edits while preserving accepted baseline terms and project voice."},
+    {"id": "publication-review", "module": "publication-reviewer", "depends_on": ["edit"], "input_types": ["user_request", "edited_content", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack", "project_context", "term_locks", "lexical_scan", "language_scan"], "objective": "Make one final semantic, preservation, project-fit, and publication-readiness decision."}
+  ]
+}

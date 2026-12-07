@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://super-uk.local/schemas/context-resolution.schema.json",
+  "title": "SUPER UK context scope resolution",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "requested_scope",
+    "resolved_scope",
+    "route_status",
+    "resolution_reason",
+    "context_inventory_status",
+    "project_pack_status",
+    "project_pack_sha256",
+    "project_brief_status",
+    "explicit_context_source_count",
+    "onboarding_required",
+    "minimal_context_gaps",
+    "context_gap_scope",
+    "business_claim_policy",
+    "blockers",
+    "uses_bundled_defaults",
+    "quality_pipeline_unchanged",
+    "resolution_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "context_resolution"},
+    "requested_scope": {"enum": ["auto", "project", "standalone"]},
+    "resolved_scope": {
+      "oneOf": [
+        {"enum": ["project", "standalone"]},
+        {"type": "null"}
+      ]
+    },
+    "route_status": {"enum": ["ready", "onboarding_required", "blocked"]},
+    "resolution_reason": {
+      "enum": [
+        "explicit_standalone",
+        "context_inventory_unavailable",
+        "explicit_project_requires_project_pack",
+        "project_pack_corrupt",
+        "explicit_project_pack",
+        "no_project_pack_with_explicit_run_context",
+        "no_project_pack_use_bundled_defaults",
+        "project_pack_corrupt_no_silent_fallback",
+        "valid_project_pack_detected",
+        "project_pack_rebound_after_approved_change"
+      ]
+    },
+    "context_inventory_status": {"enum": ["available", "unavailable"]},
+    "project_pack_status": {"enum": ["absent", "partial", "ready", "corrupt"]},
+    "project_pack_sha256": {
+      "oneOf": [
+        {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        {"type": "null"}
+      ]
+    },
+    "project_pack_warnings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "project_brief_status": {
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "null"}
+      ]
+    },
+    "explicit_context_source_count": {"type": "integer", "minimum": 0},
+    "onboarding_required": {"type": "boolean"},
+    "minimal_context_gaps": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "context_gap_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocking_now", "blocked_steps", "can_continue_steps",
+        "claim_restrictions", "policy"
+      ],
+      "properties": {
+        "blocking_now": {
+          "type": "array", "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "blocked_steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["step_id", "gap_ids"],
+            "properties": {
+              "step_id": {"type": "string", "minLength": 1},
+              "gap_ids": {
+                "type": "array", "minItems": 1, "uniqueItems": true,
+                "items": {"type": "string", "minLength": 1}
+              }
+            }
+          }
+        },
+        "can_continue_steps": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "claim_restrictions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["gap_id", "action"],
+            "properties": {
+              "gap_id": {"type": "string", "minLength": 1},
+              "action": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "policy": {
+          "const": "continue_unaffected_work_and_stop_only_at_the_affected_gate"
+        }
+      }
+    },
+    "business_claim_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "artifact_type",
+        "caller_value",
+        "business_claims_required",
+        "signals",
+        "caller_false_can_disable",
+        "policy_sha256"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "artifact_type": {"const": "business_claim_policy"},
+        "caller_value": {"type": ["boolean", "null"]},
+        "business_claims_required": {"type": "boolean"},
+        "signals": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "brand",
+              "commercial_family",
+              "explicit_requirement",
+              "guarantee",
+              "offer",
+              "price",
+              "result",
+              "term",
+              "cta"
+            ]
+          }
+        },
+        "caller_false_can_disable": {"const": false},
+        "policy_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "uses_bundled_defaults": {"type": "boolean"},
+    "quality_pipeline_unchanged": {"const": true},
+    "resolution_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"route_status": {"const": "ready"}}},
+      "then": {
+        "properties": {
+          "resolved_scope": {"enum": ["project", "standalone"]},
+          "onboarding_required": {"const": false},
+          "blockers": {"maxItems": 0}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"route_status": {"const": "onboarding_required"}}},
+      "then": {
+        "properties": {
+          "requested_scope": {"const": "project"},
+          "resolved_scope": {"const": "project"},
+          "project_pack_status": {"const": "absent"},
+          "onboarding_required": {"const": true},
+          "uses_bundled_defaults": {"const": false}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"resolved_scope": {"const": "standalone"}}},
+      "then": {"properties": {"uses_bundled_defaults": {"const": true}}}
+    },
+    {
+      "if": {"properties": {"resolved_scope": {"const": "project"}}},
+      "then": {"properties": {"uses_bundled_defaults": {"const": false}}}
+    }
+  ]
+}

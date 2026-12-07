@@ -1,0 +1,14 @@
+kind: process
+title: Контур проверки шага
+alt: Три исполнения шага с проверкой после каждого
+width: 1200
+accent: "#5B5CE2"
+steps:
+  - title: Кандидат
+    caption: Первое исполнение
+  - title: Проверка
+    caption: Код и независимый агент
+  - title: Ремонт
+    caption: Только по находкам
+  - title: Решение
+    caption: Pass или blocked

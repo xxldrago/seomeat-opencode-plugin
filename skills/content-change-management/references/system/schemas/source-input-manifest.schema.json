@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://super-uk.local/schemas/source-input-manifest.schema.json",
+  "title": "SUPER UK immutable material source input manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "created_at",
+    "entries",
+    "unresolved_count",
+    "manifest_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "source_input_manifest"},
+    "created_at": {"type": "string", "minLength": 1},
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "source_ref",
+          "snapshot_status",
+          "snapshot_ref",
+          "byte_size",
+          "sha256"
+        ],
+        "properties": {
+          "field": {
+            "enum": [
+              "source_tz",
+              "source_files",
+              "attachments",
+              "current_content",
+              "context_files",
+              "style_files"
+            ]
+          },
+          "source_ref": {"type": "string", "minLength": 1},
+          "snapshot_status": {
+            "enum": ["snapshotted", "unresolved_external_reference"]
+          },
+          "snapshot_ref": {
+            "type": ["string", "null"],
+            "minLength": 1
+          },
+          "byte_size": {
+            "type": ["integer", "null"],
+            "minimum": 0
+          },
+          "sha256": {
+            "oneOf": [
+              {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              {"type": "null"}
+            ]
+          }
+        }
+      }
+    },
+    "unresolved_count": {"type": "integer", "minimum": 0},
+    "manifest_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

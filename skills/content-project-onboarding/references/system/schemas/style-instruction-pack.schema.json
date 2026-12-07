@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://super-uk.local/schemas/style-instruction-pack.schema.json",
+  "title": "SUPER UK compiled Style Instruction Pack",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "source_profile_ref",
+    "source_profile_file_sha256",
+    "source_profile_content_sha256",
+    "approved_policy_sha256",
+    "profile_version",
+    "policy_status",
+    "application_status",
+    "request_dimensions",
+    "selected_overlay_ids",
+    "editorial_recommendation_policy",
+    "blocks",
+    "source_bindings",
+    "evidence_bindings",
+    "compiled_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "compiled_style_instruction_pack"},
+    "source_profile_ref": {"type": "string", "minLength": 1, "maxLength": 2048},
+    "source_profile_file_sha256": {"$ref": "style-profile.schema.json#/$defs/sha256"},
+    "source_profile_content_sha256": {"$ref": "style-profile.schema.json#/$defs/sha256"},
+    "approved_policy_sha256": {
+      "oneOf": [
+        {"$ref": "style-profile.schema.json#/$defs/sha256"},
+        {"type": "null"}
+      ]
+    },
+    "profile_version": {"type": "integer", "minimum": 1},
+    "policy_status": {
+      "enum": ["neutral", "inactive", "candidate", "active", "archived"]
+    },
+    "application_status": {"enum": ["applied", "inactive"]},
+    "request_dimensions": {
+      "$ref": "style-profile.schema.json#/$defs/selectorDimensions"
+    },
+    "selected_overlay_ids": {
+      "type": "array",
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": {"$ref": "style-profile.schema.json#/$defs/id"}
+    },
+    "editorial_recommendation_policy": {
+      "$ref": "#/$defs/editorialRecommendationPolicy"
+    },
+    "blocks": {"$ref": "style-profile.schema.json#/$defs/styleCore"},
+    "source_bindings": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {"$ref": "style-profile.schema.json#/$defs/source"}
+    },
+    "evidence_bindings": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {"$ref": "style-profile.schema.json#/$defs/evidence"}
+    },
+    "compiled_sha256": {"$ref": "style-profile.schema.json#/$defs/sha256"}
+  },
+  "$defs": {
+    "editorialRecommendationPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "policy_id",
+        "enforcement",
+        "calibration",
+        "recommendations",
+        "non_blocking_guarantees"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "policy_id": {"const": "natural-editorial-variation-v1"},
+        "enforcement": {"const": "advisory_only"},
+        "calibration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "during_style_selection",
+            "uses_approved_references_and_explicit_feedback",
+            "produces_natural_language_recommendations",
+            "automatic_profile_activation",
+            "persistent_change_requires_explicit_consent",
+            "numeric_fit_scores_and_blending_weights_forbidden"
+          ],
+          "properties": {
+            "during_style_selection": {"const": true},
+            "uses_approved_references_and_explicit_feedback": {"const": true},
+            "produces_natural_language_recommendations": {"const": true},
+            "automatic_profile_activation": {"const": false},
+            "persistent_change_requires_explicit_consent": {"const": true},
+            "numeric_fit_scores_and_blending_weights_forbidden": {"const": true}
+          }
+        },
+        "recommendations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["recommendation_id", "text"],
+            "properties": {
+              "recommendation_id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{2,63}$"
+              },
+              "text": {"type": "string", "minLength": 1, "maxLength": 1000}
+            }
+          }
+        },
+        "non_blocking_guarantees": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "no_minimum_list_quota",
+            "no_sentence_length_target",
+            "no_paragraph_length_target",
+            "no_syntax_distribution_target",
+            "no_release_block_from_unapplied_recommendation",
+            "do_not_rewrite_only_to_satisfy_recommendation",
+            "clarity_genre_evidence_and_user_intent_take_priority"
+          ],
+          "properties": {
+            "no_minimum_list_quota": {"const": true},
+            "no_sentence_length_target": {"const": true},
+            "no_paragraph_length_target": {"const": true},
+            "no_syntax_distribution_target": {"const": true},
+            "no_release_block_from_unapplied_recommendation": {"const": true},
+            "do_not_rewrite_only_to_satisfy_recommendation": {"const": true},
+            "clarity_genre_evidence_and_user_intent_take_priority": {"const": true}
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"policy_status": {"const": "active"}}},
+      "then": {
+        "properties": {
+          "application_status": {"const": "applied"},
+          "approved_policy_sha256": {
+            "$ref": "style-profile.schema.json#/$defs/sha256"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "application_status": {"const": "inactive"},
+          "approved_policy_sha256": {"type": "null"}
+        }
+      }
+    }
+  ]
+}

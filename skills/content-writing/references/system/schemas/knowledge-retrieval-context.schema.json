@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "knowledge-retrieval-context.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "query",
+    "allowed_scopes",
+    "personal_sources_require_explicit_scope",
+    "index_sha256",
+    "project_pack_sha256",
+    "chunks",
+    "retrieved_chunk_count",
+    "context_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "knowledge_retrieval_context"},
+    "query": {"type": "string"},
+    "allowed_scopes": {
+      "type": "array",
+      "items": {"enum": ["team", "personal", "client", "official", "reference"]},
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "personal_sources_require_explicit_scope": {"const": true},
+    "index_sha256": {"$ref": "#/$defs/sha256"},
+    "project_pack_sha256": {"$ref": "#/$defs/sha256"},
+    "chunks": {"type": "array", "items": {"$ref": "#/$defs/chunk"}},
+    "retrieved_chunk_count": {"type": "integer", "minimum": 0},
+    "context_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "chunk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "source_scope",
+        "title",
+        "snapshot_ref",
+        "snapshot_sha256",
+        "chunk_index",
+        "chunk_sha256",
+        "score",
+        "text"
+      ],
+      "properties": {
+        "source_id": {"type": "string", "minLength": 1},
+        "source_scope": {"enum": ["team", "personal", "client", "official", "reference"]},
+        "title": {"type": "string", "minLength": 1},
+        "snapshot_ref": {"type": "string", "pattern": "^knowledge/sources/"},
+        "snapshot_sha256": {"$ref": "#/$defs/sha256"},
+        "chunk_index": {"type": "integer", "minimum": 0},
+        "chunk_sha256": {"$ref": "#/$defs/sha256"},
+        "score": {"type": "integer", "minimum": 0},
+        "text": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

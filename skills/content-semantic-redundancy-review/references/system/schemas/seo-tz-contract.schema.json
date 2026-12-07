@@ -1,0 +1,508 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "seo-tz-contract.schema.json",
+  "title": "SEOMeat SEO TZ Contract v2 manifest",
+  "description": "A compact manifest. Raw source rows and semantic atoms live in hash-bound JSONL ledgers and are never embedded here.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "seomeat_format",
+    "source_manifest",
+    "format_detection_evidence",
+    "preferred_source",
+    "ledgers",
+    "inventory_counts",
+    "inventory_is_truncated",
+    "reconciliation",
+    "blockers",
+    "supplementary_sources",
+    "selection_reason",
+    "contract_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 2},
+    "artifact_type": {"const": "normalized_semantic_intake"},
+    "seomeat_format": {
+      "enum": [
+        "task_report_extended",
+        "general_report_compact",
+        "zone_semantic_only",
+        "recommended_phrases_semantic_only"
+      ]
+    },
+    "source_manifest": {"$ref": "#/$defs/sourceManifest"},
+    "format_detection_evidence": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "preferred_source": {"type": "boolean"},
+    "ledgers": {
+      "type": "object",
+      "required": ["source_rows", "semantic_items"],
+      "properties": {
+        "source_rows": {"$ref": "#/$defs/ledgerDescriptor"},
+        "semantic_items": {"$ref": "#/$defs/ledgerDescriptor"}
+      },
+      "additionalProperties": false
+    },
+    "inventory_counts": {"$ref": "#/$defs/inventoryCounts"},
+    "inventory_is_truncated": {"const": false},
+    "reconciliation": {"$ref": "#/$defs/reconciliation"},
+    "blockers": {"$ref": "#/$defs/blockers"},
+    "supplementary_sources": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {"$ref": "#/$defs/supplementalSource"}
+    },
+    "selection_reason": {"type": "string", "minLength": 1},
+    "delta_formula": {"const": "competitor_average_minus_our_page"},
+    "weighted_volume_profile": {"$ref": "#/$defs/weightedVolumeProfile"},
+    "ignored_sheets": {
+      "type": "array",
+      "items": {"type": "string"},
+      "uniqueItems": true
+    },
+    "advisory_sheets": {
+      "type": "array",
+      "items": {"type": "string"},
+      "uniqueItems": true
+    },
+    "contract_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"seomeat_format": {"const": "task_report_extended"}},
+        "required": ["seomeat_format"]
+      },
+      "then": {
+        "required": [
+          "weighted_volume_profile",
+          "ignored_sheets",
+          "advisory_sheets"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {"seomeat_format": {"const": "general_report_compact"}},
+        "required": ["seomeat_format"]
+      },
+      "then": {
+        "required": ["delta_formula"],
+        "properties": {
+          "supplementary_sources": {"maxItems": 2}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"seomeat_format": {"const": "zone_semantic_only"}},
+        "required": ["seomeat_format"]
+      },
+      "then": {
+        "properties": {
+          "supplementary_sources": {"maxItems": 1}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"seomeat_format": {"const": "recommended_phrases_semantic_only"}},
+        "required": ["seomeat_format"]
+      },
+      "then": {
+        "properties": {
+          "supplementary_sources": {"maxItems": 0}
+        }
+      }
+    }
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "jsonValue": {},
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "sourceId": {
+      "type": "string",
+      "pattern": "^tzsrc-[a-f0-9]{16}$"
+    },
+    "rowId": {
+      "type": "string",
+      "pattern": "^tzrow-[a-f0-9]{24}$"
+    },
+    "itemId": {
+      "type": "string",
+      "pattern": "^tz-[a-f0-9]{24}$"
+    },
+    "blockers": {
+      "type": "array",
+      "items": {"type": "string"},
+      "uniqueItems": true
+    },
+    "inventoryCounts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "column": {
+      "type": "object",
+      "required": [
+        "column_id",
+        "column_index",
+        "normalized_header",
+        "semantic_key",
+        "occurrence"
+      ],
+      "properties": {
+        "column_id": {"type": "string", "minLength": 1},
+        "column_index": {"type": "integer", "minimum": 1},
+        "normalized_header": {"type": "string"},
+        "semantic_key": {"type": "string", "minLength": 1},
+        "occurrence": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "headerIssue": {
+      "type": "object",
+      "required": ["column_id", "issue"],
+      "properties": {
+        "column_id": {"type": "string", "minLength": 1},
+        "issue": {
+          "enum": ["blank_header_with_data", "duplicate_header"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "sheet": {
+      "type": "object",
+      "required": [
+        "sheet_name",
+        "sheet_index",
+        "sheet_kind",
+        "header_row",
+        "columns",
+        "header_issues"
+      ],
+      "properties": {
+        "sheet_name": {"type": "string", "minLength": 1},
+        "sheet_index": {"type": "integer", "minimum": 1},
+        "sheet_kind": {"type": "string", "minLength": 1},
+        "header_row": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "columns": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/column"}
+        },
+        "header_issues": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/headerIssue"}
+        }
+      },
+      "additionalProperties": false
+    },
+    "sourceManifest": {
+      "type": "object",
+      "required": [
+        "source_id",
+        "path",
+        "sha256",
+        "size",
+        "sheet_count",
+        "sheets"
+      ],
+      "properties": {
+        "source_id": {"$ref": "#/$defs/sourceId"},
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "size": {"type": "integer", "minimum": 1},
+        "sheet_count": {"type": "integer", "minimum": 1},
+        "sheets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/sheet"}
+        }
+      },
+      "additionalProperties": false
+    },
+    "ledgerDescriptor": {
+      "type": "object",
+      "required": ["path", "sha256", "size", "record_count"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+        },
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "size": {"type": "integer", "minimum": 0},
+        "record_count": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "unaccountedRow": {
+      "type": "object",
+      "required": ["source_row_id"],
+      "properties": {
+        "source_row_id": {"$ref": "#/$defs/rowId"}
+      },
+      "additionalProperties": false
+    },
+    "reconciliation": {
+      "type": "object",
+      "required": [
+        "non_header_source_rows",
+        "raw_atoms",
+        "normalized_items",
+        "disposition_rows",
+        "unaccounted_rows",
+        "duplicate_item_ids"
+      ],
+      "properties": {
+        "non_header_source_rows": {"type": "integer", "minimum": 0},
+        "raw_atoms": {"type": "integer", "minimum": 0},
+        "normalized_items": {"type": "integer", "minimum": 0},
+        "disposition_rows": {"type": "integer", "minimum": 0},
+        "unaccounted_rows": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/unaccountedRow"}
+        },
+        "duplicate_item_ids": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "positionIssue": {
+      "type": "object",
+      "required": ["url", "reason"],
+      "properties": {
+        "url": {"type": ["string", "null"]},
+        "reason": {
+          "enum": ["position_missing", "ambiguous_duplicate_url_positions"]
+        },
+        "positions": {
+          "type": "array",
+          "items": {"type": "number"}
+        },
+        "selected_position": {"type": "number"}
+      },
+      "additionalProperties": false
+    },
+    "weightedVolumeProfile": {
+      "type": "object",
+      "required": [
+        "status",
+        "top3_status",
+        "top3_reason",
+        "top3_sample_count",
+        "top3_symbols",
+        "top3_shape",
+        "position_resolution_issues"
+      ],
+      "properties": {
+        "status": {"enum": ["ok", "blocked"]},
+        "reason": {"type": "string"},
+        "sample_count": {"type": "integer", "minimum": 0},
+        "minimum": {"type": "number"},
+        "median": {"type": "number"},
+        "weighted_mean": {"type": "number"},
+        "maximum": {"type": "number"},
+        "top3_status": {"enum": ["sufficient", "insufficient"]},
+        "top3_reason": {"type": ["string", "null"]},
+        "top3_sample_count": {"type": "integer", "minimum": 0, "maximum": 3},
+        "top3_symbols": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {"type": "number", "exclusiveMinimum": 0}
+        },
+        "top3_shape": {
+          "enum": ["shorter", "longer", "mixed_or_typical", "insufficient"]
+        },
+        "position_resolution_issues": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/positionIssue"}
+        }
+      },
+      "additionalProperties": false
+    },
+    "supplementalSource": {
+      "type": "object",
+      "required": [
+        "source_manifest",
+        "seomeat_format",
+        "format_detection_evidence",
+        "inventory_counts",
+        "inventory_is_truncated",
+        "reconciliation",
+        "blockers",
+        "content_binding_sha256"
+      ],
+      "properties": {
+        "source_manifest": {"$ref": "#/$defs/sourceManifest"},
+        "seomeat_format": {
+          "enum": ["general_report_compact", "zone_semantic_only", "recommended_phrases_semantic_only"]
+        },
+        "format_detection_evidence": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "inventory_counts": {"$ref": "#/$defs/inventoryCounts"},
+        "inventory_is_truncated": {"const": false},
+        "reconciliation": {"$ref": "#/$defs/reconciliation"},
+        "blockers": {"$ref": "#/$defs/blockers"},
+        "content_binding_sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "additionalProperties": false
+    },
+    "sourceRowLedgerRecord": {
+      "type": "object",
+      "required": [
+        "source_row_id",
+        "source_id",
+        "sheet_name",
+        "sheet_index",
+        "row_number",
+        "row_order",
+        "classification",
+        "width",
+        "cells",
+        "atom_ids"
+      ],
+      "properties": {
+        "source_row_id": {"$ref": "#/$defs/rowId"},
+        "source_id": {"$ref": "#/$defs/sourceId"},
+        "sheet_name": {"type": "string", "minLength": 1},
+        "sheet_index": {"type": "integer", "minimum": 1},
+        "row_number": {"type": "integer", "minimum": 1},
+        "row_order": {"type": "integer", "minimum": 1},
+        "classification": {
+          "enum": ["header", "preamble", "data", "ignored", "advisory", "unclassified"]
+        },
+        "width": {"type": "integer", "minimum": 0},
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["column_id", "column_index", "value"],
+            "properties": {
+              "column_id": {"type": "string", "minLength": 1},
+              "column_index": {"type": "integer", "minimum": 1},
+              "value": {"$ref": "#/$defs/jsonValue"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "atom_ids": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/itemId"},
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "semanticItemLedgerRecord": {
+      "type": "object",
+      "required": [
+        "item_id",
+        "source_id",
+        "source_row_id",
+        "source_column_id",
+        "source_line",
+        "source_order",
+        "item_type",
+        "text",
+        "priority",
+        "raw_delta",
+        "planned_action",
+        "reason",
+        "attributes"
+      ],
+      "properties": {
+        "item_id": {"$ref": "#/$defs/itemId"},
+        "source_id": {"$ref": "#/$defs/sourceId"},
+        "source_row_id": {"$ref": "#/$defs/rowId"},
+        "source_column_id": {"type": "string", "minLength": 1},
+        "source_line": {"type": "integer", "minimum": 1},
+        "source_order": {"type": "integer", "minimum": 1},
+        "item_type": {
+          "enum": [
+            "source_preamble",
+            "competitor_evidence",
+            "analyzed_competitor_volume",
+            "zonal_lemma",
+            "zone_directive",
+            "zone_volume_guidance",
+            "recommended_phrase",
+            "ignored_sheet_row",
+            "advisory_diagnostic",
+            "unclassified_source_row",
+            "thematic_phrase",
+            "symbol_delta",
+            "query_context",
+            "task_identity",
+            "unclassified_cell"
+          ]
+        },
+        "text": {"type": "string"},
+        "priority": {"enum": ["context", "low", "medium", "important"]},
+        "raw_delta": {"type": ["number", "null"]},
+        "planned_action": {
+          "enum": [
+            "use_as_context",
+            "use_as_serp_context",
+            "exclude_user_page",
+            "use_for_weighted_volume",
+            "analyze_and_map",
+            "implement_or_improve",
+            "reduce_or_remove",
+            "defer_reduction_ask_user",
+            "already_sufficient",
+            "use_as_corridor",
+            "natural_semantic_coverage",
+            "ignored",
+            "advisory_only",
+            "needs_manual_classification"
+          ]
+        },
+        "reason": {"type": "string"},
+        "attributes": {
+          "type": "object",
+          "properties": {
+            "importance": {"type": "number", "minimum": 0, "maximum": 100},
+            "parent_item_id": {"$ref": "#/$defs/itemId"},
+            "zone": {"type": "string"},
+            "zone_delta": {"type": "number"},
+            "metric": {"enum": ["characters", "words"]},
+            "delta_formula": {"const": "competitor_average_minus_our_page"},
+            "url": {"type": ["string", "null"]},
+            "title": {"type": ["string", "null"]},
+            "coverage": {"$ref": "#/$defs/jsonValue"},
+            "avg_position": {"$ref": "#/$defs/jsonValue"},
+            "intent_score": {"$ref": "#/$defs/jsonValue"},
+            "strength": {"$ref": "#/$defs/jsonValue"},
+            "category": {"type": ["string", "null"]},
+            "is_user_page": {"type": "boolean"},
+            "symbols": {"$ref": "#/$defs/jsonValue"},
+            "tfidf_similarity": {"$ref": "#/$defs/jsonValue"},
+            "sbert_similarity": {"$ref": "#/$defs/jsonValue"},
+            "hybrid_similarity": {"$ref": "#/$defs/jsonValue"},
+            "competitor_value": {"$ref": "#/$defs/jsonValue"},
+            "our_value": {"$ref": "#/$defs/jsonValue"},
+            "comment": {"$ref": "#/$defs/jsonValue"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

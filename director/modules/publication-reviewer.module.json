@@ -1,0 +1,48 @@
+{
+  "id": "publication-reviewer",
+  "version": 1,
+  "kind": "ai",
+  "description": "Independently review current publication content, or an immutable existing baseline in audit scope, using deterministic evidence and focused factual checks.",
+  "prompt": "references/modules/publication-reviewer.md",
+  "requires": [
+    "user_request",
+    "language_scan"
+  ],
+  "requires_any": [
+    [
+      "edited_content",
+      "draft_content",
+      "html_content",
+      "baseline_content"
+    ]
+  ],
+  "accepts": [
+    "user_request",
+    "edited_content",
+    "draft_content",
+    "semantic_brief",
+    "content_blueprint",
+    "architecture_review",
+    "evidence_pack",
+    "project_context",
+    "term_locks",
+    "lexical_scan",
+    "language_scan",
+    "quality_checklist",
+    "source_bundle",
+    "research_source_bundle",
+    "context_source_bundle",
+    "html_content",
+    "baseline_content",
+    "previous_review"
+  ],
+  "produces": {
+    "artifact_type": "quality_review",
+    "format": "json",
+    "filename": "quality-review.json"
+  },
+  "limits": {
+    "max_calls": 2,
+    "max_repairs": 1
+  }
+}

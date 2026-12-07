@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "route_id": "audit-existing",
+  "operation": "audit",
+  "goal": "Audit the supplied existing native material and deliver findings and bounded recommendations without rewriting it.",
+  "nodes": [
+    {
+      "id": "audit",
+      "module": "publication-reviewer",
+      "depends_on": [],
+      "input_types": [
+        "user_request",
+        "baseline_content",
+        "language_scan",
+        "quality_checklist",
+        "context_source_bundle",
+        "evidence_pack",
+        "project_context",
+        "semantic_brief",
+        "term_locks",
+        "lexical_scan",
+        "content_blueprint"
+      ],
+      "objective": "Independently audit the immutable baseline and supplied companions within the user request. Preserve the original material. Report material readiness, concrete findings with locations and primary support, and minimal recommendations; do not write or repair the article. Do not require SEO or a full research phase when absent from the request."
+    }
+  ]
+}

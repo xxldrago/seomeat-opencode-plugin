@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task-business-contract.schema.json",
+  "title": "Task business contract derived only from filled project fields",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "artifact_type", "source_fields", "facts"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "task_business_contract"},
+    "business_generation_context_sha256": {
+      "$ref": "#/$defs/sha256",
+      "description": "Runtime-owned binding. The model may omit it before step-finalize."
+    },
+    "source_fields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"enum": [
+        "company", "products_and_services", "audiences", "offers", "proof",
+        "restrictions", "competitors", "conversion_actions", "inferences",
+        "editorial_intents"
+      ]}
+    },
+    "facts": {"type": "object", "additionalProperties": true},
+    "contract_sha256": {
+      "$ref": "#/$defs/sha256",
+      "description": "Runtime-owned seal. The model may omit it before step-finalize."
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

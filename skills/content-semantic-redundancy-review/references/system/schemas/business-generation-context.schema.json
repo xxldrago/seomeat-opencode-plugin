@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "business-generation-context.schema.json",
+  "title": "Filtered Project Pack business context for generation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "artifact_type", "profile_version", "brief_revision",
+    "field_statuses", "included_fields", "excluded_fields", "values",
+    "context_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "business_generation_context"},
+    "profile_version": {"type": "integer", "minimum": 1},
+    "brief_revision": {"type": "integer", "minimum": 0},
+    "field_statuses": {"type": "object", "additionalProperties": {"$ref": "#/$defs/status"}},
+    "included_fields": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/generationField"}},
+    "excluded_fields": {"type": "object", "additionalProperties": {"enum": ["empty", "not_applicable"]}},
+    "values": {"type": "object", "additionalProperties": true},
+    "context_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "status": {"enum": ["filled", "empty", "not_applicable"]},
+    "generationField": {"enum": [
+      "company", "products_and_services", "audiences", "offers", "proof",
+      "restrictions", "competitors", "conversion_actions", "inferences",
+      "editorial_intents"
+    ]},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

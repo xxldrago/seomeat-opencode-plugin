@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seomeat.local/contracts/module.schema.json",
+  "title": "SEOMEAT agentic module",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "kind", "description", "prompt", "requires", "accepts", "produces", "limits"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]+$"},
+    "version": {"type": "integer", "minimum": 1},
+    "kind": {"enum": ["ai", "deterministic", "hybrid"]},
+    "description": {"type": "string", "minLength": 20},
+    "prompt": {"type": "string"},
+    "requires": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "requires_any": {
+      "type": "array",
+      "items": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true}
+    },
+    "accepts": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "produces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "format", "filename"],
+      "properties": {
+        "artifact_type": {"type": "string"},
+        "format": {"enum": ["json", "markdown", "html", "text"]},
+        "filename": {"type": "string"}
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_calls", "max_repairs"],
+      "properties": {
+        "max_calls": {"type": "integer", "minimum": 1, "maximum": 5},
+        "max_repairs": {"type": "integer", "minimum": 0, "maximum": 2}
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Content Visuals"
+  short_description: "Creates raster, SVG, and data visuals"
+  default_prompt: "Use $content-visuals to choose and create useful visuals for this article."

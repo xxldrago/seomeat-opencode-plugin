@@ -1,0 +1,4 @@
+interface:
+  display_name: "Semantic Analysis"
+  short_description: "Parses SEOMeat and verifies semantics"
+  default_prompt: "Use $content-semantic-analysis to import this SEOMeat XLSX and build the semantic contract."

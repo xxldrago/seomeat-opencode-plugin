@@ -1,0 +1,54 @@
+schema_version: super-uk-release-manifest/1.0
+system_version: 1.5.43
+release_anchor_skill: content-system-router
+
+bundle_contract:
+  schema_version: super-uk-personal-skill-bundle/1.2
+  payload_algorithm: sha256-path-null-content-null/full-skill-excluding-bundle/v2
+  tree_algorithm: sha256-path-null-content-null/tree-relative/v1
+  required_component_hashes:
+    - skill_instruction_sha256
+    - openai_metadata_sha256
+
+# The validator derives counts and dependencies from this manifest. Do not
+# duplicate a hard-coded skill count in runtime code.
+role_rules:
+  owner:
+    required_embedded_trees: true
+  verifier:
+    required_embedded_trees: true
+
+required_skills:
+  - name: content-system-router
+    role: owner
+  - name: content-author-layer
+    role: owner
+  - name: content-change-management
+    role: owner
+  - name: content-language-humanization
+    role: owner
+  - name: content-project-onboarding
+    role: owner
+  - name: content-quality-control
+    role: owner
+  - name: content-reporting-learning
+    role: owner
+  - name: content-research
+    role: owner
+  - name: content-semantic-analysis
+    role: owner
+  - name: content-series-batch
+    role: owner
+  - name: content-training
+    role: owner
+  - name: content-visuals
+    role: owner
+  - name: content-writing
+    role: owner
+  - name: content-semantic-redundancy-review
+    role: verifier
+
+role_dependencies:
+  - role: owner
+    requires:
+      - content-semantic-redundancy-review

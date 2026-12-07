@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "research-evidence-bundle.schema.json",
+  "title": "Research evidence and complete writer handoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "artifact_type", "research_query_plan", "source_ledger",
+    "claim_map", "contradiction_log", "writer_research_handoff", "bundle_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "research_evidence_bundle"},
+    "research_query_plan": {"$ref": "research-query-plan.schema.json"},
+    "source_ledger": {"type": "array", "items": {"$ref": "#/$defs/researchSource"}},
+    "claim_map": {"type": "array", "items": {"type": "object"}},
+    "contradiction_log": {"type": "array", "items": {"type": "object"}},
+    "writer_research_handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "semantic_strategy_sha256", "business_context_sha256",
+        "research_plan_sha256", "blocks", "handoff_sha256"
+      ],
+      "properties": {
+        "semantic_strategy_sha256": {"$ref": "#/$defs/sha256"},
+        "business_context_sha256": {"$ref": "#/$defs/sha256"},
+        "research_plan_sha256": {"$ref": "#/$defs/sha256"},
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["unit_id", "web_source_ids", "knowledge_chunk_ids", "facts"],
+            "properties": {
+              "unit_id": {"type": "string", "minLength": 1},
+              "web_source_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+              "knowledge_chunk_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+              "facts": {"type": "array", "minItems": 1, "items": {"type": "object"}}
+            }
+          }
+        },
+        "handoff_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "rating_research": {"$ref": "#/$defs/ratingResearch"},
+    "bundle_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "researchSource": {
+      "type": "object",
+      "required": ["source_id", "title", "url", "retrieved_at", "source_class"],
+      "properties": {
+        "source_id": {"type": "string", "minLength": 1},
+        "title": {"type": "string", "minLength": 1},
+        "url": {"type": "string", "pattern": "^https?://"},
+        "retrieved_at": {"type": "string", "minLength": 1},
+        "source_class": {"type": "string", "minLength": 1}
+      }
+    },
+    "ratingResearch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "artifact_type", "requested_candidate_count",
+        "methodology", "candidates", "rating_research_sha256"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "artifact_type": {"const": "rating_research"},
+        "requested_candidate_count": {"type": "integer", "minimum": 2, "maximum": 100},
+        "methodology": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "universe_definition", "eligibility_rule", "universe_frozen_at",
+            "frozen_before_scoring"
+          ],
+          "properties": {
+            "universe_definition": {"type": "string", "minLength": 1},
+            "eligibility_rule": {"type": "string", "minLength": 1},
+            "universe_frozen_at": {"type": "string", "minLength": 1},
+            "frozen_before_scoring": {"const": true}
+          }
+        },
+        "candidates": {
+          "type": "array",
+          "minItems": 2,
+          "items": {"$ref": "#/$defs/ratingCandidate"}
+        },
+        "rating_research_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "ratingCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id", "name", "eligible", "eligibility_rationale",
+        "official_domains", "web_lanes", "general_web_source_ids",
+        "official_or_primary_source_ids", "evidence_claims"
+      ],
+      "properties": {
+        "candidate_id": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "eligible": {"const": true},
+        "eligibility_rationale": {"type": "string", "minLength": 1},
+        "official_domains": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "web_lanes": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"$ref": "#/$defs/ratingWebLane"}
+        },
+        "general_web_source_ids": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "official_or_primary_source_ids": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "evidence_claims": {
+          "type": "array", "minItems": 3,
+          "items": {"$ref": "#/$defs/ratingEvidenceClaim"}
+        }
+      }
+    },
+    "ratingWebLane": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lane_id", "status", "query", "rationale", "domain_filters", "source_ids"],
+      "properties": {
+        "lane_id": {"enum": ["general_web", "official_or_primary"]},
+        "status": {"const": "executed"},
+        "query": {"type": "string", "minLength": 1},
+        "rationale": {"type": "string", "minLength": 1},
+        "source_ids": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "domain_filters": {
+          "type": "array", "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "domain_justifications": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/ratingDomainJustification"}
+        }
+      }
+    },
+    "ratingDomainJustification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domain", "direct_relation", "reason", "claim_ids"],
+      "properties": {
+        "domain": {"type": "string", "minLength": 1},
+        "direct_relation": {"const": true},
+        "reason": {"type": "string", "minLength": 1},
+        "claim_ids": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "ratingEvidenceClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim_id", "claim_type", "claim", "source_ids", "observed_at"],
+      "properties": {
+        "claim_id": {"type": "string", "minLength": 1},
+        "claim_type": {"enum": ["availability", "capability", "pricing", "limitation"]},
+        "claim": {"type": "string", "minLength": 1},
+        "source_ids": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "observed_at": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

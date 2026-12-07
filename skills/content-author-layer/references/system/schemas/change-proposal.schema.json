@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "change-proposal.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "proposal_id",
+    "status",
+    "target_file",
+    "field",
+    "field_class",
+    "training_scope",
+    "field_policy_rule_id",
+    "field_policy_sha256",
+    "changed_leaf_fields",
+    "target_profile_sha256",
+    "profile_version_before",
+    "profile_version_after",
+    "old_value",
+    "new_value",
+    "behavior_preview",
+    "impact",
+    "affected_skills",
+    "invalidated_steps",
+    "rerun_options",
+    "rollback",
+    "optional_ab_recommended",
+    "created_at",
+    "proposal_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 3},
+    "proposal_id": {"type": "string", "pattern": "^(change|rollback)-[A-Za-z0-9_-]+$"},
+    "status": {"const": "awaiting_consent"},
+    "target_file": {
+      "type": "string",
+      "pattern": "^(business-profile\\.yaml|authors\\.yaml|profiles/[A-Za-z0-9_./-]+\\.yaml)$"
+    },
+    "field": {"type": "string", "minLength": 1},
+    "field_class": {
+      "enum": ["project_trainable", "configurable"]
+    },
+    "training_scope": {
+      "type": ["string", "null"],
+      "enum": [
+        "style",
+        "humanization",
+        "research_citations",
+        "visuals",
+        null
+      ]
+    },
+    "field_policy_rule_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "field_policy_sha256": {"$ref": "#/$defs/sha256"},
+    "changed_leaf_fields": {"$ref": "#/$defs/nonEmptyStrings"},
+    "target_profile_sha256": {"$ref": "#/$defs/sha256"},
+    "profile_version_before": {"type": "integer", "minimum": 1},
+    "profile_version_after": {"type": "integer", "minimum": 2},
+    "old_value": {},
+    "new_value": {},
+    "behavior_preview": {"type": "object", "minProperties": 1},
+    "impact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule_id", "registry_sha256", "root_steps", "invalidated_steps", "affected_skills", "source"],
+      "properties": {
+        "rule_id": {"type": "string", "minLength": 1},
+        "registry_sha256": {"$ref": "#/$defs/sha256"},
+        "root_steps": {"$ref": "#/$defs/nonEmptyStrings"},
+        "invalidated_steps": {"$ref": "#/$defs/nonEmptyStrings"},
+        "affected_skills": {"$ref": "#/$defs/nonEmptyStrings"},
+        "source": {"const": "registry_dependency_closure"}
+      }
+    },
+    "affected_skills": {"$ref": "#/$defs/nonEmptyStrings"},
+    "invalidated_steps": {"$ref": "#/$defs/nonEmptyStrings"},
+    "rerun_options": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {"enum": ["none", "step", "downstream", "full"]}
+    },
+    "rollback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available", "strategy"],
+      "properties": {
+        "available": {"const": true},
+        "strategy": {"const": "new_version_restoring_previous_value"}
+      }
+    },
+    "optional_ab_recommended": {"type": "boolean"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "proposal_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"field_class": {"const": "project_trainable"}},
+        "required": ["field_class"]
+      },
+      "then": {
+        "properties": {
+          "training_scope": {
+            "enum": [
+              "style",
+              "humanization",
+              "research_citations",
+              "visuals"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"field_class": {"const": "configurable"}},
+        "required": ["field_class"]
+      },
+      "then": {
+        "properties": {"training_scope": {"type": "null"}}
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "visual-manifest.schema.json",
+  "type": "object",
+  "required": ["assets"],
+  "properties": {
+    "asset_roots": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1},
+      "description": "Optional safe relative directories that bound stale-asset scanning."
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "path", "format", "content_anchor", "alt_text", "sha256"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "path": {"type": "string", "minLength": 1},
+          "format": {"enum": ["raster_ai", "svg", "deterministic_chart"]},
+          "content_anchor": {"type": "string", "minLength": 1},
+          "alt_text": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "contains_data": {"type": "boolean"},
+          "source_refs": {"type": "array", "items": {"type": "string"}},
+          "expected_labels": {"type": "array", "items": {"type": ["string", "number"]}},
+          "expected_values": {"type": "array", "items": {"type": ["string", "number"]}},
+          "mobile_readability_required": {"type": "boolean"},
+          "accepted_candidate": {
+            "type": "object",
+            "required": ["producer_step_id", "producer_execution_number", "candidate_sha256"],
+            "properties": {
+              "producer_step_id": {"enum": ["generate-raster-visuals", "create-svg-or-chart"]},
+              "producer_execution_number": {"type": "integer", "minimum": 1, "maximum": 3},
+              "candidate_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+            },
+            "additionalProperties": false
+          },
+          "mobile_readability_review": {
+            "type": "object",
+            "required": ["status", "candidate_sha256"],
+            "properties": {
+              "status": {"enum": ["pass", "fail", "not_applicable"]},
+              "candidate_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "reviewer_run_id": {"type": "string", "minLength": 1}
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

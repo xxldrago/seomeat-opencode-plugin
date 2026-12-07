@@ -1,0 +1,351 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "project-pack.schema.json",
+  "type": "object",
+  "required": [
+    "project",
+    "business",
+    "authors",
+    "onboarding",
+    "storage",
+    "brief_index",
+    "route_profile",
+    "research_profile",
+    "visual_profile",
+    "language_profiles",
+    "style_profiles",
+    "humanization_profiles",
+    "knowledge_index",
+    "manifest"
+  ],
+  "properties": {
+    "project": {
+      "type": "object",
+      "required": [
+        "schema_version", "project_id", "name", "default_mode", "primary_language",
+        "created_at", "updated_at", "status", "allowed_content_families",
+        "auto_publish", "brief_revision", "canonical_brief_ref"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "project_id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$"},
+        "name": {"type": "string", "minLength": 1},
+        "default_mode": {"const": "standard"},
+        "primary_language": {"type": "string", "minLength": 2},
+        "created_at": {"type": "string", "format": "date-time"},
+        "updated_at": {"type": "string", "format": "date-time"},
+        "status": {"type": "string", "minLength": 1},
+        "brief_revision": {"type": "integer", "minimum": 0},
+        "canonical_brief_ref": {"const": "project-pack/PROJECT_BRIEF.md"},
+        "allowed_content_families": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": {"enum": ["article", "commercial", "rating"]}
+        },
+        "auto_publish": {"const": false}
+      },
+      "additionalProperties": true
+    },
+    "business": {
+      "type": "object",
+      "required": [
+        "schema_version", "profile_version", "company", "products_and_services",
+        "audiences", "offers", "proof", "restrictions", "competitors",
+        "conversion_actions", "source_map", "inferences", "unresolved_questions",
+        "editorial_intents", "field_statuses", "status", "brief_revision", "updated_at"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "profile_version": {"type": "integer", "minimum": 1},
+        "company": {"type": "object"},
+        "products_and_services": {"$ref": "#/$defs/array"},
+        "audiences": {"$ref": "#/$defs/array"},
+        "offers": {"$ref": "#/$defs/array"},
+        "proof": {"$ref": "#/$defs/array"},
+        "restrictions": {"$ref": "#/$defs/array"},
+        "competitors": {"$ref": "#/$defs/array"},
+        "conversion_actions": {"$ref": "#/$defs/array"},
+        "source_map": {"$ref": "#/$defs/array"},
+        "inferences": {"$ref": "#/$defs/array"},
+        "unresolved_questions": {"$ref": "#/$defs/array"},
+        "editorial_intents": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/editorialIntent"}
+        },
+        "field_statuses": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "company", "products_and_services", "audiences", "offers", "proof",
+            "restrictions", "competitors", "conversion_actions", "source_map",
+            "inferences", "unresolved_questions", "editorial_intents"
+          ],
+          "properties": {
+            "company": {"$ref": "#/$defs/fieldStatus"},
+            "products_and_services": {"$ref": "#/$defs/fieldStatus"},
+            "audiences": {"$ref": "#/$defs/fieldStatus"},
+            "offers": {"$ref": "#/$defs/fieldStatus"},
+            "proof": {"$ref": "#/$defs/fieldStatus"},
+            "restrictions": {"$ref": "#/$defs/fieldStatus"},
+            "competitors": {"$ref": "#/$defs/fieldStatus"},
+            "conversion_actions": {"$ref": "#/$defs/fieldStatus"},
+            "source_map": {"$ref": "#/$defs/fieldStatus"},
+            "inferences": {"$ref": "#/$defs/fieldStatus"},
+            "unresolved_questions": {"$ref": "#/$defs/fieldStatus"},
+            "editorial_intents": {"$ref": "#/$defs/fieldStatus"}
+          }
+        },
+        "status": {"enum": ["draft", "ready", "approved"]},
+        "brief_revision": {"type": "integer", "minimum": 0},
+        "updated_at": {"type": "string", "format": "date-time"}
+      },
+      "additionalProperties": true
+    },
+    "authors": {
+      "type": "object",
+      "required": [
+        "schema_version", "profile_version", "allowed_authors",
+        "first_person_policy", "composite_policy"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "profile_version": {"type": "integer", "minimum": 1},
+        "allowed_authors": {"type": "array", "items": {"type": "string", "minLength": 1, "pattern": "\\S"}},
+        "first_person_policy": {"const": "requires_author_confirmation"},
+        "composite_policy": {"const": "neutral_or_disclosed_composite"}
+      },
+      "additionalProperties": true
+    },
+    "onboarding": {"$ref": "project-onboarding-state.schema.json"},
+    "storage": {
+      "type": "object",
+      "required": [
+        "schema_version", "storage_scope", "canonical_brief_ref",
+        "cross_chat_ready"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "storage_scope": {
+          "enum": [
+            "unverified_workspace", "conversation_workspace",
+            "local_project_root", "chatgpt_project_source", "connected_source"
+          ]
+        },
+        "canonical_brief_ref": {"const": "project-pack/PROJECT_BRIEF.md"},
+        "shared_source_ref": {"type": ["string", "null"]},
+        "cross_chat_ready": {"type": "boolean"},
+        "attested_brief_sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "attested_at": {"type": ["string", "null"]},
+        "attestation_actor": {"type": ["string", "null"]},
+        "attestation_receipt": {
+          "oneOf": [
+            {"$ref": "project-brief-storage-receipt.schema.json"},
+            {"type": "string", "const": "local-project-root"},
+            {"type": "null"}
+          ]
+        },
+        "host_receipt_sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "host_verifier_id": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "brief_index": {
+      "type": "object",
+      "required": [
+        "schema_version", "artifact_type", "project_id", "project_name",
+        "brief_revision", "brief_status", "project_status",
+        "onboarding_status", "onboarding_checkpoint_revision",
+        "production_readiness", "onboarding_state_sha256", "canonical_brief_ref",
+        "canonical_brief_sha256", "storage_scope", "cross_chat_ready",
+        "updated_at"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "artifact_type": {"const": "super_uk_project_brief_index"},
+        "project_id": {"type": "string", "minLength": 1},
+        "project_name": {"type": "string", "minLength": 1},
+        "brief_revision": {"type": "integer", "minimum": 0},
+        "brief_status": {"enum": ["draft", "ready", "approved"]},
+        "project_status": {"enum": ["needs_context", "ready"]},
+        "onboarding_status": {"enum": ["in_progress", "paused", "complete"]},
+        "onboarding_checkpoint_revision": {"type": "integer", "minimum": 0},
+        "production_readiness": {"enum": ["needs_context", "ready"]},
+        "onboarding_state_sha256": {"$ref": "#/$defs/sha256"},
+        "canonical_brief_ref": {"const": "project-pack/PROJECT_BRIEF.md"},
+        "canonical_brief_sha256": {"$ref": "#/$defs/sha256"},
+        "storage_scope": {"type": "string", "minLength": 1},
+        "shared_source_ref": {"type": ["string", "null"]},
+        "cross_chat_ready": {"type": "boolean"},
+        "updated_at": {"type": "string", "format": "date-time"}
+      },
+      "additionalProperties": false
+    },
+    "route_profile": {
+      "type": "object",
+      "required": [
+        "schema_version", "profile_version", "active_mode", "max_step_executions",
+        "publication", "ab_tests"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "profile_version": {"type": "integer", "minimum": 1},
+        "active_mode": {"enum": ["standard", "simple"]},
+        "max_step_executions": {"const": 3},
+        "publication": {"const": "handoff_only"},
+        "ab_tests": {"const": "optional_offer"}
+      },
+      "additionalProperties": false
+    },
+    "research_profile": {"$ref": "research-profile.schema.json"},
+    "visual_profile": {"$ref": "#/$defs/versionedProfile"},
+    "language_profiles": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"$ref": "#/$defs/languageProfile"}
+    },
+    "style_profiles": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"$ref": "style-profile.schema.json"}
+    },
+    "humanization_profiles": {"$ref": "#/$defs/profileMap"},
+    "knowledge_index": {"$ref": "knowledge-index.schema.json"},
+    "manifest": {
+      "type": "object",
+      "required": ["schema_version", "generated_at", "state_model", "files", "pack_sha256"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "generated_at": {"type": "string", "format": "date-time"},
+        "state_model": {"const": "project-pack"},
+        "files": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "required": ["path", "sha256", "size"],
+            "properties": {
+              "path": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\]+(?:/[^\\\\]+)*$"},
+              "sha256": {"$ref": "#/$defs/sha256"},
+              "size": {"type": "integer", "minimum": 0}
+            },
+            "additionalProperties": false
+          }
+        },
+        "pack_sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "fieldStatus": {"enum": ["filled", "empty", "not_applicable"]},
+    "array": {"type": "array", "items": {}},
+    "versionedProfile": {
+      "type": "object",
+      "required": ["schema_version", "profile_version"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "profile_version": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": true
+    },
+    "profileMap": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"$ref": "#/$defs/versionedProfile"}
+    },
+    "languageProfile": {
+      "type": "object",
+      "required": [
+        "schema_version", "profile_version", "language",
+        "approved_foreign_terms", "approved_brands", "unwanted_anglicisms",
+        "calque_watchlist", "typography_policy_id",
+        "agent_native_review_required"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "profile_version": {"type": "integer", "minimum": 1},
+        "language": {"type": "string", "minLength": 2},
+        "approved_foreign_terms": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "approved_brands": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "unwanted_anglicisms": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "calque_watchlist": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "typography_policy_id": {
+          "type": ["string", "null"],
+          "enum": ["ru-minimal-dash-quotes-v1", null]
+        },
+        "punctuation_usage": {
+          "type": "object",
+          "required": ["mode", "selection_status"],
+          "properties": {
+            "mode": {"enum": ["strict", "soft", "free"]},
+            "selection_status": {
+              "enum": ["default_recommended", "explicit_user_choice"]
+            }
+          },
+          "additionalProperties": false
+        },
+        "first_use_explanation_terms": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "avoid_unnecessary_anglicisms": {"type": "boolean"},
+        "preserve_official_product_names": {"type": "boolean"},
+        "channels": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "onboarding_projection": {"$ref": "#/$defs/onboardingProjection"},
+        "agent_native_review_required": {"const": true}
+      },
+      "not": {"required": ["register"]},
+      "additionalProperties": false
+    },
+    "editorialIntent": {
+      "type": "object",
+      "required": [
+        "id", "instruction", "intent_type", "execution_policy",
+        "evidence_policy", "blocking_policy", "status"
+      ],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "instruction": {"type": "string", "minLength": 1},
+        "intent_type": {"enum": ["presentation", "structure", "voice", "format", "interaction", "other"]},
+        "execution_policy": {"enum": ["adapt_flexibly", "exact_verbatim"]},
+        "evidence_policy": {"enum": ["verify_factual_payload_only", "verbatim_source_required"]},
+        "blocking_policy": {"const": "facts_safety_or_impossibility_only"},
+        "status": {"enum": ["active", "inactive"]},
+        "scope": {"type": "object", "additionalProperties": true},
+        "notes": {"type": "string"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"execution_policy": {"const": "exact_verbatim"}}},
+          "then": {"properties": {"evidence_policy": {"const": "verbatim_source_required"}}},
+          "else": {"properties": {"evidence_policy": {"const": "verify_factual_payload_only"}}}
+        }
+      ],
+      "additionalProperties": false
+    },
+    "onboardingProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "source_facts", "source_facts_sha256", "choices"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "source_facts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fact_id", "source_ref", "value_sha256"],
+            "properties": {
+              "fact_id": {"type": "string", "minLength": 1},
+              "source_ref": {"type": "string", "minLength": 1},
+              "value_sha256": {"$ref": "#/$defs/sha256"}
+            }
+          }
+        },
+        "source_facts_sha256": {"$ref": "#/$defs/sha256"},
+        "choices": {"type": "object", "additionalProperties": true}
+      }
+    }
+  }
+}

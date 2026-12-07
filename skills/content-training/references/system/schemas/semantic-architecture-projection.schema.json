@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "semantic-architecture-projection.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "source_intake_sha256",
+    "semantic_fitness_review_sha256",
+    "query_set_sha256",
+    "competitor_semantic_pack_sha256",
+    "semantic_items",
+    "query_set",
+    "competitor_guidance",
+    "projection_policy",
+    "auto_dispositions",
+    "summarized_dispositions",
+    "reconciliation",
+    "projection_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 2},
+    "artifact_type": {"const": "semantic_architecture_projection"},
+    "source_intake_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "semantic_fitness_review_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "query_set_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "competitor_semantic_pack_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "semantic_items": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/architectureSemanticItem"}
+    },
+    "query_set": {
+      "description": "Pre-fitness query rows after pruning source_item_ids to final KEEP/model-owned requirements; rows with no allowed sources or empty content are omitted.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/query"}
+    },
+    "competitor_guidance": {
+      "type": "object",
+      "properties": {
+        "summary": {},
+        "intent_summary": {},
+        "content_gaps": {},
+        "semantic_gaps": {},
+        "recommendations": {},
+        "exclusions": {}
+      },
+      "additionalProperties": false
+    },
+    "projection_policy": {"$ref": "#/$defs/projectionPolicy"},
+    "auto_dispositions": {
+      "type": "array",
+      "items": {"$ref": "semantic-query-projection.schema.json#/$defs/autoDisposition"}
+    },
+    "summarized_dispositions": {
+      "type": "array",
+      "items": {"$ref": "semantic-query-projection.schema.json#/$defs/summarizedDisposition"}
+    },
+    "reconciliation": {
+      "$ref": "#/$defs/architectureReconciliation"
+    },
+    "projection_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "architectureSemanticItem": {
+      "type": "object",
+      "required": [
+        "item_id", "item_type", "text", "priority", "planned_action", "source_order"
+      ],
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1},
+        "item_type": {
+          "enum": ["zonal_lemma", "recommended_phrase", "thematic_phrase"]
+        },
+        "text": {"type": "string"},
+        "priority": {"type": "string"},
+        "planned_action": {"type": "string"},
+        "source_order": {"type": ["integer", "null"]},
+        "semantic_concept": {"type": "string", "minLength": 1},
+        "delta": {"type": "number"},
+        "importance": {"type": "number", "minimum": 0, "maximum": 100},
+        "zone": {"type": "string", "minLength": 1},
+        "metric": {"type": "string", "minLength": 1},
+        "control_zones": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"enum": ["H", "TXT"]},
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "projectionPolicy": {
+      "type": "object",
+      "required": [
+        "semantic_sequence",
+        "zone_directives_are_runtime_derived",
+        "source_items_are_provenance_not_occurrence_quotas",
+        "equivalent_requirements_may_share_one_realization",
+        "item_count_alone_never_creates_density_blocker",
+        "source_zonal_lemma_count",
+        "covered_by_approved_phrase_count",
+        "residual_lemma_count",
+        "planning_only_lemma_count"
+      ],
+      "properties": {
+        "semantic_sequence": {
+          "const": [
+            "approved_phrases",
+            "trimmed_literal_intersection",
+            "residual_lemmas"
+          ]
+        },
+        "zone_directives_are_runtime_derived": {"const": true},
+        "source_items_are_provenance_not_occurrence_quotas": {"const": true},
+        "equivalent_requirements_may_share_one_realization": {"const": true},
+        "item_count_alone_never_creates_density_blocker": {"const": true},
+        "source_zonal_lemma_count": {"type": "integer", "minimum": 0},
+        "covered_by_approved_phrase_count": {"type": "integer", "minimum": 0},
+        "residual_lemma_count": {"type": "integer", "minimum": 0},
+        "planning_only_lemma_count": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "architectureReconciliation": {
+      "type": "object",
+      "required": [
+        "source_item_count",
+        "model_item_count",
+        "blocking_item_count",
+        "summarized_item_count",
+        "auto_disposed_item_count",
+        "reconciled_item_count"
+      ],
+      "properties": {
+        "source_item_count": {"type": "integer", "minimum": 0},
+        "model_item_count": {"type": "integer", "minimum": 0},
+        "blocking_item_count": {"type": "integer", "minimum": 0},
+        "summarized_item_count": {"type": "integer", "minimum": 0},
+        "auto_disposed_item_count": {"type": "integer", "minimum": 0},
+        "reconciled_item_count": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "query": {
+      "type": "object",
+      "required": ["query_id", "text", "intent", "source_item_ids"],
+      "properties": {
+        "query_id": {"type": "string", "minLength": 1},
+        "text": {"type": "string", "minLength": 1},
+        "intent": {"type": "string", "minLength": 1},
+        "source_item_ids": {
+          "type": "array",
+          "description": "Every ID must resolve to a final KEEP/model-owned semantic requirement; runtime enforces membership against the resolved fitness result.",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

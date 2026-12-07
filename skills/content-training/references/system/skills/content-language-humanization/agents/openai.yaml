@@ -1,0 +1,4 @@
+interface:
+  display_name: "Language and Humanization"
+  short_description: "Humanizes and checks natural language"
+  default_prompt: "Use $content-language-humanization to humanize this Russian draft and check anglicisms."

@@ -1,0 +1,31 @@
+{
+  "artifact_type": "quality_scorecard",
+  "schema_version": 1,
+  "template": true,
+  "completion_contract": {
+    "applicable_statuses": ["achieved", "partial", "not_achieved"],
+    "not_applicable_status": "not_applicable",
+    "score_rule": "achieved requires score greater than or equal to target; otherwise use partial or not_achieved",
+    "issue_decisions": ["resolve", "downgrade_minor", "downgrade_note", "retain"]
+  },
+  "summary": "REPLACE WITH AN EVIDENCE-BASED SUMMARY",
+  "delivery_status": "REPLACE WITH THE SELECTED FINISH DECISION",
+  "criteria": {
+    "task_and_intent": {"applicable": true, "score": null, "target": 95, "status": "pending", "evidence": [], "remaining": "", "continue_work": false},
+    "semantic_coverage": {"applicable": true, "score": null, "target": 90, "status": "pending", "evidence": [], "remaining": "", "continue_work": false},
+    "lexical_seo_closure": {"applicable": true, "score": null, "target": 90, "status": "pending", "evidence": [], "remaining": "", "continue_work": false},
+    "architecture_quality": {"applicable": true, "score": null, "target": 90, "status": "pending", "evidence": [], "remaining": "", "continue_work": false},
+    "research_quality": {"applicable": true, "score": null, "target": 90, "status": "pending", "evidence": [], "remaining": "", "continue_work": false},
+    "factual_support": {"applicable": true, "score": null, "target": 95, "status": "pending", "evidence": [], "remaining": "", "continue_work": false},
+    "project_and_knowledge_use": {"applicable": true, "score": null, "target": 90, "status": "pending", "evidence": [], "remaining": "", "continue_work": false},
+    "style_fit": {"applicable": true, "score": null, "target": 90, "status": "pending", "evidence": [], "remaining": "", "continue_work": false},
+    "author_eeat": {"applicable": true, "score": null, "target": 90, "status": "pending", "evidence": [], "remaining": "", "continue_work": false},
+    "writing_quality": {"applicable": true, "score": null, "target": 90, "status": "pending", "evidence": [], "remaining": "", "continue_work": false},
+    "rhythm_and_humanization": {"applicable": true, "score": null, "target": 90, "status": "pending", "evidence": [], "remaining": "", "continue_work": false},
+    "opening_quality": {"applicable": true, "score": null, "target": 90, "status": "pending", "evidence": [], "remaining": "", "continue_work": false},
+    "punctuation_profile": {"applicable": true, "score": null, "target": 100, "status": "pending", "evidence": [], "remaining": "", "continue_work": false},
+    "semantic_preservation": {"applicable": true, "score": null, "target": 100, "status": "pending", "evidence": [], "remaining": "", "continue_work": false},
+    "format_and_completeness": {"applicable": true, "score": null, "target": 100, "status": "pending", "evidence": [], "remaining": "", "continue_work": false},
+    "publication_readiness": {"applicable": true, "score": null, "target": 90, "status": "pending", "evidence": [], "remaining": "", "continue_work": false}
+  }
+}

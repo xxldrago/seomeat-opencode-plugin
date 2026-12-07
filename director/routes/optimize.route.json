@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "route_id": "optimize",
+  "goal": "Improve an existing page locally from a supplied SEO assignment without wholesale rewriting or loss of prior optimization.",
+  "nodes": [
+    {"id": "semantic", "module": "semantic-interpreter", "depends_on": [], "input_types": ["user_request", "semantic_source_bundle", "baseline_content"], "objective": "Interpret SEO deltas relative to the existing baseline and filter noise."},
+    {"id": "change-plan", "module": "content-architect", "depends_on": ["semantic"], "input_types": ["user_request", "semantic_brief", "baseline_content"], "objective": "Design a local change plan and preserve strong existing sections."},
+    {"id": "architecture-review", "module": "blueprint-reviewer", "depends_on": ["change-plan"], "input_types": ["user_request", "semantic_brief", "content_blueprint"], "objective": "Review all changed H2 pairs, preservation boundaries, and accepted-concept coverage once."},
+    {"id": "research", "module": "researcher", "depends_on": ["architecture-review"], "input_types": ["user_request", "content_blueprint", "architecture_review", "semantic_brief", "research_source_bundle", "baseline_content"], "objective": "Verify factual needs of the requested update, including retained volatile offers and comparison fields; keep narrow edits within their scope.", "optional": true},
+    {"id": "edit", "module": "editor", "depends_on": ["semantic", "architecture-review", "research"], "input_types": ["user_request", "baseline_content", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack", "term_locks"], "objective": "Apply bounded edits to the existing content."},
+    {"id": "publication-review", "module": "publication-reviewer", "depends_on": ["edit"], "input_types": ["user_request", "edited_content", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack", "term_locks", "lexical_scan", "language_scan"], "objective": "Make one final semantic, preservation, and publication-readiness decision from current deterministic evidence."}
+  ]
+}

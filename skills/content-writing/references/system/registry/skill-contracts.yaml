@@ -1,0 +1,691 @@
+schema_version: 1
+max_step_executions: 3
+skills:
+  - id: collect-client-brief
+    title: Сбор клиентского брифа
+    group: project
+    owner_skill: content-project-onboarding
+    critical: true
+    max_executions: 3
+    inputs: [user_request, available_project_sources]
+    outputs: [business_brief, gaps, source_map, persisted_brief_checkpoint]
+    acceptance: [required_business_fields_resolved, facts_have_sources, contradictions_exposed, every_substantive_answer_persisted]
+    verifier:
+      type: hybrid
+      checks: [schema_required_fields_and_revision_checkpoint, independent_sufficiency_review]
+
+  - id: build-project-pack
+    title: Сборка Project Pack
+    group: project
+    owner_skill: content-project-onboarding
+    critical: true
+    max_executions: 3
+    inputs: [business_brief, site_context, approved_profiles, research_preferences, public_citation_choice]
+    outputs: [project_pack, canonical_project_brief, brief_index, readiness_report]
+    acceptance: [human_readable_source_of_truth, active_versions_explicit, unresolved_gaps_visible, safe_research_and_public_citation_defaults, strict_punctuation_usage_default_recommended_until_explicit_choice, punctuation_usage_not_inferred_from_references, exact_storage_location_returned, cross_chat_claim_attested]
+    verifier:
+      type: hybrid
+      checks: [pack_schema_manifest_brief_hash_and_storage_attestation, independent_readiness_review]
+
+  - id: apply-business-context
+    title: Применение бизнес-брифа
+    group: project
+    owner_skill: content-project-onboarding
+    critical: true
+    max_executions: 3
+    inputs: [business_generation_context, task_request, context_resolution]
+    outputs: [task_business_contract]
+    acceptance: [only_filled_business_fields_available, empty_and_not_applicable_fields_excluded, relevant_facts_selected, required_proof_bound, no_new_business_claims]
+    verifier:
+      type: hybrid
+      checks: [fact_source_reconciliation, independent_business_fit_review]
+
+  - id: apply-standalone-context
+    title: Применение автономного контекста материала
+    group: routing
+    owner_skill: content-system-router
+    critical: true
+    max_executions: 3
+    inputs: [task_request, context_resolution, bundled_standalone_defaults, approved_context_sources, approved_style_sources]
+    outputs: [standalone_context, task_business_contract, approved_profiles, resolved_research_profile, resolved_language_policy]
+    acceptance: [defaults_and_sources_hash_bound, global_semantic_policy_hash_bound, relevance_first_dual_lane_research_bound, public_research_links_disabled_by_default, global_typography_policy_bound, strict_punctuation_usage_default_recommended_and_resolved, request_or_host_dedicated_sources_only, assumptions_and_blocking_gaps_visible, no_project_fact_leakage, no_invented_business_claims]
+    verifier:
+      type: deterministic
+      checks: [context_scope_source_and_default_reconciliation, runtime_generated_capsule_hash_validation]
+
+  - id: classify-and-route
+    title: Классификация и выбор маршрута
+    group: routing
+    owner_skill: content-system-router
+    critical: true
+    max_executions: 3
+    inputs: [task_request, context_binding, requested_mode, requested_context_scope]
+    outputs: [context_resolution, route_card, run_plan]
+    acceptance: [family_and_operation_correct, context_resolution_schema_valid_and_hash_bound, context_scope_resolved_to_project_or_standalone_or_explicitly_blocked, only_standard_or_simple_mode, context_scope_orthogonal_to_mode, full_or_compact_route_profile_explicit, simple_and_short_use_registered_compact_stage_set, business_claim_applicability_inferred_from_content_and_cannot_be_disabled_by_false_flag, global_semantic_policy_hash_bound, conditions_and_budget_explicit]
+    verifier:
+      type: deterministic
+      checks: [context_resolution_schema_hash_and_inventory_validation, context_binding_validation_when_ready, route_registry_validation, canonical_route_plan_recalculation]
+
+  - id: capture-current-content
+    title: Фиксация текущего материала
+    group: routing
+    owner_skill: content-system-router
+    critical: false
+    max_executions: 3
+    inputs: [current_content]
+    outputs: [immutable_source_snapshot]
+    acceptance: [complete_snapshot, stable_hash]
+    verifier:
+      type: deterministic
+      checks: [file_hash_and_nonempty_content]
+
+  - id: change-impact-analysis
+    title: Анализ влияния обновления
+    group: routing
+    owner_skill: content-system-router
+    critical: true
+    max_executions: 3
+    inputs: [source_snapshot, requested_change, dependency_graph]
+    outputs: [change_impact]
+    acceptance: [affected_steps_listed, stale_outputs_marked, rerun_options_shown]
+    verifier:
+      type: deterministic
+      checks: [captured_source_binding, active_route_downstream_closure, preservation_contract]
+
+  - id: train-system-profile
+    title: Обучение стиля, хуманизации, research preferences или визуалов
+    group: training
+    owner_skill: content-training
+    critical: true
+    max_executions: 3
+    inputs: [training_scope, examples, user_feedback]
+    outputs: [candidate_profile, behavior_preview]
+    acceptance: [implemented_scope_only, scope_isolated, configurable_fields_not_inferred, global_and_metadata_fields_untouched, complete_deep_diff_authorized, style_v2_nine_blocks_complete_when_style_scope, style_patterns_evidence_bound_when_style_scope, style_scope_firewall_passed_when_style_scope, style_overlays_context_selected_without_source_weights_when_style_scope, no_synthetic_bad_examples_when_style_scope, style_selection_can_trigger_run_local_calibration_without_slash, calibration_outputs_natural_language_editorial_recommendations, reference_derived_style_guidance_is_nonblocking, train_style_shows_current_punctuation_usage_and_exactly_three_strict_soft_free_presets, strict_is_default_recommended_until_explicit_choice, punctuation_usage_is_separate_configurable_language_proposal, references_may_recommend_or_refine_examples_but_never_infer_select_or_activate_punctuation_mode, emphasis_doubt_and_irony_allowed_without_scare_quotes_in_every_mode, no_fourth_punctuation_preset, no_numeric_fit_length_list_syntax_or_punctuation_quotas, no_automatic_profile_activation, persistent_style_change_still_requires_explicit_consent, changed_behavior_demonstrated, user_decision_requested]
+    verifier:
+      type: hybrid
+      checks: [profile_field_policy_hash_and_deep_diff, profile_schema_and_scope, style_profile_v2_schema_when_style_scope, style_evidence_referential_integrity_when_style_scope, style_scope_firewall_when_style_scope, style_overlay_conflict_and_weight_check_when_style_scope, independent_candidate_review]
+
+  - id: apply-project-correction
+    title: Применение проектной правки
+    group: training
+    owner_skill: content-change-management
+    critical: true
+    max_executions: 3
+    inputs: [correction, current_project_pack]
+    outputs: [change_proposal, approved_profile_version, rerun_plan]
+    acceptance: [old_and_new_behavior_shown, explicit_consent, default_deny_field_policy_passed, punctuation_usage_changes_remain_explicit_language_configuration_not_style_inference, dependency_impact_canonical, rollback_available]
+    verifier:
+      type: hybrid
+      checks: [field_policy_hash_deep_diff_and_dependency_check, independent_behavior_review]
+
+  - id: offer-ab-test
+    title: Необязательное слепое A/B-сравнение
+    group: training
+    owner_skill: content-training
+    critical: false
+    max_executions: 3
+    inputs: [baseline, candidate, shared_context]
+    outputs: [blind_pack, user_verdict, reveal]
+    acceptance: [single_change_isolated, answer_key_hidden_until_verdict, no_auto_activation]
+    verifier:
+      type: deterministic
+      checks: [context_fingerprint_match, blind_mapping_integrity, reveal_order]
+
+  - id: detect-seo-tz-format
+    title: Определение формата SEO ТЗ
+    group: semantics
+    owner_skill: content-semantic-analysis
+    critical: true
+    max_executions: 3
+    inputs: [source_tz]
+    outputs: [format_detection]
+    acceptance: [task_report_general_report_zone_semantic_recommended_phrases_verified_contract_v2_or_unknown, contract_v2_json_never_sent_to_workbook_parser, evidence_saved]
+    verifier:
+      type: deterministic
+      checks: [filename_workbook_structure_or_contract_v2_manifest_and_sidecar_detection]
+
+  - id: parse-seomeat-task-report
+    title: Импорт расширенного task-report
+    group: semantics
+    owner_skill: content-semantic-analysis
+    critical: true
+    max_executions: 3
+    inputs: [task_report_xlsx]
+    outputs: [seo_tz_manifest, source_rows_ledger, semantic_items_ledger, reconciliation_report]
+    acceptance: [all_source_rows_accounted, raw_source_row_stored_once, semantic_items_use_minimal_source_row_refs, ledger_sidecars_hash_size_and_count_bound, no_inline_inventory_or_disposition_seed, aspect_clusters_ignored, optimization_comparison_advisory]
+    verifier:
+      type: deterministic
+      checks: [manifest_and_ledger_schema_hash_size_count_binding, source_sha_and_row_reconciliation, sheet_scope_rules, no_truncation]
+
+  - id: parse-seomeat-general-report
+    title: Импорт компактного general-report
+    group: semantics
+    owner_skill: content-semantic-analysis
+    critical: true
+    max_executions: 3
+    inputs: [general_report_xlsx]
+    outputs: [seo_tz_manifest, source_rows_ledger, semantic_items_ledger, reconciliation_report]
+    acceptance: [all_source_rows_accounted, raw_source_row_stored_once, semantic_items_use_minimal_source_row_refs, ledger_sidecars_hash_size_and_count_bound, no_inline_inventory_or_disposition_seed, delta_sign_preserved, no_truncation]
+    verifier:
+      type: deterministic
+      checks: [manifest_and_ledger_schema_hash_size_count_binding, source_sha_and_row_reconciliation, competitor_average_minus_our_page_formula]
+
+  - id: parse-seomeat-recommended-phrases-report
+    title: Импорт semantic-only отчёта рекомендованных фраз
+    group: semantics
+    owner_skill: content-semantic-analysis
+    critical: true
+    max_executions: 3
+    inputs: [recommended_phrases_report_xlsx]
+    outputs: [seo_tz_manifest, source_rows_ledger, semantic_items_ledger, reconciliation_report]
+    acceptance: [every_phrase_row_accounted, all_items_are_recommended_phrase, raw_metrics_preserved_in_row_provenance, missing_nonsemantic_sections_allowed, no_invented_zones_volumes_or_competitors, no_truncation]
+    verifier:
+      type: deterministic
+      checks: [manifest_and_ledger_schema_hash_size_count_binding, source_sha_and_row_reconciliation, semantic_only_format_detection]
+
+  - id: parse-seomeat-zone-semantic-report
+    title: Импорт отдельного отчёта зональной семантики
+    group: semantics
+    owner_skill: content-semantic-analysis
+    critical: true
+    max_executions: 3
+    inputs: [zone_semantic_report_xlsx]
+    outputs: [seo_tz_manifest, source_rows_ledger, semantic_items_ledger, reconciliation_report]
+    acceptance: [every_lemma_row_accounted, mixed_zone_signs_preserved, negative_zone_delta_means_reduce_or_remove, positive_zone_delta_means_add_or_improve, no_truncation]
+    verifier:
+      type: deterministic
+      checks: [manifest_and_ledger_schema_hash_size_count_binding, source_sha_and_row_reconciliation, zone_semantic_format_detection, signed_zone_directives]
+
+  - id: normalize-seo-tz-contract
+    title: Нормализация SEO TZ Contract
+    group: semantics
+    owner_skill: content-semantic-analysis
+    critical: true
+    max_executions: 3
+    inputs: [parsed_tz_or_manual_brief]
+    outputs: [seo_tz_manifest, source_rows_ledger, semantic_items_ledger, reconciliation_report]
+    acceptance: [every_input_item_has_disposition, raw_source_row_stored_once, semantic_items_use_minimal_source_row_refs, ledger_sidecars_hash_size_and_count_bound, verified_contract_v2_may_be_reused_without_xlsx_parser, no_inline_inventory_or_disposition_seed, source_order_preserved, no_top_n_loss]
+    verifier:
+      type: deterministic
+      checks: [manifest_and_ledger_schema_hash_size_count_binding, item_and_row_count_reconciliation]
+
+  - id: build-semantic-query-set
+    title: Формирование полного набора запросов
+    group: semantics
+    owner_skill: content-semantic-analysis
+    critical: true
+    max_executions: 3
+    inputs: [semantic_query_projection]
+    outputs: [query_set]
+    acceptance: [model_input_contains_no_raw_rows_or_payloads, compact_query_projection_v2, all_phrase_requirements_present, only_unique_txt_h_zonal_lemmas_above_40_are_model_rows, zonal_directives_aggregated_inside_parent_lemma, excluded_items_closed_by_count_and_id_hash, projection_hash_bound_to_intake, no_tz_request_bootstrap_is_hash_bound_to_request_and_context_with_no_invented_semantic_items, intent_groups_explicit, all_input_queries_disposed, fan_out_grounded]
+    verifier:
+      type: hybrid
+      checks: [semantic_query_projection_v2_schema_size_and_hash, full_inventory_partition_count_and_id_hash_reconciliation, query_inventory_reconciliation, independent_intent_review]
+
+  - id: research-semantic-competitors
+    title: Исследование семантики конкурентов
+    group: semantics
+    owner_skill: content-semantic-analysis
+    critical: true
+    max_executions: 3
+    inputs: [query_set, competitor_candidates]
+    outputs: [competitor_semantic_pack]
+    acceptance: [intent_fit_checked, evidence_saved, exclusions_explained]
+    verifier:
+      type: hybrid
+      checks: [source_and_coverage_counts, independent_competitor_fit_review]
+
+  - id: select-semantic-competitors
+    title: Отбор семантических конкурентов
+    group: semantics
+    owner_skill: content-semantic-analysis
+    critical: true
+    max_executions: 3
+    inputs: [query_set, serp_pool, project_boundaries]
+    outputs: [selected_competitors, exclusions]
+    acceptance: [page_type_and_intent_fit, user_page_excluded, selection_reasons_explicit]
+    verifier:
+      type: hybrid
+      checks: [selection_rules_and_counts, independent_intent_fit_review]
+
+  - id: validate-keyword-demand
+    title: Проверка спроса и значимости запросов
+    group: semantics
+    owner_skill: content-semantic-analysis
+    critical: true
+    max_executions: 3
+    inputs: [query_set, available_demand_evidence]
+    outputs: [demand_dispositions]
+    acceptance: [source_and_date_recorded, unavailable_data_not_invented, priorities_explained]
+    verifier:
+      type: hybrid
+      checks: [demand_source_reconciliation, independent_priority_review]
+
+  - id: generate-seo-task
+    title: Формирование собственного SEO ТЗ
+    group: semantics
+    owner_skill: content-semantic-analysis
+    critical: true
+    max_executions: 3
+    inputs: [query_set, selected_competitors, competitor_semantic_pack, demand_dispositions]
+    outputs: [seo_tz_contract]
+    acceptance: [complete_requirement_inventory, intent_and_volume_guidance, no_unverified_exact_stuffing, generated_tz_inline_v1_compatibility_explicit_until_internal_v2_generator, sealed_generated_task_is_hash_bound_and_deterministically_projected_to_normalized_intake_before_semantic_fitness]
+    verifier:
+      type: hybrid
+      checks: [contract_and_inventory_validation, independent_tz_quality_review]
+
+  - id: review-semantic-fitness
+    title: Первичный отбор и условная независимая перепроверка семантики
+    group: semantics
+    owner_skill: content-semantic-analysis
+    critical: true
+    max_executions: 3
+    inputs: [seo_tz_contract, material_request_context]
+    outputs: [semantic_fitness_candidate, semantic_fitness_model_projection, semantic_fitness_model_review_as_primary_selection, independent_review_gate, semantic_fitness_independent_review_projection_when_triggered, semantic_fitness_independent_review_when_triggered, semantic_fitness_review]
+    acceptance:
+      - every_source_phrase_gets_one_primary_verdict
+      - exact_duplicates_clear_noise_and_service_metadata_closed_deterministically
+      - semantic_owner_performs_primary_selection_and_is_not_independent
+      - primary_model_receives_only_materialized_residual_projection_never_internal_candidate
+      - full_validated_primary_selection_embedded_or_file_bound_not_hash_only
+      - no_blanket_keep_fallback
+      - keep_review_reject_primary_verdicts_reason_coded
+      - item_verdicts_frozen_before_review_gate_calculation
+      - large_primary_projection_is_split_into_closed_fresh_reviewer_chunks
+      - large_independent_projection_is_split_into_closed_fresh_reviewer_chunks
+      - no_more_than_three_semantic_review_chunks_run_concurrently
+      - parent_agent_never_classifies_or_repairs_chunk_rows
+      - every_chunk_covers_exactly_its_projection_once
+      - merged_chunk_review_restores_exact_parent_inventory_and_order
+      - rotating_template_banks_covering_most_rows_are_rejected
+      - exact_duplicate_copies_inherit_canonical_primary_verdict
+      - independent_review_required_iff_primary_review_count_gt_zero
+      - primary_keep_and_reject_are_frozen_before_independent_review
+      - independent_projection_contains_primary_review_rows_only
+      - no_independent_reviewer_when_no_primary_review_exists
+      - independent_review_artifact_null_when_gate_false
+      - independent_reviewer_identity_verified_when_gate_true
+      - high_path_has_exactly_producer_and_one_independent_checker_identity
+      - conditional_review_is_not_blind_first_because_primary_result_is_required_context
+      - independent_projection_contains_compact_whole_phrase_cluster_id_text_type_and_primary_verdict
+      - cluster_item_ids_alone_are_insufficient
+      - independent_decisions_cover_disputed_rows_only
+      - full_validated_independent_review_embedded_or_file_bound_when_triggered
+      - every_triggered_item_closed_by_independent_review
+      - unresolved_final_review_blocks_only_after_required_independent_review
+      - morphology_case_grammar_and_word_order_never_determine_fitness
+      - source_phrase_is_not_exact_match_requirement
+      - only_unrecoverable_or_off_scope_noise_rejected
+      - duplicate_source_item_ids_preserved
+    verifier:
+      type: deterministic
+      conditional_agent_review:
+        threshold: any_primary_review
+        comparison: primary_review_count_greater_than_zero
+        numerator: [REVIEW]
+        denominator: not_applicable
+        integer_decision: primary_review_count > 0
+        zero_total: not_required
+        projection_scope: primary_review_source_phrases_only
+        context_scope: compact_whole_phrase_cluster_with_item_id_text_type_and_primary_verdict
+      checks: [candidate_primary_selection_and_task_context_hash_binding, primary_model_projection_and_task_context_hash_binding, deterministic_disposition_and_residual_shortlist_partition, complete_primary_item_reconciliation, closed_chunk_projection_parent_hash_inventory_and_merge_order, parent_authored_chunk_review_forbidden, repeated_template_bank_combined_coverage_gate, nested_primary_bytes_hash_revalidation, primary_item_verdict_freeze_precedes_gate_calculation, primary_review_only_independent_gate_recomputed_from_primary, no_reviewer_without_disputed_primary_review, independent_identity_complete_primary_review_and_whole_cluster_context_reconciliation, nested_independent_bytes_hash_revalidation_when_triggered, primary_to_final_verdict_lineage_and_restore_to_keep_support, hard_empty_reject_and_duplicate_canonical_alignment, blanket_keep_rejection, forbidden_surface_form_reason_check, conditional_independent_contextual_semantic_idea_review]
+
+  - id: analyze-semantic-architecture
+    title: Анализ семантической архитектуры
+    group: semantics
+    owner_skill: content-semantic-analysis
+    critical: true
+    max_executions: 3
+    inputs: [semantic_architecture_projection]
+    outputs: [semantic_architecture_draft, semantic_design, aspect_map, ownership_map, conflict_log]
+    acceptance: [model_input_contains_no_raw_rows_or_payloads, model_authors_compact_aspects_not_full_source_id_ownership_or_coverage_ledgers, runtime_finalizer_binds_every_projected_item_exactly_once_and_builds_schema_v3, projection_hash_bound_to_intake_query_and_fitness_review, service_competitor_volume_ignored_and_advisory_items_auto_disposed, request_bootstrap_queries_are_deterministically_rebound_to_final_keep_or_model_owned_generated_requirements_after_fitness, prefitness_query_source_ids_pruned_to_final_keep_or_model_owned_requirements, query_rows_with_no_allowed_sources_or_empty_content_dropped, no_query_or_aspect_references_final_non_keep_item, model_owns_only_actual_semantic_requirements, complete_item_reconciliation, only_keep_phrases_enter_ownership, every_implemented_requirement_has_meaning_and_owner, model_item_count_is_provenance_not_occurrence_quota, equivalent_source_item_ids_may_share_one_aspect_and_natural_realization_without_provenance_loss, item_count_alone_never_creates_density_blocker, intent_conflicts_exposed, cannibalization_boundaries_defined, every_aspect_adds_distinct_reader_value]
+    verifier:
+      type: hybrid
+      checks: [semantic_architecture_projection_schema_hash_and_reconciliation, query_source_id_final_fitness_membership_and_nonempty_rows, independent_full_semantic_architecture_review]
+
+  - id: design-semantic-strategy
+    title: Проектирование семантической стратегии
+    group: semantics
+    owner_skill: content-semantic-analysis
+    critical: true
+    max_executions: 3
+    inputs: [aspect_map, semantic_fitness_review, task_business_contract]
+    outputs: [semantic_strategy, research_units, coverage_contract, writer_ready_semantic_pack]
+    acceptance: [important_items_implemented_or_blocked, target_blocks_bound, one_stable_research_unit_id_per_future_semantic_or_content_block, research_units_nonempty_and_available_to_research_before_blueprint, natural_use_rules_defined, shared_realization_policies_declared_once, exact_match_not_required, semantic_concept_and_source_provenance_preserved, normalized_importance_preserved_when_present, true_topic_core_declared_in_main_semantic_item_ids, tiered_coverage_and_density_policy_compiled_before_writer_handoff, one_word_count_bound_delivery_budget_shared_by_phrase_concepts_and_residual_lemmas, equivalent_phrase_concepts_within_one_aspect_consume_one_delivery_slot, residual_lemmas_use_only_remaining_delivery_capacity, approved_phrases_selected_before_zonal_lemmas, trimmed_literal_contiguous_intersection_closes_lemma_through_approved_phrase, only_semantic_design_selected_residual_txt_h_lemmas_above_40_with_coverage_contract_reach_writer, ignored_context_advisory_exclude_and_not_applicable_residual_lemmas_remain_planning_only, blocked_or_defer_user_decision_residual_lemma_blocks_pack_instead_of_becoming_writer_requirement, all_other_zonal_lemmas_remain_planning_provenance, a_and_ui_items_preserved_but_ignored_for_copy_optimization, semantic_fitness_is_only_relevance_owner, strategy_validation_checks_distribution_without_reopening_relevance, compact_strategy_validation_covers_every_active_and_excluded_item, editorial_instructions_bound_into_semantic_task_context, unchanged_failed_strategy_repair_does_not_consume_execution, passed_semantic_fitness_attempt_recorded_in_integrity_valid_run_pack, semantic_design_queries_and_aspects_reference_only_final_keep_or_model_owned_requirements, semantic_design_and_writer_ready_have_no_empty_query_or_aspect_rows, writer_ready_pack_contains_residual_zonal_lemmas_txt_h_directives_keep_phrases_intersections_concepts_ownership_coverage_strategy_aspects_queries_volume_guidance_and_optimization_policy, writer_ready_pack_excludes_review_and_reject_phrases, writer_ready_unresolved_review_count_is_zero, low_path_primary_review_counted_as_excluded_review_not_unresolved, high_path_excluded_review_count_is_zero, reviewed_count_equals_keep_plus_reject_plus_excluded_review, writer_ready_pack_bound_to_intake_design_and_review_hashes]
+    verifier:
+      type: deterministic
+      checks: [full_inventory_mapping, writer_ready_semantic_pack_schema_hash_verdict_filter_query_aspect_membership_design_selection_coverage_contract_and_review_count_equation, recorded_semantic_fitness_runtime_attestation, deterministic_distribution_and_exclusion_validation_without_relevance_recheck]
+
+  - id: verify-semantic-output
+    title: Финальная проверка семантики
+    group: semantics
+    owner_skill: content-semantic-analysis
+    critical: true
+    max_executions: 3
+    inputs: [final_content_or_simple_writer_candidate, normalized_semantic_intake_when_tz_present, semantic_design_when_tz_present, writer_ready_semantic_pack, submitted_semantic_coverage_report, compact_semantic_brief_when_compact_without_tz]
+    outputs: [semantic_coverage_report, final_semantic_reconciliation, model_review_projection, tz_completion_report, semantic_term_lock_promotion_receipt]
+    acceptance: [read_only_no_content_rewrite, semantic_idea_coverage_with_item_provenance_or_compact_brief, bounded_phrase_morphology_and_lemma_reordering_close_deterministically, unmatched_phrase_requires_independent_semantic_review, deterministic_residual_lemma_evidence_feeds_tiered_coverage_gate_without_non_main_density_pressure, semantic_design_excluded_residual_lemmas_and_directives_are_planning_only_in_full_reconciliation, approved_phrase_intersection_lemma_has_no_separate_gate, intersection_report_maps_lemma_to_phrase_and_verified_phrase_location, phrase_importance_80_100_has_full_item_coverage_and_80_percent_bounded_density_target, phrase_importance_40_80_has_80_percent_item_coverage_and_50_percent_bounded_density_target, importance_below_40_has_no_mechanical_add_gate, unscored_lemmas_have_80_percent_coverage_without_density_unscored_phrases_have_70_percent_coverage_and_50_percent_density, main_semantic_items_target_full_bounded_density, raw_delta_is_capped_to_three_non_main_phrase_five_main_and_one_non_main_residual_lemma_occurrences, a_and_ui_and_reduction_only_items_excluded_from_add_gate, density_aliases_deduplicated_by_semantic_concept_and_aggregate_target_scaled_to_measured_word_count, excess_occurrences_cannot_improve_density_credit, group_targets_pass_stops_optimization_without_forcing_every_medium_unscored_or_low_item, inflection_reordering_and_natural_paraphrase_allowed, every_source_item_id_closed_exactly_once_when_tz_present, auto_disposed_and_reject_items_closed_without_model, keep_phrase_requires_deterministic_bounded_match_or_independent_covered_or_missing_verdict, semantic_only_covered_verdict_has_quote_or_span_locatable_in_final_content, passed_exact_sha_completion_promotes_verified_lexical_morphological_and_semantic_span_term_locks, failed_simple_writer_candidate_cannot_expand_term_locks, model_review_projection_contains_only_unresolved_exceptions, deterministic_coverage_is_rebuilt_from_exact_final_text_and_saved_as_separate_artifact, writer_ready_pack_is_canonically_rebuilt_from_intake_and_design, every_selected_phrase_and_residual_zonal_lemma_appears_once_in_tz_completion_report, missing_low_priority_item_recorded_without_individual_blocker, reconciliation_hash_bound_to_intake_design_fitness_writer_pack_coverage_and_final_content_when_tz_present, tz_completion_rebuild_requires_intake_design_writer_pack_rebuilt_coverage_and_reconciliation_when_tz_present, no_source_tz_raw_rows_or_payload_in_model_input_or_reconciliation, naturalness_not_sacrificed, semantic_budget_allows_two_writer_returns_per_acceptance_lineage_survives_content_revision_invalidation_and_resets_only_after_exact_sha_pass, final_report_bound_to_exact_content_hash, semantic_completion_step_actually_executed_not_inferred_from_other_checks, no_final_redundancy_report_owned_or_accepted_by_semantic_completion]
+    verifier:
+      type: hybrid
+      checks: [final_semantic_reconciliation_schema_hash_and_exhaustive_source_item_join, model_review_projection_unresolved_only_and_binding_equality, canonical_writer_ready_pack_rebuild_from_intake_and_design, exact_text_rebuilt_coverage_artifact_binding, writer_ready_pack_inventory_provenance_and_zonal_lemma_reconciliation, no_source_tz_or_raw_model_load, diagnostic_phrase_morphology_report_with_verified_locations, tz_completion_report_schema_hash_content_pack_and_reconciliation_binding, tz_completion_report_schema_hash_content_intake_design_pack_coverage_and_reconciliation_binding, group_target_stop_without_per_item_low_priority_loop, no_final_redundancy_artifact_or_dedicated_redundancy_subagent, no_separate_post_writer_semantic_acceptance_outside_final_quality_check]
+
+  - id: optimize-semantic-coverage
+    title: Исправление семантического покрытия
+    legacy_callable: true
+    active_default_route: false
+    group: semantics
+    owner_skill: content-semantic-analysis
+    critical: true
+    max_executions: 3
+    inputs: [edited_content, coverage_contract, semantic_findings]
+    outputs: [semantic_candidate, semantic_candidate_typography_report, semantic_candidate_citation_projection_report]
+    acceptance: [missing_semantic_ideas_closed_naturally, tier_targets_prioritized_main_then_high_then_required_share_of_medium_and_unscored, low_priority_items_not_mechanically_forced, stop_adding_after_group_and_main_targets_pass, individual_medium_unscored_and_low_rows_do_not_extend_a_passing_group, a_and_ui_ignored_for_copy_optimization, source_surface_form_not_forced, free_inflection_word_order_and_syntax_preserved, intent_and_readability_preserved, typography_and_public_citation_projection_preserved, no_keyword_stuffing, semantic_redundancy_not_reintroduced]
+    verifier:
+      type: hybrid
+      checks: [diagnostic_phrase_morphology_density_typography_and_citation_guard, independent_semantic_idea_and_naturalness_review]
+
+  - id: research-evidence
+    title: Исследование и доказательная база
+    group: production
+    owner_skill: content-research
+    critical: true
+    max_executions: 3
+    inputs: [semantic_strategy_research_units, task_business_contract, resolved_research_profile, knowledge_index_snapshot]
+    outputs: [research_evidence_bundle, research_query_plan, source_ledger, claim_map, contradiction_log, writer_research_handoff, rating_research_when_rating, compact_semantic_brief_when_compact_route]
+    acceptance: [every_semantic_or_content_block_is_one_research_unit, exactly_two_web_searches_executed_per_research_unit, general_web_query_executed_without_domain_pinning_per_unit, official_or_primary_query_executed_independently_per_unit, knowledge_base_catalog_assessed_before_queries, available_project_knowledge_searched_once_per_unit, knowledge_queries_express_semantic_information_needs_not_exact_keywords, knowledge_search_limited_to_company_experience_product_knowledge_and_instructions, missing_or_insufficient_knowledge_explicitly_skipped_with_reason, every_official_domain_filter_directly_bound_to_claim_ids, source_ranking_is_claim_relevance_first, no_default_official_or_platform_vendor_bias, research_unit_coverage_counts_reconciled, writer_research_handoff_covers_every_unit_and_binds_business_semantic_and_source_evidence, rating_research_has_requested_eligible_candidate_count_when_rating, every_rating_candidate_has_general_and_official_queries_and_current_availability_capability_and_pricing_evidence, standalone_has_no_knowledge_search, claims_linked_to_sources, freshness_recorded, contradictions_not_hidden]
+    verifier:
+      type: hybrid
+      checks: [research_profile_block_plan_knowledge_and_handoff_runtime_attestation, research_unit_and_search_count_reconciliation, ledger_reconciliation, independent_source_quality_review]
+
+  - id: fact-check-claims
+    title: Фактчек утверждений
+    group: production
+    owner_skill: content-research
+    critical: true
+    max_executions: 3
+    inputs: [candidate_claims, source_ledger]
+    outputs: [claim_ledger, corrections, unresolved_claims]
+    acceptance: [business_claim_policy_recomputed_from_content, caller_false_never_disables_commercial_brand_price_term_guarantee_result_offer_or_cta_checks, every_material_claim_disposed, calculations_rechecked, unsupported_claims_removed_or_blocked]
+    verifier:
+      type: hybrid
+      checks: [claim_evidence_join_and_calculations, independent_fact_checker]
+
+  - id: compile-writer-policy-bundle
+    title: Сборка единого пакета правил для writer
+    group: production
+    owner_skill: content-writing
+    critical: true
+    max_executions: 3
+    inputs: [compiled_style_instruction_pack, resolved_language_policy, resolved_humanization_profile, resolved_author_policy, direct_user_and_project_instructions]
+    outputs: [writer_policy_bundle]
+    acceptance: [schema_valid, all_five_policy_components_present_and_hash_bound, resolved_punctuation_usage_is_exactly_strict_soft_or_free_and_available_before_blueprint, strict_default_recommended_or_explicit_user_choice_preserved, editorial_variation_policy_embedded_in_compiled_style_component, editorial_variation_policy_is_advisory_only, editorial_instructions_separate_from_verbatim_constraints, only_explicit_exact_or_verbatim_requests_enter_verbatim_constraints, available_before_blueprint_and_first_draft]
+    verifier:
+      type: deterministic
+      checks: [writer_policy_bundle_schema_component_hash_and_bundle_hash_validation]
+
+  - id: build-content-blueprint
+    title: Сборка контентного blueprint
+    group: production
+    owner_skill: content-writing
+    critical: true
+    max_executions: 3
+    inputs: [writer_semantic_projection_bound_to_writer_ready_semantic_pack, compact_semantic_brief_when_compact_without_tz, claim_ledger, task_business_contract, writer_policy_bundle]
+    outputs: [content_blueprint, structure_semantic_redundancy_report]
+    acceptance: [writer_ready_semantic_pack_hash_and_schema_valid, all_required_semantic_items_owned_without_raw_tz_load, all_required_blocks_owned, evidence_and_business_rules_bound, applicable_style_article_and_paragraph_patterns_available_before_blueprint_but_only_explicit_mandatory_rules_gate, editorial_presentation_form_chosen_by_reader_need_without_format_quota, functional_list_remains_available_for_real_enumeration, natural_sentence_and_paragraph_contrast_recommended_without_mechanical_alternation_or_numeric_distribution, style_calibration_recommendations_available_but_nonblocking, family_function_preserved, every_block_has_reader_job_main_claim_and_new_information_as_planning_metadata_not_uniform_prose_recipe, all_block_pairs_adjudicated, no_unresolved_semantic_duplicate_or_overlap]
+    verifier:
+      type: hybrid
+      dedicated_subagent: true
+      reviewer_skill: content-semantic-redundancy-review
+      checks: [coverage_matrix, exhaustive_hash_bound_blueprint_redundancy_review, independent_blueprint_review]
+
+  - id: develop-author-layer
+    title: Формирование практического авторского слоя
+    group: production
+    owner_skill: content-author-layer
+    critical: true
+    max_executions: 3
+    inputs: [approved_authors, evidence, requested_experience_mode]
+    outputs: [author_layer_pack]
+    acceptance: [no_invented_clients_tests_or_results, first_person_requires_author_confirmation, composite_voice_disclosed]
+    verifier:
+      type: hybrid
+      checks: [provenance_and_first_person_rules, independent_experience_integrity_review]
+
+  - id: write-content
+    title: Написание материала
+    group: production
+    owner_skill: content-writing
+    critical: true
+    max_executions: 3
+    inputs: [content_blueprint, writer_semantic_projection_bound_to_writer_ready_semantic_pack, writer_policy_bundle, task_business_contract, writer_research_handoff, resolved_research_profile]
+    outputs: [draft, simple_final_candidate, draft_typography_report, draft_citation_projection_report, simple_route_semantic_term_lock_promotion_receipt]
+    acceptance: [writer_policy_bundle_hash_valid_and_bound_before_generation, task_business_contract_semantic_strategy_and_research_evidence_hashes_consumed_before_generation, writer_reads_compact_semantic_projection_not_full_registry, writer_research_handoff_covers_every_planned_block, writer_receives_no_raw_project_knowledge_context, personal_knowledge_never_becomes_team_or_company_experience, standalone_has_no_knowledge_context, blueprint_implemented, simple_draft_and_combined_self_edit_share_one_writer_execution_without_separate_editorial_agent, existing_semantic_term_locks_preserved, simple_or_custom_route_without_editor_promotes_all_deterministically_covered_writer_ready_items_after_acceptance, protected_facts_preserved, no_unapproved_invention, explicit_mandatory_editorial_constraints_applied_and_advisory_recommendations_considered_without_forcing, verbatim_handling_only_for_explicit_constraints, public_research_links_follow_explicit_projection, strict_punctuation_profile_is_hard_gate, strict_repair_rebuilds_sentences_instead_of_deleting_marks, soft_and_free_punctuation_profiles_remain_advisory, emphasis_doubt_and_irony_allowed_without_quotes_added_only_for_effect_in_every_mode, genuine_list_and_its_introductory_colon_remain_available, lists_and_other_forms_used_when_they_improve_reader_task_without_quota, natural_sentence_and_paragraph_contrast_and_repeated_syntax_reviewed_editorially_without_numeric_targets_or_mechanical_alternation, russian_paired_dash_and_quote_inventory_is_advisory_and_unpaired_quotes_block_as_malformed]
+    verifier:
+      type: deterministic
+      checks: [writer_policy_business_semantic_research_consumption_receipt_and_objective_constraints_protected_spans_typography_and_citation_projection]
+
+  - id: edit-content
+    title: Единый редакторский и семантический проход
+    group: production
+    owner_skill: content-language-humanization
+    critical: true
+    max_executions: 3
+    inputs: [draft, writer_policy_bundle, writer_ready_semantic_pack, coverage_contract, checker_findings]
+    outputs: [final_content, editorial_semantic_report, final_typography_report, final_citation_projection_report, semantic_term_lock_promotion_receipt]
+    acceptance: [humanization_language_editing_and_semantic_optimization_completed_in_one_pass, writer_policy_bundle_reused, existing_semantic_term_locks_preserved_before_acceptance, accepted_editor_candidate_advances_lock_baseline_and_adds_all_deterministically_covered_writer_ready_items, prior_locks_never_removed_by_promotion, missing_semantic_ideas_closed_naturally, source_surface_form_not_forced, findings_closed, claims_and_semantics_rechecked, typography_and_public_citation_projection_rechecked, selected_punctuation_usage_and_rhetorical_intent_reviewed_functionally_without_per_sign_gate, list_format_rhythm_paragraph_contrast_and_syntax_findings_remain_editorial_recommendations, no_mechanical_alternation_or_numeric_style_quota, no_rewrite_only_to_meet_style_or_punctuation_recommendation, no_keyword_stuffing, no_new_regressions]
+    verifier:
+      type: deterministic
+      checks: [regression_suite_with_semantic_coverage_typography_and_citation_projection]
+
+  - id: verify-commercial-page
+    title: Проверка коммерческой страницы
+    group: specialization
+    owner_skill: content-writing
+    critical: true
+    max_executions: 3
+    inputs: [final_content, offer_contract]
+    outputs: [commercial_page_report]
+    acceptance: [offer_proof_objections_and_cta_present, protected_structure_preserved, page_not_article]
+    verifier:
+      type: deterministic
+      checks: [required_commercial_block_coverage, offer_contract_and_conversion_function_reconciliation, no_separate_post_writer_commercial_reviewer]
+
+  - id: render-delivery-html
+    title: Сборка HTML-представления материала
+    group: production
+    owner_skill: content-writing
+    critical: true
+    max_executions: 3
+    inputs: [final_content, content_blueprint, page_function, visual_manifest]
+    outputs: [delivery_html, delivery_html_manifest]
+    acceptance: [html_delivery_only_when_requested, complete_utf8_html5_document, accepted_canonical_content_preserved, page_function_preserved, no_reader_facing_markdown_residue, relative_visual_paths_only, delivery_html_manifest_binds_content_and_visual_hashes]
+    verifier:
+      type: hybrid
+      checks: [html_manifest_schema_hash_path_and_asset_binding, html_structure_safety_and_markdown_residue_check, independent_html_fidelity_review]
+
+  - id: calculate-and-verify-rating
+    title: Расчёт и проверка рейтинга
+    group: specialization
+    owner_skill: content-writing
+    critical: true
+    max_executions: 3
+    inputs: [sealed_rating_research_candidate_universe, frozen_methodology_contract, evidence_catalog, evidence_to_score_rationales]
+    outputs: [rating_calculation, ranking_order, methodology_report, tie_check, sensitivity_check]
+    acceptance: [candidate_universe_frozen_before_scoring, requested_candidate_universe_size_matches_calculation, eligibility_rule_explicit_and_applied_to_every_candidate, criteria_weights_and_rubric_frozen_before_scoring, every_score_has_source_bound_rationale, deterministic_recalculation_passes, tie_policy_applied, weight_sensitivity_check_completed, unstable_or_tied_winner_disclosed, no_manipulated_winner]
+    verifier:
+      type: hybrid
+      checks: [requested_candidate_count_runtime_attestation, independent_recalculation, evidence_to_score_traceability, tie_and_sensitivity_recalculation, independent_methodology_review]
+
+  - id: plan-content-series
+    title: Планирование серии текстов
+    group: series
+    owner_skill: content-series-batch
+    critical: true
+    max_executions: 3
+    inputs: [series_request, context_binding]
+    outputs: [series_pack, human_shared_structure, series_structure_report, series_member_structure_bindings]
+    acceptance: [one_shared_structure_for_all_pages, same_block_types_order_and_levels_expected_not_penalized, no_item_specific_block_set_for_formal_uniqueness, unique_text_meaning_heading_wording_query_clusters_reader_jobs_and_angles, fact_core_checked_once, create_update_resolved_without_unknown_default, canonical_owner_values_are_series_item_ids, atomic_series_state_revision, recorded_series_pack_matches_current_atomic_revision]
+    verifier:
+      type: hybrid
+      checks: [shared_structure_hash_and_approval_basis, no_item_specific_structure, all_member_bindings_share_report_one, no_local_member_redundancy_gate]
+
+  - id: verify-content-series
+    title: Проверка различимости серии
+    group: series
+    owner_skill: content-series-batch
+    critical: true
+    max_executions: 3
+    inputs: [all_series_materials, series_pack, series_structure_report, series_member_structure_bindings]
+    outputs: [series_final_portfolio_report, series_final_verdict, series_report_binding]
+    acceptance: [all_within_page_h2_pairs_judged, all_cross_page_pairs_judged, pair_specific_reasons, common_fact_core_excluded_from_cross_page_scoring, exactly_two_physical_series_reports, portfolio_report_and_full_series_acceptance_same_checker_execution, no_second_independent_content_reviewer_after_portfolio_review, runtime_final_status]
+    verifier:
+      type: hybrid
+      dedicated_subagent: true
+      reviewer_skill: content-semantic-redundancy-review
+      checks: [complete_within_and_cross_pair_inventory_in_one_report, independent_portfolio_review, shared_report_hash_binding_for_all_members, zero_member_local_reports, no_2n_plus_2_topology]
+
+  - id: manage-series-reuse
+    title: Управление переиспользованием в серии
+    group: series
+    owner_skill: content-series-batch
+    critical: true
+    max_executions: 3
+    inputs: [series_pack, available_shared_artifacts]
+    outputs: [reuse_dispositions, series_structure_diff, atomic_series_state_revision]
+    acceptance: [shared_fact_core_only, scoped_business_claims, new_axes_force_delta_or_fresh_work, reapproval_only_for_intent_promise_cta_or_major_structure]
+    verifier:
+      type: hybrid
+      checks: [compatibility_and_source_hashes, independent_reuse_scope_review]
+
+  - id: plan-content-visuals
+    title: Планирование визуалов
+    group: visuals
+    owner_skill: content-visuals
+    critical: false
+    max_executions: 3
+    inputs: [content_blueprint, visual_profile, platform_capabilities]
+    outputs: [visual_plan, visual_to_content_matrix]
+    acceptance: [every_visual_has_job_and_format, no_decorative_overproduction, data_sources_bound]
+    verifier:
+      type: hybrid
+      checks: [matrix_and_capability_validation, independent_visual_utility_review]
+
+  - id: generate-raster-visuals
+    title: Генерация raster AI-визуалов
+    group: visuals
+    owner_skill: content-visuals
+    critical: false
+    max_executions: 3
+    inputs: [visual_plan, visual_profile, image_generation_capability]
+    outputs: [raster_assets_or_prompts]
+    acceptance: [generator_used_when_available, prompt_fallback_honest, brand_and_safety_rules_met]
+    verifier:
+      type: agent
+      checks: [independent_visual_match_and_artifact_review]
+
+  - id: select-visual-format
+    title: Выбор формата визуала
+    group: visuals
+    owner_skill: content-visuals
+    critical: true
+    max_executions: 3
+    inputs: [visual_job, data_precision, platform_capabilities]
+    outputs: [format_decision]
+    acceptance: [raster_for_concept_svg_for_structure_chart_for_numbers, fallback_explicit]
+    verifier:
+      type: deterministic
+      checks: [format_selection_rules_and_capability_check]
+
+  - id: create-svg-or-chart
+    title: Создание SVG-инфографики или точного графика
+    group: visuals
+    owner_skill: content-visuals
+    critical: true
+    max_executions: 3
+    inputs: [visual_spec, verified_data]
+    outputs: [svg_master, optional_derivatives]
+    acceptance: [labels_and_values_exact, responsive_viewbox, safe_svg]
+    verifier:
+      type: hybrid
+      checks: [svg_structure_and_data_recalculation, independent_readability_review]
+
+  - id: verify-content-visuals
+    title: Проверка визуального пакета
+    group: visuals
+    owner_skill: content-visuals
+    critical: true
+    max_executions: 3
+    inputs: [visual_manifest, final_content, immutable_visual_candidate_bindings]
+    outputs: [visual_qa_report]
+    acceptance: [facts_labels_files_and_alt_reconcile, no_stale_assets_inside_manifest_bound_asset_roots, content_links_valid, every_asset_binds_exact_passed_producer_candidate_hash, changed_working_asset_requires_new_attempt_and_invalidates_final_acceptance]
+    verifier:
+      type: hybrid
+      blind_first: true
+      checks: [manifest_file_svg_and_alt_validation, independent_visual_content_review]
+
+  - id: final-quality-check
+    title: Финальная независимая приемка
+    group: control
+    owner_skill: content-quality-control
+    critical: true
+    max_executions: 3
+    inputs: [final_candidate, all_required_step_reports, step_evidence_manifest, writer_policy_bundle, final_semantic_reconciliation_or_compact_semantic_verdict, tz_completion_report, final_typography_report, typography_exception_review, final_citation_projection_report, resolved_language_policy, resolved_research_profile, business_claim_policy, structure_semantic_redundancy_report, visual_manifest, visual_qa_report, delivery_html, delivery_html_manifest, delivery_target, conditional_release_persistence_evidence]
+    outputs: [final_semantic_redundancy_report, final_verdict, blocker_list, accepted_final_sha256, handoff_permission, achieved_readiness]
+    acceptance: [all_required_gates_reconstructed_from_files, checker_independent_from_writer_and_editorial_executor, no_prior_independent_post_writer_content_acceptance, final_repetition_review_and_full_material_acceptance_are_one_coordinated_final_check, final_repetition_report_and_full_material_acceptance_produced_by_one_checker_execution, series_final_quality_reuses_portfolio_checker_result_without_new_content_review, verify_semantic_output_does_not_own_or_preapprove_final_redundancy, writer_policy_bundle_current_and_hash_bound, final_semantic_reconciliation_or_compact_semantic_verdict_valid_and_passed, tz_completion_report_valid_current_exhaustive_and_actually_produced_by_verify_semantic_output_on_accepted_hash, tz_completion_evidence_includes_full_intake_design_pack_rebuilt_coverage_and_reconciliation_chain_when_tz_present, duplicate_structure_or_architecture_pass_cannot_substitute_for_semantic_completion, tiered_coverage_density_main_and_a_ui_exclusion_recomputed, passing_group_and_main_targets_stop_optimization_without_per_item_low_priority_repair_loop, every_source_semantic_item_closed_once_when_tz_present, no_unresolved_semantic_exception, business_claim_policy_matches_content_and_false_flag_cannot_waive_it, final_typography_recomputed_on_accepted_sha, strict_punctuation_obvious_overuse_blocks_without_per_sign_review, soft_and_free_punctuation_usage_remain_editorial, individual_paired_occurrences_are_nonblocking, malformed_unpaired_quote_blocks, emphasis_doubt_and_irony_without_scare_quotes_preserves_rhetorical_intent, genuine_list_or_introductory_colon_not_blocked_by_strict_overuse_gate, strict_punctuation_repair_rebuilds_affected_sentences_without_mechanical_glyph_edits, unapplied_list_format_rhythm_or_paragraph_contrast_recommendation_cannot_block, public_research_links_follow_explicit_projection, exactly_two_required_redundancy_reports_structure_and_final_current_and_independent, dedicated_semantic_subagent_identity_verified, exhaustive_h2_pair_count_or_valid_single_unit_zero_pair_verified, accepted_final_sha256_matches_candidate, active_visual_assets_bind_exact_passed_producer_candidates_and_current_working_bytes, requested_html_delivery_preserves_page_function_and_accepted_content, gap_scope_reports_blocking_now_blocked_steps_and_can_continue_steps, global_blocked_only_when_no_independent_step_can_continue, elapsed_time_only_from_runtime_timestamps, no_promised_timer_or_unrecorded_eta, review_ready_does_not_require_recovery_or_durable_receipts, release_ready_requires_material_and_recovery_persistence, no_unresolved_blocker]
+    verifier:
+      type: hybrid
+      dedicated_subagent: true
+      reviewer_skill: content-semantic-redundancy-review
+      checks: [final_semantic_reconciliation_schema_hash_bindings_and_exact_join, tz_completion_report_hash_location_volume_and_inventory_binding, tz_completion_report_full_dependency_hash_location_volume_and_inventory_binding, deterministic_gate_typography_and_citation_reconciliation, final_semantic_redundancy_report_hash_binding, exhaustive_h2_pair_matrix_by_dedicated_semantic_subagent, evidence_manifest_and_two_redundancy_report_hashes, evidence_manifest_full_semantic_chain_visual_candidate_and_two_redundancy_report_hashes, conditional_recovery_package_bytes_and_persistence_receipts, one_independent_execution_returns_final_redundancy_and_full_material_verdict, single_material_one_checker_execution_or_series_bound_portfolio_checker_result]
+
+  - id: run-content-batch
+    title: Поточная обработка пакета
+    group: batch
+    owner_skill: content-series-batch
+    critical: true
+    max_executions: 3
+    inputs: [task_package, platform_capacity, budget]
+    outputs: [batch_plan, isolated_run_packs, batch_dashboard]
+    acceptance: [maximum_safe_parallelism, context_isolated_per_task, failed_steps_restartable]
+    verifier:
+      type: hybrid
+      checks: [wave_and_role_separation_validation, independent_batch_plan_review]
+
+  - id: reflect-on-run
+    title: Рефлексия после материала
+    group: learning
+    owner_skill: content-reporting-learning
+    critical: false
+    max_executions: 3
+    inputs: [step_reports, user_interventions]
+    outputs: [run_observations]
+    acceptance: [failures_and_disagreements_recorded, no_rules_changed]
+    verifier:
+      type: deterministic
+      checks: [observation_schema_and_source_references]
+
+  - id: propose-improvement
+    title: Предложение улучшения
+    group: learning
+    owner_skill: content-reporting-learning
+    critical: true
+    max_executions: 3
+    inputs: [repeated_observations, current_profiles]
+    outputs: [improvement_proposal, test_plan, rollback_plan]
+    acceptance: [smallest_change_proposed, explicit_user_consent_required, optional_ab_offered_when_subjective]
+    verifier:
+      type: hybrid
+      checks: [evidence_and_scope_reconciliation, independent_risk_review]
+
+  - id: build-material-report
+    title: Формирование рабочего отчета
+    group: reporting
+    owner_skill: content-reporting-learning
+    critical: true
+    max_executions: 3
+    inputs: [run_pack, immutable_final_step_evidence_manifest, tz_completion_report, delivery_target]
+    outputs: [run_pack_finalize_receipt, material_report_json, material_report_markdown, handoff]
+    acceptance: [status_and_blockers_clear, low_level_reports_remain_diagnostic_only, review_ready_requires_passed_run_pack_finalize_receipt, gaps_scoped_as_blocking_now_blocked_steps_and_can_continue_steps, run_not_globally_blocked_while_independent_ready_step_can_continue, attempts_and_elapsed_time_derived_only_from_runtime_timestamps, missing_time_evidence_reported_as_unavailable, no_eta_timer_or_unrecorded_background_claim, standard_or_simple_detail_applied, accepted_final_sha256_visible, completed_steps_checks_and_bound_context_visible, actual_volume_and_source_guidance_visible, every_selected_phrase_and_residual_zonal_lemma_listed_once_with_compact_verified_location, phrase_closed_lemmas_listed_in_compact_intersection_map, semantic_only_closure_never_fabricates_lexical_match, accepted_verify_semantic_output_completion_is_reported_even_before_final_quality, review_ready_is_default, release_persistence_status_visible_when_requested, final_handoff_always_links_or_attaches_material_report_markdown, no_false_pass]
+    verifier:
+      type: deterministic
+      checks: [run_pack_finalize_receipt_and_final_evidence_reconciliation, step_status_artifact_context_and_tz_completion_reconciliation, scoped_gap_and_runtime_timestamp_status_reconciliation, material_report_markdown_hash_binding]

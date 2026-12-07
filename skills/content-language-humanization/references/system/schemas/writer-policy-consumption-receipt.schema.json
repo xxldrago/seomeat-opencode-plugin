@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "writer-policy-consumption-receipt.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "producer_run_id",
+    "task_business_contract_sha256",
+    "semantic_strategy_sha256",
+    "research_evidence_sha256",
+    "writer_policy_bundle_sha256",
+    "draft_candidate_sha256",
+    "consumed_before_generation"
+  ],
+  "properties": {
+    "schema_version": {"const": 2},
+    "artifact_type": {"const": "writer_policy_consumption_receipt"},
+    "producer_run_id": {"type": "string", "minLength": 1},
+    "task_business_contract_sha256": {"$ref": "#/$defs/sha256"},
+    "semantic_strategy_sha256": {"$ref": "#/$defs/sha256"},
+    "research_evidence_sha256": {"$ref": "#/$defs/sha256"},
+    "writer_policy_bundle_sha256": {"$ref": "#/$defs/sha256"},
+    "draft_candidate_sha256": {"$ref": "#/$defs/sha256"},
+    "consumed_before_generation": {"const": true}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

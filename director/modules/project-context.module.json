@@ -1,0 +1,26 @@
+{
+  "id": "project-context",
+  "version": 1,
+  "kind": "hybrid",
+  "description": "Select only relevant project facts, knowledge, author experience, style, and language constraints for the current material.",
+  "prompt": "references/modules/project-context.md",
+  "requires": [
+    "user_request",
+    "project_source_bundle"
+  ],
+  "accepts": [
+    "user_request",
+    "project_source_bundle",
+    "source_bundle",
+    "quality_checklist"
+  ],
+  "produces": {
+    "artifact_type": "project_context",
+    "format": "json",
+    "filename": "project-context.json"
+  },
+  "limits": {
+    "max_calls": 2,
+    "max_repairs": 1
+  }
+}

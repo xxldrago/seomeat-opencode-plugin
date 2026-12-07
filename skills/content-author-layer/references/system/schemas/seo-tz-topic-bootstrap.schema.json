@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "seo-tz-topic-bootstrap.schema.json",
+  "type": "object",
+  "required": ["schema_version", "artifact_type", "source_binding", "seomeat_format", "primary_topic_hint", "topic_candidates", "topic_candidate_count", "inventory_counts_by_type", "authoritative_brief", "requires_editorial_confirmation", "raw_payload_included", "bootstrap_sha256"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "seo_tz_topic_bootstrap"},
+    "source_binding": {"$ref": "seo-tz-url-projection.schema.json#/$defs/sourceBinding"},
+    "seomeat_format": {"type": "string", "minLength": 1},
+    "primary_topic_hint": {"type": ["string", "null"]},
+    "topic_candidates": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": ["item_id", "role", "text"],
+        "properties": {
+          "item_id": {"type": "string", "minLength": 1},
+          "role": {"enum": ["query_context", "recommended_phrase", "thematic_phrase"]},
+          "text": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      }
+    },
+    "topic_candidate_count": {"type": "integer", "minimum": 0},
+    "inventory_counts_by_type": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "authoritative_brief": {"const": false},
+    "requires_editorial_confirmation": {"const": true},
+    "raw_payload_included": {"const": false},
+    "bootstrap_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "additionalProperties": false
+}

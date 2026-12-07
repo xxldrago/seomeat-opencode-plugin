@@ -1,0 +1,14 @@
+{
+  "bundle_payload_algorithm": "sha256-path-null-content-null/full-skill-excluding-bundle/v2",
+  "bundle_payload_sha256": "df0d56261fae25b72f4e20c37c88f12c1e5468e37500f200821c7a8353e2e27f",
+  "implicit_invocation": false,
+  "openai_metadata_sha256": "ee5d92e9bd6c8c9be0a509186f49a7e9c239cdeb0a8809d62f8723e4b8fa9184",
+  "release_role": "owner",
+  "runtime_tree_sha256": "2e63ef31a7b0aca8c2fd21eb8736e3ca84dd09e2137aaf35efc784571b8a1e2b",
+  "schema_version": "super-uk-personal-skill-bundle/1.2",
+  "skill_instruction_sha256": "e5b469fa23e74f8266736c480d333db8246c758f3a6d2389e56b5210a3f36790",
+  "skill_name": "content-change-management",
+  "system_tree_sha256": "1f046a7a59c44a57d9d74fbb7e57810b0cd09235b2f556f38a6701870189ef5b",
+  "system_version": "1.5.43",
+  "tree_hash_algorithm": "sha256-path-null-content-null/tree-relative/v1"
+}

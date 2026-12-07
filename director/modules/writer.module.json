@@ -1,0 +1,30 @@
+{
+  "id": "writer",
+  "version": 1,
+  "kind": "ai",
+  "description": "Write one complete publication candidate in a clean context from the prepared semantic, architecture, evidence, and project artifacts.",
+  "prompt": "references/modules/writer.md",
+  "requires": [
+    "user_request"
+  ],
+  "accepts": [
+    "user_request",
+    "semantic_brief",
+    "content_blueprint",
+    "architecture_review",
+    "evidence_pack",
+    "project_context",
+    "source_bundle",
+    "quality_checklist",
+    "context_source_bundle"
+  ],
+  "produces": {
+    "artifact_type": "draft_content",
+    "format": "markdown",
+    "filename": "draft.md"
+  },
+  "limits": {
+    "max_calls": 2,
+    "max_repairs": 1
+  }
+}

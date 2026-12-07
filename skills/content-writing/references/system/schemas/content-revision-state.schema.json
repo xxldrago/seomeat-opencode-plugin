@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "content-revision-state.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "revision",
+    "current_snapshot_ref",
+    "document_sha256",
+    "prose_sha256",
+    "last_impact_report_ref",
+    "last_impact_report_sha256",
+    "last_impact_class",
+    "invalidated_steps",
+    "state_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "run_content_revision_state"},
+    "revision": {"type": "integer", "minimum": 1},
+    "current_snapshot_ref": {"type": "string", "pattern": "^artifacts/content-revisions/revision-[0-9]{4}\\.[A-Za-z0-9]+$"},
+    "document_sha256": {"$ref": "#/$defs/sha256"},
+    "prose_sha256": {"$ref": "#/$defs/sha256"},
+    "last_impact_report_ref": {
+      "oneOf": [
+        {"type": "string", "pattern": "^checks/content-impact/content-revision-[0-9]{4}/report\\.json$"},
+        {"type": "null"}
+      ]
+    },
+    "last_impact_report_sha256": {
+      "oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]
+    },
+    "last_impact_class": {
+      "type": ["string", "null"],
+      "enum": ["visual_only", "surface_only", "prose", null]
+    },
+    "invalidated_steps": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "state_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

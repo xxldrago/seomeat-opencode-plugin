@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "series-final-portfolio-report.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version", "artifact_type", "report_ordinal", "report_scope", "series_id",
+    "expected_within_page_h2_pair_count", "checked_within_page_h2_pair_count",
+    "within_page_h2_pairs", "within_page_judgments", "expected_cross_page_pair_count",
+    "checked_cross_page_pair_count", "cross_page_differentiation_pairs",
+    "cross_page_judgments", "final_portfolio_candidate_sha256", "report_topology",
+    "series_state", "blockers", "status", "report_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 3},
+    "artifact_type": {"const": "series_final_portfolio_report"},
+    "report_ordinal": {"const": 2},
+    "report_scope": {"const": "shared_series"},
+    "series_id": {"type": "string", "minLength": 1},
+    "expected_within_page_h2_pair_count": {"type": "integer", "minimum": 0},
+    "checked_within_page_h2_pair_count": {"type": "integer", "minimum": 0},
+    "within_page_h2_pairs": {"type": "array", "items": {"$ref": "#/$defs/pair"}},
+    "within_page_judgments": {"type": "array", "items": {"$ref": "#/$defs/judgment"}},
+    "expected_cross_page_pair_count": {"type": "integer", "minimum": 0},
+    "checked_cross_page_pair_count": {"type": "integer", "minimum": 0},
+    "cross_page_differentiation_pairs": {"type": "array", "items": {"$ref": "#/$defs/pair"}},
+    "cross_page_judgments": {"type": "array", "items": {"$ref": "#/$defs/judgment"}},
+    "final_portfolio_candidate_sha256": {"$ref": "#/$defs/sha256"},
+    "common_fact_core_excluded_from_cross_page_scoring": {"const": true},
+    "report_topology": {
+      "type": "object",
+      "properties": {
+        "actual_series_report_count": {"const": 2},
+        "individual_member_report_count": {"const": 0},
+        "within_and_cross_page_checks_combined_in_report_2": {"const": true}
+      },
+      "required": ["actual_series_report_count", "individual_member_report_count", "within_and_cross_page_checks_combined_in_report_2"],
+      "additionalProperties": true
+    },
+    "series_state": {
+      "type": "object",
+      "required": ["status_source", "computed_final_status"],
+      "properties": {
+        "status_source": {"const": "runtime"},
+        "computed_final_status": {"enum": ["pass", "fail", "needs_independent_review"]}
+      },
+      "additionalProperties": true
+    },
+    "blockers": {"type": "array", "items": {"type": "string"}},
+    "status": {"enum": ["pass", "fail", "needs_independent_review"]},
+    "report_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "pair": {
+      "type": "object",
+      "required": ["pair_id", "left_id", "right_id"],
+      "properties": {"pair_id": {"type": "string"}, "left_id": {"type": "string"}, "right_id": {"type": "string"}},
+      "additionalProperties": true
+    },
+    "judgment": {
+      "type": "object",
+      "required": ["pair_id", "left_id", "right_id", "classification"],
+      "properties": {
+        "pair_id": {"type": "string"}, "left_id": {"type": "string"}, "right_id": {"type": "string"},
+        "classification": {"enum": ["distinct", "useful_progression", "allowed_recap", "harmful_duplicate", "partial_overlap", "contradiction"]},
+        "pair_specific_note": {"type": "string", "minLength": 16},
+        "rationale": {"type": "string", "minLength": 16}
+      },
+      "anyOf": [{"required": ["pair_specific_note"]}, {"required": ["rationale"]}],
+      "additionalProperties": true
+    }
+  }
+}

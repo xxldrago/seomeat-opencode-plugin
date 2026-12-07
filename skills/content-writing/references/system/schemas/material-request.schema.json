@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "material-request.schema.json",
+  "type": "object",
+  "required": ["family", "operation", "topic"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
+    "family": {"enum": ["article", "commercial", "rating"]},
+    "page_function": {
+      "enum": ["informational_article", "commercial_landing", "comparison_rating"],
+      "description": "Orthogonal page purpose. It adds gates and never replaces the family graph."
+    },
+    "delivery_shape": {
+      "enum": ["markdown", "html", "html_and_markdown"],
+      "default": "markdown",
+      "description": "Orthogonal delivery format. HTML activates the registered renderer without removing family/page-function checks."
+    },
+    "operation": {"enum": ["create", "update", "series"]},
+    "mode": {"enum": ["standard", "simple"]},
+    "content_shape": {
+      "enum": ["longform", "short", "shortform", "short_description", "description", "glossary", "snippet"]
+    },
+    "content_format": {"type": "string", "minLength": 1},
+    "short_format": {"type": "boolean"},
+    "rating_candidate_count": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 100,
+      "description": "Exact complete candidate-universe size explicitly requested for a rating."
+    },
+    "delivery_target": {
+      "enum": ["review_ready", "release_ready"],
+      "default": "review_ready"
+    },
+    "context_scope": {
+      "enum": ["auto", "project", "standalone"],
+      "default": "auto"
+    },
+    "knowledge_query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "description": "Optional project-knowledge retrieval query; never a filesystem path."
+    },
+    "knowledge_scopes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["team", "personal", "client", "official", "reference"]
+      }
+    },
+    "include_personal_knowledge": {
+      "type": "boolean",
+      "default": false,
+      "description": "Must be true when personal knowledge is explicitly requested."
+    },
+    "context_inventory_status": {
+      "enum": ["available", "unavailable"],
+      "default": "available"
+    },
+    "topic": {"type": "string", "minLength": 1},
+    "language": {"type": "string", "minLength": 2},
+    "audience": {"type": "string", "minLength": 1},
+    "intent": {"type": "string", "minLength": 1},
+    "register": {"type": "string", "minLength": 1},
+    "tone": {"type": "string", "minLength": 1},
+    "editorial_instructions": {
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        }
+      ]
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "word_count": {
+          "oneOf": [
+            {"type": "integer", "minimum": 1},
+            {"type": "string", "minLength": 1},
+            {
+              "type": "object",
+              "properties": {
+                "min_words": {"type": "integer", "minimum": 1},
+                "max_words": {"type": "integer", "minimum": 1}
+              },
+              "anyOf": [
+                {"required": ["min_words"]},
+                {"required": ["max_words"]}
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "public_projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "format", "selection_status", "scope"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "format": {
+          "enum": [
+            "none",
+            "inline_markdown",
+            "numbered_footnotes",
+            "section_source_list",
+            "end_source_list"
+          ]
+        },
+        "selection_status": {"const": "explicit_user_choice"},
+        "scope": {"const": "material_claims_only"},
+        "presentation_rules": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["enabled"],
+            "properties": {"enabled": {"const": false}}
+          },
+          "then": {"properties": {"format": {"const": "none"}}}
+        },
+        {
+          "if": {
+            "required": ["enabled"],
+            "properties": {"enabled": {"const": true}}
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "inline_markdown",
+                  "numbered_footnotes",
+                  "section_source_list",
+                  "end_source_list"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "description": "Run-local reader-facing research citation choice. Include only when the user explicitly asks the final material to show links, citations, footnotes, or a source list. A request to research, verify, use, or rely on sources is internal evidence and is not opt-in."
+    },
+    "brand_specific": {"type": "boolean"},
+    "project_context_required": {"type": "boolean"},
+    "business_claims_required": {
+      "type": "boolean",
+      "description": "Caller hint. False cannot disable evidence checks inferred from commercial content, brand, price, term, guarantee, result, offer, or CTA."
+    },
+    "business_context": {
+      "type": "object",
+      "properties": {
+        "offer": {
+          "oneOf": [
+            {"type": "string", "minLength": 1},
+            {"type": "array", "minItems": 1, "items": {}},
+            {"type": "object", "minProperties": 1}
+          ]
+        },
+        "products_and_services": {
+          "oneOf": [
+            {"type": "string", "minLength": 1},
+            {"type": "array", "minItems": 1, "items": {}},
+            {"type": "object", "minProperties": 1}
+          ]
+        },
+        "proof": {
+          "oneOf": [
+            {"type": "string", "minLength": 1},
+            {"type": "array", "minItems": 1, "items": {}},
+            {"type": "object", "minProperties": 1}
+          ]
+        },
+        "conversion_action": {
+          "oneOf": [
+            {"type": "string", "minLength": 1},
+            {"type": "array", "minItems": 1, "items": {}},
+            {"type": "object", "minProperties": 1}
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "author_context": {"type": "object", "additionalProperties": true},
+    "source_tz": {
+      "oneOf": [
+        {"type": "string"},
+        {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      ]
+    },
+    "tz_format": {
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+      ]
+    },
+    "source_files": {"type": "array", "items": {"type": "string"}},
+    "attachments": {"type": "array", "items": {"type": "string"}},
+    "context_files": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "style_files": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "current_content": {"type": "string"},
+    "current_content_snapshot_ref": {"type": "string", "minLength": 1},
+    "target_url": {"type": "string", "minLength": 1},
+    "proposed_target_url": {"type": "string", "minLength": 1},
+    "target_url_evidence": {"type": "object", "additionalProperties": true},
+    "target_state_evidence": {"type": "object", "additionalProperties": true},
+    "page_url": {"type": "string", "minLength": 1},
+    "force_create": {"type": "boolean"},
+    "target_state": {"enum": ["new", "existing", "unknown"]},
+    "operation_resolution": {
+      "type": "object",
+      "required": ["target_state", "basis"],
+      "properties": {
+        "target_state": {"enum": ["new", "existing", "unknown"]},
+        "basis": {"type": "string", "minLength": 1},
+        "current_content_snapshot_ref": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "resolved_business_claims": {"type": "array", "items": {"type": "object"}},
+    "editorial_intents": {"type": "array", "items": {"type": "object"}},
+    "series_member": {"type": "boolean"},
+    "series_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "description": "Optional portable series identifier. The planner deterministically derives and exposes one when omitted."
+    },
+    "series_redundancy": {
+      "type": "object",
+      "properties": {
+        "scope": {"const": "shared_series"},
+        "owner": {"const": "series_coordinator"},
+        "local_report_count": {"const": 0},
+        "shared_report_count": {"const": 2},
+        "structure_report_ref": {"type": "string", "minLength": 1},
+        "structure_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "structure_approval_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "final_portfolio_report_ref": {"type": "string", "minLength": 1},
+        "final_portfolio_report_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      },
+      "additionalProperties": true
+    },
+    "series_structure": {"type": "object", "additionalProperties": true},
+    "custom_route": {"type": "object", "additionalProperties": true},
+    "custom_route_ref": {"type": "string", "minLength": 1},
+    "experience_required": {"type": "boolean"},
+    "requires_visuals": {
+      "type": "boolean",
+      "description": "True is a hard requirement and activates the visual branch before blueprint. False alone is not an opt-out."
+    },
+    "visuals_requested": {
+      "type": "boolean",
+      "description": "True is an explicit user request; false is an explicit opt-out."
+    },
+    "visuals_forbidden": {
+      "type": "boolean",
+      "description": "Explicitly forbids visual production when true."
+    },
+    "visuals_useful": {
+      "type": "boolean",
+      "description": "Optional explicit assessment. Omit before blueprint when usefulness is not yet known; the branch then remains deferred."
+    },
+    "visual_formats": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"enum": ["raster_ai", "raster", "raster_prompt_only", "svg", "chart", "deterministic_chart"]},
+      "description": "An explicit format request activates the visual branch."
+    },
+    "visual_request": {
+      "type": "object",
+      "properties": {
+        "type_hint": {"type": "string", "minLength": 1},
+        "numeric_data": {"type": "boolean"},
+        "exact_labels": {"type": "boolean"}
+      },
+      "additionalProperties": true,
+      "description": "Structured explicit visual brief; its presence activates the branch."
+    },
+    "visual_type_hint": {"type": "string", "minLength": 1},
+    "type_hint": {"type": "string", "minLength": 1},
+    "numeric_data": {"type": "boolean"},
+    "exact_labels": {"type": "boolean"},
+    "image_generation_available": {"type": "boolean"},
+    "capabilities": {"type": "object", "additionalProperties": true},
+    "writer_ready_semantic_pack": {"type": "object", "additionalProperties": true},
+    "semantic_evidence_current": {"type": "boolean"}
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["knowledge_scopes"],
+        "properties": {
+          "knowledge_scopes": {"contains": {"const": "personal"}}
+        }
+      },
+      "then": {
+        "required": ["include_personal_knowledge"],
+        "properties": {"include_personal_knowledge": {"const": true}}
+      }
+    }
+  ],
+  "additionalProperties": false
+}

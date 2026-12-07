@@ -1,0 +1,27 @@
+{
+  "id": "blueprint-reviewer",
+  "version": 1,
+  "kind": "ai",
+  "description": "Review every unordered H2 pair once, verify accepted-concept coverage, and return one bounded architecture verdict without reopening semantic relevance.",
+  "prompt": "references/modules/blueprint-reviewer.md",
+  "requires": [
+    "semantic_brief",
+    "content_blueprint"
+  ],
+  "accepts": [
+    "user_request",
+    "semantic_brief",
+    "content_blueprint",
+    "project_context",
+    "quality_checklist"
+  ],
+  "produces": {
+    "artifact_type": "architecture_review",
+    "format": "json",
+    "filename": "architecture-review.json"
+  },
+  "limits": {
+    "max_calls": 2,
+    "max_repairs": 1
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "persistence-receipt.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "receipt_kind",
+    "status",
+    "provider",
+    "persistent_identity",
+    "persistent_version",
+    "byte_size",
+    "sha256",
+    "byte_readback_available",
+    "receipt_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "persistence_receipt"},
+    "receipt_kind": {"enum": ["material", "recovery_package"]},
+    "status": {"const": "persisted"},
+    "provider": {"const": "configured_durable_filesystem"},
+    "persistent_identity": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)[^/]+(?:/[^/]+)*$"
+    },
+    "persistent_version": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!\\.{1,2}$)[^/\\\\]+$"
+    },
+    "byte_size": {"type": "integer", "minimum": 0},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "byte_readback_available": {"const": true},
+    "receipt_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "additionalProperties": false
+}

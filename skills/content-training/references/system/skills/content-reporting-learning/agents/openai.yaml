@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reporting and Learning"
+  short_description: "Reports results and proposes improvements"
+  default_prompt: "Use $content-reporting-learning to report the run and propose evidence-based improvements."

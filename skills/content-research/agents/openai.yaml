@@ -1,0 +1,8 @@
+interface:
+  display_name: SEOMEAT — Research and Fact-check
+  short_description: Builds evidence and verifies claims
+  default_prompt: Use $content-research to research and fact-check the material claims.
+  icon_small: assets/icon.png
+  icon_large: assets/icon.png
+policy:
+  allow_implicit_invocation: false

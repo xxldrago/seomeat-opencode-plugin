@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evidence-pack.schema.json",
+  "type": "object",
+  "required": ["sources", "claims"],
+  "properties": {
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "ref", "observed_at", "source_class"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "ref": {"type": "string", "minLength": 1},
+          "observed_at": {"type": "string", "minLength": 1},
+          "source_class": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": true
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "material", "source_ids", "status"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "text": {"type": "string", "minLength": 1},
+          "material": {"type": "boolean"},
+          "source_ids": {"type": "array", "items": {"type": "string"}},
+          "status": {"enum": ["verified", "unsupported", "contradicted", "unresolved"]},
+          "provenance": {"type": "string"},
+          "contradictions": {"type": "array", "items": {"type": "string"}},
+          "contradiction_resolution": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "editorial_guidance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["record_type", "id", "text"],
+        "properties": {
+          "record_type": {"const": "editorial_guidance"},
+          "id": {"type": "string", "minLength": 1},
+          "text": {"type": "string", "minLength": 1},
+          "rationale": {"type": "string"},
+          "applies_to": {"type": "string"},
+          "source_ids": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,14 @@
+{
+  "bundle_payload_algorithm": "sha256-path-null-content-null/full-skill-excluding-bundle/v2",
+  "bundle_payload_sha256": "b2271f6063b5faec11ddb840af280eeb56f0aa419996d4667b6ffe78a41f56a4",
+  "implicit_invocation": false,
+  "openai_metadata_sha256": "1f8ec155643b432a637df8d77a0a27aac17511dc2471b6d5b1a8df71a3202f49",
+  "release_role": "owner",
+  "runtime_tree_sha256": "2e63ef31a7b0aca8c2fd21eb8736e3ca84dd09e2137aaf35efc784571b8a1e2b",
+  "schema_version": "super-uk-personal-skill-bundle/1.2",
+  "skill_instruction_sha256": "af45e12876d88830e8aedfac104b1ddf2775e1b9ac8417639481246fe48919c9",
+  "skill_name": "content-semantic-analysis",
+  "system_tree_sha256": "1f046a7a59c44a57d9d74fbb7e57810b0cd09235b2f556f38a6701870189ef5b",
+  "system_version": "1.5.43",
+  "tree_hash_algorithm": "sha256-path-null-content-null/tree-relative/v1"
+}

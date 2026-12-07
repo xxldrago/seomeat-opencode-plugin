@@ -1,0 +1,119 @@
+{
+  "plan": {
+    "series_id": "service-pages",
+    "series_type": "thematic",
+    "fact_core": [
+      "Общие подтвержденные определения можно использовать повторно."
+    ],
+    "reuse_policy": {
+      "facts": "allowed_with_source",
+      "structure": "shared_required",
+      "block_types": "shared_required",
+      "wording": "unique_per_item",
+      "headings": "unique_per_item"
+    },
+    "shared_structure": {
+      "structure_id": "service-page-v1",
+      "version": 1,
+      "blocks": [
+        {
+          "block_id": "context",
+          "block_type": "introduction",
+          "purpose": "Обозначить задачу читателя",
+          "level": 2,
+          "required": true
+        },
+        {
+          "block_id": "decision",
+          "block_type": "criteria",
+          "purpose": "Объяснить критерии решения",
+          "level": 2,
+          "required": true
+        }
+      ]
+    },
+    "business_claims": [],
+    "canonical_owners": {
+      "medical_service_demand": "clinic",
+      "catalog_product_demand": "store"
+    },
+    "items": [
+      {
+        "id": "clinic",
+        "proposed_target_url": "/seo/clinic",
+        "target_state": "new",
+        "target_state_evidence": {
+          "source": "user",
+          "ref": "conversation:test-series"
+        },
+        "page_type": "article",
+        "title": "Как клинике выстроить поиск пациентов",
+        "intent": "choose",
+        "reader_job": "понять путь пациента от симптома до записи",
+        "query_cluster": [
+          "поиск пациентов клиника"
+        ],
+        "semantic_owners": [
+          "медицинский спрос",
+          "доверие к врачу"
+        ],
+        "excluded_sibling_scopes": [
+          "каталог товаров"
+        ],
+        "angle": "решение для медицинской организации",
+        "heading_plan": [
+          {
+            "block_id": "context",
+            "heading": "Где клиника теряет обращения из поиска"
+          },
+          {
+            "block_id": "decision",
+            "heading": "Как оценить путь пациента до записи"
+          }
+        ],
+        "producer_run_id": "producer-clinic"
+      },
+      {
+        "id": "store",
+        "proposed_target_url": "/seo/store",
+        "target_state": "new",
+        "target_state_evidence": {
+          "source": "user",
+          "ref": "conversation:test-series"
+        },
+        "page_type": "article",
+        "title": "Как магазину развивать органические продажи",
+        "intent": "choose",
+        "reader_job": "выбрать категории с потенциалом роста продаж",
+        "query_cluster": [
+          "органические продажи магазин"
+        ],
+        "semantic_owners": [
+          "категорийный спрос",
+          "карточка товара"
+        ],
+        "excluded_sibling_scopes": [
+          "медицинские услуги"
+        ],
+        "angle": "решение для товарного каталога",
+        "heading_plan": [
+          {
+            "block_id": "context",
+            "heading": "Почему каталог не собирает товарный спрос"
+          },
+          {
+            "block_id": "decision",
+            "heading": "Какие категории развивать в первую очередь"
+          }
+        ],
+        "producer_run_id": "producer-store"
+      }
+    ],
+    "approved_structure_sha256": "eccd387ee8567f0b0cccff5fcd0bcf07022545c24ff1e94fca6d0edff64f60c7",
+    "approved_structure_approval_sha256": "43ee495de00aea508915fba4149fd8eb57b27ff489dae2bb8240b79dfbf7a292"
+  },
+  "contents": {
+    "clinic": "# Как клинике выстроить поиск пациентов\n\n## Где клиника теряет обращения из поиска\n\nПациент формулирует проблему иначе, чем врач. Страница проводит его от симптома к выбору специалиста.\n\n## Как оценить путь пациента до записи\n\nСопоставьте спрос с направлениями врачей, затем проверьте доверие, навигацию и форму записи.\n",
+    "store": "# Как магазину развивать органические продажи\n\n## Почему каталог не собирает товарный спрос\n\nПокупатель начинает с характеристик и сценария использования. Фильтры должны собирать маршрут выбора.\n\n## Какие категории развивать в первую очередь\n\nСравните ассортимент, маржинальность и остатки, затем соберите приоритет товарных разделов.\n"
+  }
+}

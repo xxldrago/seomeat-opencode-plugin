@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "style-policy-semantic-migration.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "artifact_type", "migration_id", "source_profile_ref",
+    "migrated_at", "semantic_epoch", "changed_quality_checks", "lineage",
+    "activation_lineage", "lineage_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "style_policy_semantic_migration"},
+    "migration_id": {"const": "style-policy-v2-nonmandatory-checks-advisory"},
+    "source_profile_ref": {"type": "string", "minLength": 1},
+    "migrated_at": {"type": "string", "format": "date-time"},
+    "semantic_epoch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": {"type": "integer", "minimum": 0},
+        "to": {"const": 1}
+      }
+    },
+    "changed_quality_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "check_path", "check_id", "previous_severity", "next_severity",
+          "nonmandatory_rule_refs"
+        ],
+        "properties": {
+          "check_path": {"type": "string", "minLength": 1},
+          "check_id": {"type": "string", "minLength": 1},
+          "previous_severity": {"enum": ["blocker", "major", "minor"]},
+          "next_severity": {"const": "advisory"},
+          "nonmandatory_rule_refs": {
+            "type": "array", "minItems": 1, "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "previous_profile_sha256", "migrated_profile_sha256",
+        "previous_policy_sha256", "migrated_policy_sha256"
+      ],
+      "properties": {
+        "previous_profile_sha256": {"$ref": "#/$defs/sha256"},
+        "migrated_profile_sha256": {"$ref": "#/$defs/sha256"},
+        "previous_policy_sha256": {"$ref": "#/$defs/sha256"},
+        "migrated_policy_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "activation_lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approval_preserved_by_compatibility_migration",
+        "previous_approved_policy_sha256", "migrated_approved_policy_sha256"
+      ],
+      "properties": {
+        "approval_preserved_by_compatibility_migration": {"type": "boolean"},
+        "previous_approved_policy_sha256": {
+          "oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]
+        },
+        "migrated_approved_policy_sha256": {
+          "oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]
+        }
+      }
+    },
+    "lineage_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

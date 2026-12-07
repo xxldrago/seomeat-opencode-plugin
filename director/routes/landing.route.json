@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "route_id": "landing",
+  "goal": "Create one useful, factual, conversion-aware commercial landing page.",
+  "nodes": [
+    {"id": "semantic", "module": "semantic-interpreter", "depends_on": [], "input_types": ["user_request", "semantic_source_bundle"], "objective": "Interpret the commercial SEO assignment and mixed intent."},
+    {"id": "architecture", "module": "content-architect", "depends_on": ["semantic"], "input_types": ["user_request", "semantic_brief"], "objective": "Design a landing blueprint balancing reader decisions and SEO concepts."},
+    {"id": "architecture-review", "module": "blueprint-reviewer", "depends_on": ["architecture"], "input_types": ["user_request", "semantic_brief", "content_blueprint"], "objective": "Review all H2 pairs and prove accepted-concept coverage once."},
+    {"id": "research", "module": "researcher", "depends_on": ["architecture-review"], "input_types": ["user_request", "semantic_brief", "content_blueprint", "architecture_review", "research_source_bundle"], "objective": "Gather product, audience, objection, and factual evidence for every blueprint block.", "optional": true},
+    {"id": "draft", "module": "writer", "depends_on": ["semantic", "research", "architecture-review"], "input_types": ["user_request", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack"], "objective": "Write the complete commercial page without unsupported promises."},
+    {"id": "edit", "module": "editor", "depends_on": ["draft"], "input_types": ["user_request", "draft_content", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack"], "objective": "Edit for clarity, trust, natural syntax, and conversion usefulness."},
+    {"id": "publication-review", "module": "publication-reviewer", "depends_on": ["edit"], "input_types": ["user_request", "edited_content", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack", "term_locks", "lexical_scan", "language_scan"], "objective": "Independently judge the delivered text against the user request, editorial brief and supporting source passages. Check usable requested examples and procedural roles; code scans supply measurements, not a quality verdict."}
+  ]
+}

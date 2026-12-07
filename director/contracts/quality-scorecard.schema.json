@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SEOMEAT quality scorecard",
+  "type": "object",
+  "required": ["artifact_type", "schema_version", "summary", "delivery_status", "criteria"],
+  "properties": {
+    "artifact_type": {"const": "quality_scorecard"},
+    "schema_version": {"const": 1},
+    "summary": {"type": "string", "minLength": 1},
+    "delivery_status": {
+      "enum": [
+        "publication_ready",
+        "publication_ready_with_limits",
+        "requested_deliverable_ready",
+        "requested_deliverable_ready_with_limits",
+        "best_effort_not_ready",
+        "blocked_by_missing_input"
+      ]
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "applicable", "status"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "applicable": {"type": "boolean"},
+          "score": {"type": ["integer", "null"], "minimum": 0, "maximum": 100, "multipleOf": 5},
+          "target": {"type": ["integer", "null"], "minimum": 0, "maximum": 100, "multipleOf": 5},
+          "status": {"enum": ["achieved", "partial", "not_achieved", "not_applicable"]},
+          "evidence": {"type": "array"},
+          "remaining": {"description": "Remaining work for an applicable criterion; also accepted as the N/A explanation when reason is absent."},
+          "continue_work": {"type": "boolean"},
+          "reason": {"type": "string", "description": "Required to explain applicable=false unless remaining supplies that explanation. Use a non-empty task-specific reason; evidence alone is insufficient. Required publication criteria cannot be marked N/A."}
+        }
+      }
+    }
+  }
+}
