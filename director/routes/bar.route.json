@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "route_id": "bar",
+  "goal": "Create one publication-ready page from a BAR relevance report: BAR supplies the SEO assignment, zones, importance and signed deltas; the SEOMEAT generator writes and reviews the content.",
+  "nodes": [
+    {
+      "id": "semantic",
+      "module": "semantic-interpreter",
+      "depends_on": [],
+      "input_types": ["user_request", "semantic_source_bundle"],
+      "objective": "Interpret the BAR task-report as the only SEO assignment: importance-ranked lemmas and phrases, signed zone deltas (positive = deficit, negative = excess), competitor evidence and the analyzed own page. BAR phrases are semantic seeds, never exact-match quotas. Never refetch the analyzed corpus, never turn competitor rows into obligations, and never invent semantic duties beyond the supplied report."
+    },
+    {
+      "id": "architecture",
+      "module": "content-architect",
+      "depends_on": ["semantic"],
+      "input_types": ["user_request", "semantic_brief"],
+      "objective": "Design a reader-centered blueprint that covers the accepted BAR concepts in the zones where they belong, without padding zones whose delta is negative."
+    },
+    {
+      "id": "architecture-review",
+      "module": "blueprint-reviewer",
+      "depends_on": ["architecture"],
+      "input_types": ["user_request", "semantic_brief", "content_blueprint"],
+      "objective": "Review all H2 pairs and prove accepted BAR concept coverage once."
+    },
+    {
+      "id": "research",
+      "module": "researcher",
+      "depends_on": ["architecture-review"],
+      "input_types": ["user_request", "content_blueprint", "architecture_review", "semantic_brief", "research_source_bundle"],
+      "objective": "Gather focused external evidence for factual needs in the blueprint. BAR competitor pages are evidence context, not text to copy.",
+      "optional": true
+    },
+    {
+      "id": "draft",
+      "module": "writer",
+      "depends_on": ["semantic", "architecture-review", "research"],
+      "input_types": ["user_request", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack"],
+      "objective": "Write the complete page in a fresh context, honoring BAR zone placement: add where the delta is positive, do not overfill where it is negative."
+    },
+    {
+      "id": "edit",
+      "module": "editor",
+      "depends_on": ["draft"],
+      "input_types": ["user_request", "draft_content", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack"],
+      "objective": "Edit the full candidate to publication quality while preserving the BAR-derived concept coverage."
+    },
+    {
+      "id": "publication-review",
+      "module": "publication-reviewer",
+      "depends_on": ["edit"],
+      "input_types": ["user_request", "edited_content", "semantic_brief", "content_blueprint", "architecture_review", "evidence_pack", "term_locks", "lexical_scan", "language_scan"],
+      "objective": "Independently judge the delivered text against the user request, the BAR assignment and supporting source passages. Code scans supply measurements, not a quality verdict."
+    }
+  ]
+}

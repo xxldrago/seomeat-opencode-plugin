@@ -435,7 +435,7 @@ class DirectorRuntimeTests(unittest.TestCase):
 
     def test_default_routes_use_one_final_reviewer_and_explicit_inputs(self) -> None:
         routes = runtime.load_routes()
-        for route_id in ("article", "article-project", "landing", "rating", "optimize"):
+        for route_id in ("article", "article-project", "landing", "rating", "optimize", "bar", "bar-optimize"):
             nodes = routes[route_id]["nodes"]
             self.assertEqual(
                 sum(node["module"] == "publication-reviewer" for node in nodes), 1,
@@ -459,6 +459,13 @@ class DirectorRuntimeTests(unittest.TestCase):
             node for node in routes["rating"]["nodes"] if node["id"] == "architecture"
         )
         self.assertIn("candidate-research", architecture["depends_on"])
+        for route_id in ("bar", "bar-optimize"):
+            semantic = next(
+                node for node in routes[route_id]["nodes"]
+                if node["module"] == "semantic-interpreter"
+            )
+            self.assertEqual(semantic["depends_on"], [], route_id)
+            self.assertIn("semantic_source_bundle", semantic["input_types"], route_id)
 
     def test_numeric_rating_requires_reproducible_scorecards_before_writing(self) -> None:
         run_root = self.init_run()

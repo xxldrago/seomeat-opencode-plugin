@@ -482,6 +482,8 @@ repeat reports не создают. MiniLM может только анноти�
 См. [расширенный task-report](references/seomeat-task-report.md),
 [компактный general-report](references/seomeat-general-report.md) и
 [экспорт рекомендованных фраз](references/seomeat-recommended-phrases-report.md).
+Отчёт [БАР](references/bar-workflow.md) принимается как расширенный
+task-report и используется маршрутами `bar` и `bar-optimize`.
 
 Только для явно выбранного `release_ready` runtime требует deterministic
 recovery ZIP с принятым текстом, двумя отчётами проверки смысловых повторов,
